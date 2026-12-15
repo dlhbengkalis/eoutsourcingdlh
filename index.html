@@ -896,7 +896,7 @@ html:has(#app.admin) body{background:#bcc5f4 radial-gradient(circle at 8% 12%,#a
 .tp-ph{position:relative;border-radius:16px;min-height:190px;background:radial-gradient(80% 60% at 30% 20%,rgba(255,255,255,.8),transparent 70%),linear-gradient(145deg,#cfe9e4,#a9cfd6);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .tp-ini{font-size:56px;font-weight:700;color:#3d6f78;letter-spacing:-.02em}
 .tp-pill{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(255,255,255,.75);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:12px;padding:8px 10px;font-size:12.5px;font-weight:600;color:#2b3040;display:flex;align-items:center;justify-content:center;gap:7px}
-.tp-pill i{width:8px;height:8px;border-radius:50%;background:#7fb28f}.tp-pill i.bad{background:#d99a9a}
+.tp-pill i{width:8px;height:8px;border-radius:50%;background:#7fb28f}.tp-pill i.bad{background:#d99a9a}.tp-pill i.wt{background:#e4b86a}
 .tp-l{display:flex;flex-direction:column;justify-content:center}
 .tp-r{padding:7px 0;border-bottom:1px solid #e6eaf1}.tp-l .tp-r:last-child{border-bottom:0}
 .tp-r small{display:block;color:#8a90a2;font-size:11.5px;margin-bottom:2px}.tp-r b{font-size:14px;color:#1d2130;font-weight:600;overflow-wrap:anywhere}
@@ -2569,8 +2569,18 @@ function lahirISO(t) {
   return '';
 }
 function lahirTxt(t) { var i = lahirISO(t); return i ? i.split('-').reverse().join('-') : String(t.tgl_lhr || ''); }
+/* status tenaga: Aktif = sudah diotorisasi Kepala Dinas; Menunggu otorisasi = ada pengajuan pergantian/pemberhentian berstatus Menunggu; selain itu Tidak aktif */
+function tStatus(t) {
+  if (S.gWait && S.gWait[t.no_id]) return 'Menunggu otorisasi';
+  return t.status === 'Nonaktif' ? 'Tidak aktif' : 'Aktif';
+}
+function tBadge(t) { var x = tStatus(t); return '<span class="badge ' + (x === 'Aktif' ? 'b-ok' : x === 'Tidak aktif' ? 'b-bad' : 'b-warn') + '">' + esc(x) + '</span>'; }
 function aTenaga() {
-  api('apiTenagaList').then(function (list) { S.tenaga = list; drawTenaga(); }).catch(onErr);
+  Promise.all([api('apiTenagaList'), api('apiGantiList').catch(function () { return []; })]).then(function (r) {
+    S.tenaga = r[0]; S.gWait = {};
+    (Array.isArray(r[1]) ? r[1] : []).forEach(function (g) { if (g.status === 'Menunggu') { S.gWait[g.no_id] = 1; if (g.no_id_baru) S.gWait[g.no_id_baru] = 1; } });
+    drawTenaga();
+  }).catch(onErr);
 }
 function drawTenaga() {
   var v = $('#view');
@@ -2595,10 +2605,10 @@ function drawTenaga() {
     var rows = filt();
     $('#tb').innerHTML = '<small class="muted">' + rows.length + ' dari ' + S.tenaga.length + ' tenaga</small><div id="tbh"></div>';
     var rowsT = rows.map(function (t, i) {
-        return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(t.nama) + '</b></td><td style="white-space:nowrap">' + esc(lahirTxt(t)) + '</td><td>' + esc(t.kategori) + '</td><td>' + esc(t.bidang) + '</td><td>' + esc(t['Tempat Tugas']) + '</td><td>' + esc(t.lokasi_kerja || '') + '</td>' +
+        return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(t.nama) + '</b></td><td style="white-space:nowrap">' + esc(lahirTxt(t)) + '</td><td>' + esc(t.kategori) + '</td><td>' + esc(t.bidang) + '</td><td>' + esc(t['Tempat Tugas']) + '</td><td>' + tBadge(t) + '</td>' +
           '<td style="white-space:nowrap">' + '<button class="btn btn-sm" data-e="' + esc(t.no_id) + '" title="Pratinjau ' + esc(t.nama) + '">' + ic('eye') + ' Pratinjau</button>' + '</td></tr>';
       });
-    ptbl('#tbh', 'ten', ['No', 'Nama', 'Tanggal Lahir', 'Kategori', 'Bidang', 'Tempat Tugas', 'Lokasi Kerja', ''], rowsT, '', bindT);
+    ptbl('#tbh', 'ten', ['No', 'Nama', 'Tanggal Lahir', 'Kategori', 'Bidang', 'Tempat Tugas', 'Status', ''], rowsT, '', bindT);
     function bindT() {
     $$('#tb [data-e]').forEach(function (b) { b.onclick = function () { tenagaPreview(S.tenaga.filter(function (t) { return t.no_id === b.getAttribute('data-e'); })[0]); }; });
     }
@@ -2629,7 +2639,7 @@ function tenagaPreview(t) {
   var kvr = function (k, v) { return '<div class="tp-r"><small>' + esc(k) + '</small><b>' + (v ? esc(v) : '—') + '</b></div>'; };
   var m = openModal('Pratinjau Tenaga',
     '<div class="tp-card"><div class="tp-ph"><span class="tp-ini">' + esc(inisial(t.nama)) + '</span>' +
-    '<span class="tp-pill"><i class="' + (t.status === 'Aktif' ? 'ok' : 'bad') + '"></i>' + esc(t.status || '—') + '</span></div>' +
+    '<span class="tp-pill"><i class="' + (tStatus(t) === 'Aktif' ? 'ok' : tStatus(t) === 'Tidak aktif' ? 'bad' : 'wt') + '"></i>' + esc(tStatus(t)) + '</span></div>' +
     '<div class="tp-l">' + kvr('Nama lengkap', t.nama) + kvr('No. ID', t.no_id) + kvr('No. NIK', t.no_nik) + kvr('Kategori', t.kategori) + '</div></div>' +
     '<div class="tp-sec">Data pribadi</div>' +
     '<div class="tp-g">' + kvr('Jenis kelamin', jk) + kvr('Tempat, tanggal lahir', ttl) + kvr('Pendidikan', t.pddk) + kvr('No. HP', t.no_hp) + '</div>' +
