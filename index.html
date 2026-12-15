@@ -873,6 +873,8 @@ html:has(#app.admin) body{background:#bcc5f4 radial-gradient(circle at 8% 12%,#a
 .admin .sb #sbt svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transform:rotate(180deg);transition:transform .2s}
 .admin.sb-hide .sb #sbt svg{transform:none}
 @media(max-width:899px){.admin .sb #sbt{display:none!important}}
+.modal .kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid #eceffa;font-size:13px}
+.modal .kv b{text-align:right;color:#2a3358;font-weight:600;max-width:65%}
 @media print{.pm-card,.pm-t,.pm-feat{break-inside:avoid}}
 </style>
 
@@ -1057,7 +1059,8 @@ function qStart() {
  * ========================================================== */
 function peran() { return (S.user && S.user.peran) || 'SUPER'; }
 function isSuper() { return peran() === 'SUPER'; }
-function canVerif() { return peran() !== 'VIEWER'; }
+function isKepala() { return peran() === 'KEPALA'; }
+function canVerif() { return peran() !== 'VIEWER' && peran() !== 'KEPALA'; }
 
 /* ============================================================
  * Modal
@@ -1969,7 +1972,7 @@ function renderAdmin() {
   AF.pres = { dari: first, sampai: S.tanggal, bidang: '', kategori: '', tt: '', status: '', q: '' };
   AF.lap = { dari: first, sampai: S.tanggal, bidang: '', kategori: '', tt: '', q: '' };
   AF.rekap = { ym: S.tanggal.substr(0, 7), bidang: '', kategori: '', tt: '' };
-  var tabs = [['dash', 'Dashboard'], ['ten', 'Data Tenaga'], ['pres', 'Presensi'], ['lap', 'Laporan'], ['rekap', 'Rekap']];
+  var tabs = [['dash', 'Dashboard'], ['ten', 'Data Tenaga'], ['ganti', 'Pergantian'], ['pres', 'Presensi'], ['lap', 'Laporan'], ['rekap', 'Rekap']];
   if (isSuper()) tabs.push(['audit', 'Log'], ['set', 'Pengaturan']);
   var mainT = tabs.filter(function (t) { return t[0] !== 'audit' && t[0] !== 'set'; }), sysT = tabs.filter(function (t) { return t[0] === 'audit' || t[0] === 'set'; });
   function tb(t) { return '<button data-p="' + t[0] + '" title="' + t[1] + '">' + nv(t[0]) + '<span>' + t[1] + '</span></button>'; }
@@ -2004,7 +2007,7 @@ function aGo(p) {
   $$('.tabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-p') === p); });
   if ($('#bk')) $('#bk').style.display = p === 'dash' ? 'none' : '';
   $('#view').innerHTML = '<div class="empty">Memuat…</div>';
-  ({ dash: aDash, ten: aTenaga, pres: aPresensi, lap: aLaporan, rekap: aRekap, set: aSetting, audit: aAudit })[p]();
+  ({ dash: aDash, ten: aTenaga, ganti: aGanti, pres: aPresensi, lap: aLaporan, rekap: aRekap, set: aSetting, audit: aAudit })[p]();
 }
 
 /* ---------- util tabel / ekspor ---------- */
@@ -2112,6 +2115,7 @@ var NAVI = {
   dots: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
   bell: '<path d="M6 9a6 6 0 1112 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 004 0"/>',
   swap: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+  ganti: '<circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><path d="M16 6h5m0 0l-2-2m2 2l-2 2M21 14h-5m0 0l2-2m-2 2l2 2"/>',
   chev: '<path d="M9 6l6 6-6 6"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1.1-1.5 2.2M12 17v.01"/>',
@@ -2746,6 +2750,106 @@ function aRekap() {
 }
 
 /* ---------- log (SUPER) ---------- */
+
+/* ============================================================
+   PERGANTIAN & PEMBERHENTIAN TENAGA (otorisasi Kepala Dinas)
+   ============================================================ */
+var GF = { st: '' };
+function gBadge(st) { return '<span class="badge ' + ({ Menunggu: 'b-warn', Disetujui: 'b-ok', Ditolak: 'b-bad', Dibatalkan: '' }[st] || '') + '">' + esc(st) + '</span>'; }
+function gJenis(r) { return r.jenis === 'GANTI' ? 'Pergantian' : 'Pemberhentian'; }
+function aGanti() {
+  var v = $('#view');
+  Promise.all([api('apiGantiList'), S.tenaga ? Promise.resolve(S.tenaga) : api('apiTenagaList')]).then(function (res) {
+    var list = res[0]; S.tenaga = res[1];
+    var cnt = { Menunggu: 0, Disetujui: 0, Ditolak: 0, Dibatalkan: 0 }; list.forEach(function (r) { cnt[r.status] = (cnt[r.status] || 0) + 1; });
+    v.innerHTML = '<div class="row mb"><h2 style="margin:0">Pergantian &amp; Pemberhentian</h2><span class="spacer"></span>' +
+      (isSuper() ? '<button class="btn btn-primary btn-sm" id="gadd">' + ic('plus') + ' Ajukan</button>' : '') + '</div>' +
+      '<p class="sub">Perubahan status tenaga baru berlaku setelah <b>disetujui Kepala Dinas</b>.' +
+      (isKepala() ? ' Anda dapat menyetujui atau menolak pengajuan berstatus Menunggu.' : (isSuper() ? ' Admin mengajukan; keputusan ada pada akun Kepala Dinas.' : '')) + '</p>' +
+      '<div class="filters"><div><label>Status</label><select id="gst"><option value="">Semua (' + list.length + ')</option>' +
+      ['Menunggu', 'Disetujui', 'Ditolak', 'Dibatalkan'].map(function (x) { return '<option value="' + x + '"' + (GF.st === x ? ' selected' : '') + '>' + x + ' (' + (cnt[x] || 0) + ')</option>'; }).join('') + '</select></div>' +
+      '<div><label>Cari</label><input id="gq" placeholder="Nama / No. ID"></div></div><div id="gtb"></div>';
+    function draw() {
+      var st = $('#gst').value, q = $('#gq').value.toLowerCase(); GF.st = st;
+      var rows = list.filter(function (r) { return (!st || r.status === st) && (!q || (r.nama + ' ' + r.no_id + ' ' + r.nama_baru + ' ' + r.no_id_baru + ' ' + r.id).toLowerCase().indexOf(q) >= 0); });
+      $('#gtb').innerHTML = tbl(['No. Pengajuan', 'Jenis', 'Tenaga', 'Pengganti', 'Berlaku', 'Status', ''], rows.map(function (r, i) {
+        return '<tr><td>' + esc(r.id) + '</td><td>' + esc(gJenis(r)) + '</td><td><b>' + esc(r.nama) + '</b><br><small class="muted">' + esc(r.no_id) + ' · ' + esc(r.tempat_tugas || '—') + '</small></td>' +
+          '<td>' + (r.no_id_baru ? '<b>' + esc(r.nama_baru) + '</b><br><small class="muted">' + esc(r.no_id_baru) + '</small>' : '—') + '</td>' +
+          '<td>' + esc(tglId(r.tgl_efektif)) + '</td><td>' + gBadge(r.status) + '</td>' +
+          '<td style="white-space:nowrap"><button class="btn btn-sm' + (isKepala() && r.status === 'Menunggu' ? ' btn-primary' : '') + '" data-gi="' + esc(r.id) + '">' + (isKepala() && r.status === 'Menunggu' ? 'Tinjau' : 'Detail') + '</button></td></tr>';
+      }), 'Belum ada pengajuan.');
+      $$('#gtb [data-gi]').forEach(function (b) { b.onclick = function () { gDetail(list.filter(function (r) { return r.id === b.getAttribute('data-gi'); })[0]); }; });
+    }
+    $('#gst').onchange = draw; $('#gq').oninput = draw; draw();
+    if ($('#gadd')) $('#gadd').onclick = gForm;
+  }).catch(onErr);
+}
+function gDetail(r) {
+  var dl = function (k, val) { return '<div class="kv"><span class="muted">' + esc(k) + '</span><b>' + val + '</b></div>'; };
+  var body = '<div class="row" style="gap:8px;align-items:center"><b>' + esc(r.id) + '</b> ' + gBadge(r.status) + '</div>' +
+    dl('Jenis', esc(gJenis(r))) + dl('Tenaga', esc(r.nama) + ' (' + esc(r.no_id) + ')') +
+    dl('Kategori / Bidang', esc(r.kategori || '—') + ' / ' + esc(r.bidang || '—')) + dl('Tempat tugas', esc(r.tempat_tugas || '—') + (r.lokasi_kerja ? ' · ' + esc(r.lokasi_kerja) : '')) +
+    (r.no_id_baru ? dl('Pengganti', esc(r.nama_baru) + ' (' + esc(r.no_id_baru) + ')') : '') +
+    dl('Tanggal berlaku', esc(tglId(r.tgl_efektif))) + dl('Alasan', esc(r.alasan)) +
+    dl('Diajukan', esc(r.diajukan_oleh) + ' · ' + esc(r.waktu_ajuan)) +
+    (r.diputus_oleh ? dl(r.status === 'Dibatalkan' ? 'Dibatalkan oleh' : 'Diputuskan oleh', esc(r.diputus_oleh) + ' · ' + esc(r.waktu_putus)) : '') +
+    (r.catatan_kepala ? dl('Catatan Kepala Dinas', esc(r.catatan_kepala)) : '') +
+    (r.status === 'Disetujui' ? '<p class="sub mt">Status tenaga ' + esc(r.nama) + ' telah menjadi <b>Nonaktif</b>' + (r.no_id_baru ? ' dan ' + esc(r.nama_baru) + ' menjadi <b>Aktif</b> pada tempat tugas yang sama.' : '.') + '</p>' : '') +
+    '<div class="row mt"><span class="spacer"></span>' +
+    (r.status === 'Menunggu' && isKepala() ? '<button class="btn btn-danger" id="gtl">Tolak</button><button class="btn btn-primary" id="gsj">Setujui</button>' : '') +
+    (r.status === 'Menunggu' && isSuper() ? '<button class="btn" id="gbt">Batalkan pengajuan</button>' : '') + '</div>';
+  var m = openModal('Pengajuan ' + gJenis(r), body, { wide: false });
+  if ($('#gsj', m.el)) $('#gsj', m.el).onclick = function () { m.close(); gPutus(r, 'SETUJU'); };
+  if ($('#gtl', m.el)) $('#gtl', m.el).onclick = function () { m.close(); gPutus(r, 'TOLAK'); };
+  if ($('#gbt', m.el)) $('#gbt', m.el).onclick = function () {
+    m.close();
+    ask('Batalkan pengajuan ' + r.id + '?', 'Batalkan', true).then(function (ok) {
+      if (!ok) return;
+      busy(function () { return api('apiGantiBatal', r.id); }).then(function () { toast('Pengajuan dibatalkan.', 'ok'); aGanti(); }).catch(onErr);
+    });
+  };
+}
+function gPutus(r, putusan) {
+  var setuju = putusan === 'SETUJU';
+  var m = openModal(setuju ? 'Setujui pengajuan' : 'Tolak pengajuan',
+    '<p>' + (setuju ? (r.jenis === 'GANTI' ? 'Menyetujui akan <b>menonaktifkan ' + esc(r.nama) + '</b> dan <b>mengaktifkan ' + esc(r.nama_baru) + '</b> pada tempat tugas yang sama.' : 'Menyetujui akan <b>menonaktifkan ' + esc(r.nama) + '</b>.') + ' Tindakan ini tercatat atas nama Anda.' : 'Pengajuan ' + esc(r.id) + ' atas nama ' + esc(r.nama) + ' akan ditolak.') + '</p>' +
+    '<form id="gp"><label>' + (setuju ? 'Catatan (opsional)' : 'Alasan penolakan (wajib)') + '</label><textarea name="cat" maxlength="500"' + (setuju ? '' : ' required') + '></textarea>' +
+    '<label>Konfirmasi dengan password akun Anda</label><input name="pw" type="password" autocomplete="current-password" required>' +
+    '<div class="row mt"><span class="spacer"></span><button type="button" class="btn" id="gc">Batal</button><button class="btn ' + (setuju ? 'btn-primary' : 'btn-danger') + '">' + (setuju ? 'Setujui' : 'Tolak') + '</button></div></form>');
+  pwEye(m.el);
+  $('#gc', m.el).onclick = m.close;
+  $('#gp', m.el).onsubmit = function (e) {
+    e.preventDefault();
+    var f = formVals(m.el);
+    busy(function () { return api('apiGantiPutus', r.id, putusan, f.cat || '', f.pw); }).then(function () {
+      m.close(); S.tenaga = null; toast(setuju ? 'Pengajuan disetujui. Status tenaga diperbarui.' : 'Pengajuan ditolak.', 'ok'); aGanti();
+    }).catch(onErr);
+  };
+}
+function gForm() {
+  var aktif = S.tenaga.filter(function (t) { return t.status !== 'Nonaktif'; }), non = S.tenaga.filter(function (t) { return t.status === 'Nonaktif'; });
+  function dl(id, arr) { return '<datalist id="' + id + '">' + arr.map(function (t) { return '<option value="' + esc(t.no_id + ' — ' + t.nama) + '">'; }).join('') + '</datalist>'; }
+  var m = openModal('Ajukan pergantian / pemberhentian',
+    '<form id="gf"><label>Jenis</label><select name="jenis" id="gj"><option value="BERHENTI">Pemberhentian (tanpa pengganti)</option><option value="GANTI">Pergantian (berhenti + masuk pengganti)</option></select>' +
+    '<label>Tenaga yang berhenti</label><input name="lama" list="gl" placeholder="Ketik nama / No. ID" autocomplete="off" required>' + dl('gl', aktif) +
+    '<div id="gbw" class="hidden"><label>Tenaga pengganti</label><input name="baru" list="gb" placeholder="Hanya tenaga berstatus Nonaktif" autocomplete="off">' + dl('gb', non) +
+    '<small class="muted">' + non.length + ' tenaga Nonaktif tersedia. Daftarkan calon pengganti lebih dulu di Data Tenaga dengan status <b>Nonaktif</b>; ia akan aktif otomatis saat pengajuan disetujui dan mewarisi kategori, bidang, tempat tugas, dan lokasi kerja tenaga yang digantikan.</small></div>' +
+    '<label>Tanggal berlaku</label><input name="tgl" type="date" value="' + esc(S.tanggal) + '" required>' +
+    '<label>Alasan</label><textarea name="alasan" maxlength="500" placeholder="Mis. mengundurkan diri / habis kontrak / sakit berkepanjangan" required></textarea>' +
+    '<button class="btn btn-primary btn-block mt">Kirim ke Kepala Dinas</button><small class="muted">Status tenaga belum berubah sampai Kepala Dinas menyetujui.</small></form>');
+  function idOf(x) { return String(x || '').split(' — ')[0].trim(); }
+  $('#gj', m.el).onchange = function () { $('#gbw', m.el).classList.toggle('hidden', this.value !== 'GANTI'); };
+  $('#gf', m.el).onsubmit = function (e) {
+    e.preventDefault();
+    var f = formVals(m.el), ganti = f.jenis === 'GANTI';
+    var lama = idOf(f.lama), baru = ganti ? idOf(f.baru) : '';
+    if (!aktif.some(function (t) { return t.no_id === lama; })) { toast('Pilih tenaga yang berhenti dari daftar.', 'err'); return; }
+    if (ganti && !non.some(function (t) { return t.no_id === baru; })) { toast('Pilih tenaga pengganti dari daftar (status Nonaktif).', 'err'); return; }
+    busy(function () { return api('apiGantiAjukan', { jenis: f.jenis, no_id: lama, no_id_baru: baru, tgl_efektif: f.tgl, alasan: f.alasan }); })
+      .then(function (r) { m.close(); toast('Pengajuan ' + r.id + ' dikirim ke Kepala Dinas.', 'ok'); aGanti(); }).catch(onErr);
+  };
+}
+
 function aAudit() {
   var v = $('#view'), data = [];
   var f = { dari: S.tanggal.substr(0, 8) + '01', sampai: S.tanggal };
@@ -3083,9 +3187,9 @@ function aSetting() {
     }
 
     /* ----- tab Akun & keamanan ----- */
-    var PRN = { SUPER: 'b-purple', VERIFIKATOR: 'b-info', VIEWER: '' };
+    var PRN = { SUPER: 'b-purple', VERIFIKATOR: 'b-info', KEPALA: 'b-warn', VIEWER: '' };
     $('#pakun').innerHTML = '<div class="scard"><div class="row mb"><h3 style="margin:0;font-size:19px">Akun admin</h3><span class="spacer"></span><button type="button" class="btn" id="aa">' + ic('plus') + ' Tambah admin</button><button type="button" class="btn btn-primary" id="ap">' + ic('key') + ' Ganti password saya</button></div>' +
-      '<p class="sub">SUPER: semua fitur. VERIFIKATOR: melihat data dan mengoreksi presensi. VIEWER: hanya melihat dan mengekspor. Perubahan peran berlaku pada tindakan berikutnya.</p>' +
+      '<p class="sub">SUPER: semua fitur. KEPALA: Kepala Dinas, hanya melihat data dan memutuskan (setuju/tolak) pengajuan pergantian/pemberhentian. VERIFIKATOR: melihat data dan mengoreksi presensi. VIEWER: hanya melihat dan mengekspor. Perubahan peran berlaku pada tindakan berikutnya.</p>' +
       tbl(['Username', 'Nama', 'Peran', 'Status', 'Aksi'], d.admins.map(function (a) {
         return '<tr><td><b>' + esc(a.username) + '</b></td><td>' + esc(a.nama) + '</td><td><span class="badge ' + (PRN[a.peran] || '') + '">' + esc(a.peran) + '</span></td><td><span class="badge ' + (a.status === 'Aktif' ? 'b-ok' : '') + '">' + esc(a.status) + '</span></td>' +
           '<td><button type="button" class="btn btn-sm" data-ea="' + esc(a.username) + '">' + ic('edit') + ' Ubah</button></td></tr>';
@@ -3114,7 +3218,7 @@ function adminForm(a) {
   var m = openModal(baru ? 'Tambah admin' : 'Ubah admin',
     '<form id="af"><label>Username</label><input name="username" value="' + esc(a.username) + '"' + (baru ? '' : ' readonly') + ' required><label>Nama</label><input name="nama" value="' + esc(a.nama) + '" required>' +
     '<label>' + (baru ? 'Password (min. 8 karakter)' : 'Password baru (kosongkan bila tidak diubah)') + '</label><input name="password" type="password"' + (baru ? ' required' : '') + '>' +
-    '<label>Peran</label><select name="peran">' + ['SUPER', 'VERIFIKATOR', 'VIEWER'].map(function (x) { return '<option' + (a.peran === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>' +
+    '<label>Peran</label><select name="peran">' + ['SUPER', 'VERIFIKATOR', 'VIEWER', 'KEPALA'].map(function (x) { return '<option' + (a.peran === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>' +
     '<label>Status</label><select name="status"><option' + (a.status === 'Aktif' ? ' selected' : '') + '>Aktif</option><option' + (a.status === 'Nonaktif' ? ' selected' : '') + '>Nonaktif</option></select>' +
     '<button class="btn btn-primary btn-block mt">Simpan</button></form>');
   pwEye(m.el);
