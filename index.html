@@ -2166,11 +2166,11 @@ function renderAdmin() {
     '<div class="main"><header class="hdr"><button type="button" class="bk" id="bk" style="display:none">' + nv('back') + '<span>Dashboard</span></button><span class="spacer"></span>' +
     '<form class="hsearch" id="hs" autocomplete="off">' + nv('search') + '<input id="hq" type="search" placeholder="Cari tenaga (nama / NIK / No. ID)" aria-label="Cari tenaga"></form>' +
     '<button class="hic" id="lo2" type="button" title="Keluar" aria-label="Keluar">' + nv('out') + '</button><button class="hic" id="pw" type="button">' + nv('swap') + '</button><button class="hic" id="hnt" type="button" title="Notifikasi" aria-label="Notifikasi">' + nv('bell') + '<span class="bd"></span></button>' +
-    '<button type="button" class="hu" id="hu" title="Ganti akun"><span class="av">' + esc(inisial(S.user.nama)) + '</span><b>' + esc(S.user.nama) + '</b><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></header>' +
+    '<button type="button" class="hu" id="hu" title="Profil pengguna" aria-label="Profil pengguna"><span class="av">' + esc(inisial(S.user.nama)) + '</span><b>' + esc(S.user.nama) + '</b><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></header>' +
     '<div class="container" id="view"></div></div>';
   $('#bk').onclick = function () { aGo('dash'); };
   $('#hnt').onclick = function () { toast('Tidak ada notifikasi baru.', 'ok'); };
-  $('#hu').onclick = function () { logout(false, 'Silakan masuk dengan akun lain.'); };
+  $('#hu').onclick = profilModal;
   $('#sbl_home').onclick = function () { aGo('dash'); };
   $('#sbl_home').onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); aGo('dash'); } };
   $('#sfa').onclick = function () { unduhApp(); };
@@ -3507,6 +3507,20 @@ function aSetting() {
   }).catch(onErr);
 }
 
+// rincian profil pengguna admin
+function profilModal() {
+  var u = S.user || {}, pr = peran();
+  var AK = { SUPER: 'Akses penuh: kelola data tenaga, presensi, laporan, pengaturan, akun admin, dan log.', VERIFIKATOR: 'Memverifikasi dan mengoreksi presensi serta laporan. Tidak dapat mengubah pengaturan.', VIEWER: 'Hanya melihat data dan rekap. Tidak dapat mengubah.', KEPALA: 'Menyetujui atau menolak pengajuan pergantian dan pemberhentian tenaga. Data lain hanya dilihat.' };
+  var kv = function (k, v) { return '<div class="tp-f"><small>' + esc(k) + '</small><b>' + (v ? esc(v) : '—') + '</b></div>'; };
+  var m = openModal('Profil pengguna',
+    '<div class="tp-h"><span class="tp-av">' + esc(inisial(u.nama)) + '</span><div><b class="tp-n">' + esc(u.nama || '—') + '</b><span class="badge ' + (pr === 'KEPALA' ? 'b-warn' : 'b-info') + '">' + esc(pr) + '</span></div></div>' +
+    '<div class="tp-g">' + kv('Username', u.username || u.id) + kv('Peran', pr) + '</div>' +
+    '<div class="tp-g one">' + kv('Hak akses', AK[pr] || '') + kv('Instansi', 'Dinas Lingkungan Hidup Kabupaten Bengkalis') + kv('Tanggal hari ini', tglId(S.tanggal)) + '</div>' +
+    '<div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" id="pr-pw">' + ic('key') + ' Ganti password</button><button class="btn btn-sm" id="pr-sw">Ganti akun</button><span class="spacer"></span><button class="btn btn-sm btn-danger" id="pr-out">Keluar</button></div>');
+  $('#pr-pw', m.el).onclick = function () { m.close(); pwForm(); };
+  $('#pr-sw', m.el).onclick = function () { m.close(); logout(false, 'Silakan masuk dengan akun lain.'); };
+  $('#pr-out', m.el).onclick = function () { m.close(); logout(); };
+}
 function pwForm() {
   var m = openModal('Ganti password saya', '<form id="gp"><label>Password lama</label><input name="a" type="password" required><label>Password baru (min. 8 karakter)</label><input name="b" type="password" required><label>Ulangi password baru</label><input name="c" type="password" required><button class="btn btn-primary btn-block mt">Simpan</button></form>');
   pwEye(m.el);
