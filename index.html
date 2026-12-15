@@ -1119,6 +1119,7 @@ html:has(.login-card) body,.login{background:radial-gradient(60% 50% at 50% -10%
 }
 
 /* === akun Kepala Dinas di HP: ringkas, menu di bawah === */
+.bd[hidden]{display:none!important}
 .admin .tabs button[data-p=dash],.admin .tabs button.tb-prof,.admin .sbl .hnt2{display:none}
 #pstat{display:none}
 @media(max-width:899px){
@@ -1139,7 +1140,7 @@ html:has(.login-card) body,.login{background:radial-gradient(60% 50% at 50% -10%
 .admin.kd .sbl .hnt2{position:relative;width:38px;height:38px;border-radius:50%;border:0;background:#fff;color:#8a90a2;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 2px 8px rgba(40,60,90,.08)}
 .admin.kd .sbl .hnt2 svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .admin.kd .sbl .hnt2 .bd{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:#e0902a}
-.admin.kd .hdr #hnt,.admin.kd .hdr #hu{display:none}
+.admin.kd .hdr #hnt,.admin.kd .hdr #hu,.admin.kd .hdr #lo2,.admin.kd .hdr #pw{display:none!important}
 .admin.kd .tabs button.tb-prof{display:flex}
 .admin.kd[data-pg=dash] .hsearch{display:none}
 .admin.kd #pstat{display:block}
@@ -2314,15 +2315,16 @@ function renderAdmin() {
   if (isSuper()) tabs.push(['audit', 'Log'], ['set', 'Pengaturan']);
   var mainT = tabs.filter(function (t) { return t[0] !== 'audit' && t[0] !== 'set'; }), sysT = tabs.filter(function (t) { return t[0] === 'audit' || t[0] === 'set'; });
   function tb(t) { return '<button data-p="' + t[0] + '" title="' + t[1] + '">' + nv(t[0]) + '<span>' + t[1] + '</span></button>'; }
-  $('#app').innerHTML = '<aside class="sb"><button id="sbt" type="button" title="Ciutkan / lebarkan menu" aria-label="Ciutkan atau lebarkan menu">' + nv('chev') + '</button><div class="sbl"><div class="brand" id="sbl_home" role="link" tabindex="0" title="Dashboard" aria-label="Ke Dashboard">' + LOGO + '<span>' + esc(S.cfg.nama_app) + '</span></div><button class="hic hnt2" id="hnt2" type="button" title="Notifikasi" aria-label="Notifikasi">' + nv('bell') + '<span class="bd"></span></button></div>' +
+  $('#app').innerHTML = '<aside class="sb"><button id="sbt" type="button" title="Ciutkan / lebarkan menu" aria-label="Ciutkan atau lebarkan menu">' + nv('chev') + '</button><div class="sbl"><div class="brand" id="sbl_home" role="link" tabindex="0" title="Dashboard" aria-label="Ke Dashboard">' + LOGO + '<span>' + esc(S.cfg.nama_app) + '</span></div><button class="hic hnt2" id="hnt2" type="button" title="Notifikasi" aria-label="Notifikasi">' + nv('bell') + '<span class="bd" hidden></span></button></div>' +
         '<div class="sbn"><nav class="tabs">' + tb(['dash', 'Beranda']) + '<div class="sg">Kepegawaian</div>' + mainT.slice(1, 3).map(tb).join('') + '<div class="sg">Kehadiran</div>' + mainT.slice(3).map(tb).join('') + '<button type="button" class="tb-prof" id="tbprof" title="Profil akun">' + nv('user') + '<span>Profil</span></button>' + (sysT.length ? '<div class="sg">Sistem</div>' + sysT.map(tb).join('') : '') + '</nav><span class="grow"></span>' +
     '<div class="sbb"><button type="button" id="sfa" title="Unduh Aplikasi">' + nv('phone') + '<span>Unduh Aplikasi</span></button><button type="button" id="lo" title="Keluar">' + nv('out') + '<span>Keluar</span></button></div></div></aside>' +
     '<div class="main"><header class="hdr"><button type="button" class="bk" id="bk" style="display:none">' + nv('back') + '<span>Dashboard</span></button><span class="spacer"></span>' +
     '<form class="hsearch" id="hs" autocomplete="off">' + nv('search') + '<input id="hq" type="search" placeholder="Cari tenaga (nama / NIK / No. ID)" aria-label="Cari tenaga"></form>' +
-    '<button class="hic" id="lo2" type="button" title="Keluar" aria-label="Keluar">' + nv('out') + '</button><button class="hic" id="pw" type="button">' + nv('swap') + '</button><button class="hic" id="hnt" type="button" title="Notifikasi" aria-label="Notifikasi">' + nv('bell') + '<span class="bd"></span></button>' +
+    '<button class="hic" id="lo2" type="button" title="Keluar" aria-label="Keluar">' + nv('out') + '</button><button class="hic" id="pw" type="button">' + nv('swap') + '</button><button class="hic" id="hnt" type="button" title="Notifikasi" aria-label="Notifikasi">' + nv('bell') + '<span class="bd" hidden></span></button>' +
     '<button type="button" class="hu" id="hu" title="Profil akun" aria-label="Profil akun"><span class="av">' + hdrAv() + '</span><b>' + esc(S.user.nama) + '</b><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></header>' +
     '<div class="container" id="view"></div></div>';
   $('#bk').onclick = function () { aGo('dash'); };
+  notifTanda();
   $('#hnt').onclick = $('#hnt2').onclick = function () { toast('Tidak ada notifikasi baru.', 'ok'); };
   $('#tbprof').onclick = profilModal;
   $('#hu').onclick = profilModal;
@@ -2343,6 +2345,8 @@ function renderAdmin() {
   aGo('dash');
 }
 
+/* titik kuning pada ikon notifikasi hanya muncul bila ada notifikasi baru (S.notif > 0) */
+function notifTanda() { $$('#hnt .bd,#hnt2 .bd').forEach(function (b) { b.hidden = !(+S.notif > 0); }); }
 function aGo(p) {
   aPage = p; aTok++;
   $('#app').setAttribute('data-pg', p);
