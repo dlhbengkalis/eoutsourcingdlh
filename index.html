@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#14675f">
+  <meta name="theme-color" content="#e6e9f0">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preload" href="fonts/Inter-latin.woff" as="font" type="font/woff" crossorigin>
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -995,108 +995,71 @@ html:has(#app.admin) body{background:
 }
 @media(max-width:1199px){.rb-g{grid-template-columns:1fr 1fr}.rb-hi,.rb-hero{grid-column:1/-1}.rb-hero{min-height:260px}}
 @media(max-width:699px){.rb-g{grid-template-columns:1fr}}
-/* === pelembut warna: kontras lebih rendah, nyaman dipandang === */
-html:has(#app.admin),html:has(.login-card){--p:#63832f;--p2:#74953a;--pl:#eaf1d9;--bd:#e3e8d8;--tx:#3a4532;--mu:#7b8570;--navy:#3a4532}
-html:has(#app.admin) body{background:
- radial-gradient(55% 60% at 6% 100%,rgba(150,182,96,.34),transparent 72%),
- radial-gradient(42% 55% at 96% 58%,rgba(246,214,160,.4),transparent 72%),
- radial-gradient(50% 45% at 50% -5%,rgba(255,255,255,.9),transparent 72%),#f1f4ec fixed;color:#3a4532}
-html:has(.login-card) body{background:radial-gradient(55% 60% at 8% 100%,rgba(150,182,96,.34),transparent 72%),radial-gradient(45% 55% at 95% 40%,rgba(246,214,160,.4),transparent 72%),#f1f4ec fixed}
-.login-card .btn-primary,.login .btn-primary{background:#63832f;border-color:#63832f}
-.login-card h1,.login-card label{color:#3a4532}
-.admin .sb{background:rgba(255,255,255,.6);box-shadow:0 10px 34px rgba(80,100,50,.09);border-color:rgba(255,255,255,.85)}
-.sbl .brand,.org b{color:#3a4532}
-.sg{color:#9aa38e}
-.admin .tabs button,.sbb button{color:#6b7561}
-.admin .tabs button:hover:not(.on),.sbb button:hover{background:rgba(99,131,47,.07);color:#3a4532}
-.admin .tabs button.on{background:#eaeee0;color:#3a4532}
-.sb-new{color:#42512a;background:linear-gradient(90deg,#b5cf7c,#efd98a);box-shadow:0 6px 16px rgba(160,180,80,.22)}
-.admin .btn-primary{background:#63832f;border-color:#63832f}
-.admin h2,.pm-ct,.rb-hi h1,.hu b,.admin .hdr .hu b{color:#3a4532!important}
-.rb-hi h1{font-weight:400;letter-spacing:-.04em}
-.rb-hi h1 span{color:#6e8f3c}
-.rb-hi p,.rb-ok{color:#6b7561}
-.rb-ok i{background:#7a9a45}
-.rb-hero{color:#fff;background:radial-gradient(70% 70% at 15% 0%,rgba(190,215,140,.38),transparent 70%),linear-gradient(160deg,#86a463,#6a8a4b);box-shadow:0 12px 30px rgba(90,120,60,.2)}
-.rb-hero small,.rb-hero .big sup,.rb-hero .big i{color:#eef3e0}
-.rb-hero .big{font-weight:400}
-.rb-hero .tk i{background:linear-gradient(#f6e9a8,#d6e6a0)}
-.rb-hero svg.sp path{stroke:#f6ecb4!important}
-.rb-hero .nx{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.22)}
-.rb-pas{background:linear-gradient(180deg,#d9e8f4 0%,#eef1db 58%,#f7ecb8 100%);box-shadow:0 8px 24px rgba(80,100,50,.07)}
-.rb-pas .v{color:#3a4532;font-weight:400}.rb-pas .t{color:#4a553f}.rb-pas small{color:#6b7561}
-.pm-card{background:rgba(255,255,255,.62);box-shadow:0 8px 26px rgba(80,100,50,.07)}
-.pm-lc .st{background:#dbe5c4}.pm-lc .st:after{background:#7a9a45;box-shadow:0 0 0 3px rgba(122,154,69,.16)}
-.pm-lc .st b,.pm-lg em,.pm-tb td b{color:#4a553f}
-.pm-tb,.pm-lg{color:#6b7561}
-.pm-sel{color:#63832f}
-.admin th{background:rgba(236,242,222,.75);color:#7b8570}
-.admin .tablewrap{background:rgba(255,255,255,.78)}
-.tp-av{background:#eaf1d9;color:#63832f}.tp-n,.tp-f b{color:#3a4532}
-.hu .av,.org .oa{background:linear-gradient(135deg,#d6e6a0,#9bbb5e);color:#3a4a1e}
-.admin .sb #sbt,.admin .sb #sbt:hover{background:#7a9a45}
-.bk{color:#63832f}
-.login{background:radial-gradient(55% 60% at 8% 100%,rgba(150,182,96,.4),transparent 72%),radial-gradient(45% 55% at 95% 40%,rgba(246,214,160,.5),transparent 72%),#f1f4ec}
-.login-card{box-shadow:0 12px 36px rgba(80,100,50,.14)}
-.login .seg .on{background:#eaf1d9;color:#4f6e1f}
-.login .infobox{background:#eef3e2;color:#4a553f}
-.login .infobox svg{stroke:#63832f}
+/* === tema "Workspace": abu kebiruan sangat terang, minimalis, ikon tipis, aksen biru pastel === */
+html:has(#app.admin),html:has(.login-card){--p:#2b3040;--p2:#3a4156;--pl:#eceff6;--bd:#e4e7ef;--tx:#1d2130;--mu:#8a90a2;--navy:#1d2130}
+html:has(#app.admin) body{background:radial-gradient(60% 50% at 50% -10%,rgba(255,255,255,.7),transparent 70%),linear-gradient(180deg,#e2e6ee,#eaedf3) fixed;color:#1d2130}
+html:has(.login-card) body,.login{background:radial-gradient(60% 50% at 50% -10%,rgba(255,255,255,.7),transparent 70%),linear-gradient(180deg,#e2e6ee,#eaedf3)}
+.login-card{background:#fff;box-shadow:0 14px 40px rgba(40,50,80,.1)}
+.login-card .btn-primary,.login .btn-primary{background:#2b3040;border-color:#2b3040}
+.login-card h1,.login-card label{color:#1d2130}
+.login .seg .on{background:#eceff6;color:#1d2130}
+.login .infobox{background:#f1f3f8;color:#4a5164}.login .infobox svg{stroke:#6f86b8}
+.admin .sb{background:rgba(255,255,255,.94);border:1px solid #eef0f5;box-shadow:0 8px 30px rgba(40,50,80,.06);-webkit-backdrop-filter:none;backdrop-filter:none}
+.sbl .brand{color:#1d2130!important;font-weight:600;cursor:pointer;border-radius:14px}.sbl .brand:hover{opacity:.8}
+.sg{color:#a3a9ba}
+.admin .tabs{padding-top:4px}
+.admin .tabs button,.sbb button{color:#9096a8}
+.admin .tabs button svg,.sbb svg{stroke-width:1.5}
+.admin .tabs button:hover:not(.on),.sbb button:hover{background:#f3f5f9;color:#1d2130}
+.admin .tabs button.on{background:#f1f3f8;color:#1d2130;font-weight:600}
+.sb-new{color:#fff;background:#262a38;box-shadow:0 6px 16px rgba(30,36,56,.18)}
+.admin .sb #sbt,.admin .sb #sbt:hover{background:#262a38;border-color:#eceff5}
+.admin .hdr{background:transparent}
+.hsearch,.admin .hdr .hic{background:#fff;border:1px solid #eceef4;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.hsearch svg,.admin .hdr .hic{color:#8a90a2;stroke:#8a90a2}
+.admin .hdr .hic{stroke:none}.admin .hdr .hic:hover{background:#f3f5f9;color:#1d2130}
+.admin .hdr .hic .bd{background:#6f86b8}
+.hu .av,.tp-av{background:#e4e9f5;color:#4f6290}
+.admin .hdr .hu b,.hu{color:#1d2130}
+.bk{color:#4f6290}.bk:hover{background:#fff}
+.admin h2,.pm-ct{color:#1d2130!important}
+.admin .btn-primary{background:#262a38;border-color:#262a38;color:#fff}
+.admin .btn{border-color:#e4e7ef}
+.admin .btn:not(.btn-primary):not(.btn-danger){background:#fff}
+.admin .filters input,.admin .filters select{background:#fff;border-color:#e4e7ef}
+.admin .tablewrap{background:#fff;border-color:#eceef4;border-radius:20px}
+.admin th{background:#f4f6fa;color:#8a90a2}
+.admin td{border-bottom-color:#eef0f5}
+.admin tr:hover td{background:#f8f9fc}
+.pgb .btn-primary{background:#262a38}
+.pm-card{background:rgba(255,255,255,.92);border:1px solid #eceef4;border-radius:22px;box-shadow:0 6px 24px rgba(40,50,80,.05);-webkit-backdrop-filter:none;backdrop-filter:none}
+.pm-ct button{color:#a3a9ba}.pm-ct button:hover{background:#f1f3f8;color:#1d2130}
+.pm-sel{background:#f1f3f8;color:#4f6290}
+.pm-lc .st{background:#d7deec}.pm-lc .st:after{background:#6f86b8;box-shadow:0 0 0 3px rgba(111,134,184,.18)}
+.pm-lc .st b,.pm-lg em,.pm-tb td b{color:#2b3040}
+.pm-lc .lb,.pm-leg{color:#9096a8}.pm-lol .gl{background:#eef0f5}
+.pm-tb,.pm-lg{color:#4a5164}.pm-tb th{color:#a3a9ba}.pm-tb td{border-top:1px solid #eef0f5}
 .rb-g{grid-template-columns:minmax(0,1.55fr) minmax(0,1.3fr) minmax(0,1.05fr) minmax(0,.8fr)}
 .pm-dash .pm-tb th,.pm-dash .pm-tb td{padding-left:6px;padding-right:6px}
 .pm-dash .pm-tb td:first-child{white-space:normal}.pm-dash .pm-tb th{letter-spacing:.3px}.pm-dash .pm-tb td{font-size:11px}
 .pm-lg{min-width:0}.pm-lg div span{min-width:0;overflow:hidden;text-overflow:ellipsis}
-/* === redam keterangan: latar tidak terlalu putih === */
-html:has(#app.admin) body{background:
- radial-gradient(55% 60% at 6% 100%,rgba(112,146,64,.45),transparent 72%),
- radial-gradient(42% 55% at 96% 58%,rgba(222,186,128,.45),transparent 72%),
- radial-gradient(50% 45% at 50% -5%,rgba(246,248,240,.55),transparent 72%),#d8dfce fixed;color:#33402b}
-html:has(.login-card) body,.login{background:radial-gradient(55% 60% at 8% 100%,rgba(112,146,64,.45),transparent 72%),radial-gradient(45% 55% at 95% 40%,rgba(222,186,128,.45),transparent 72%),#dde3d3}
-.login-card{background:#f4f6ee}
-.admin .sb{background:rgba(240,244,232,.58);border-color:rgba(255,255,255,.45)}
-.pm-card{background:rgba(242,246,235,.55);border-color:rgba(255,255,255,.45)}
-.admin .tablewrap{background:rgba(244,247,238,.78);border-color:rgba(255,255,255,.5)}
-.admin th{background:rgba(224,233,206,.8)}
-.hsearch,.admin .hdr .hic{background:rgba(242,246,235,.65);border-color:rgba(255,255,255,.5)}
-.admin .filters input,.admin .filters select{background:rgba(246,249,240,.8)}
-.admin .btn:not(.btn-primary):not(.btn-danger){background:rgba(246,249,240,.85)}
-.admin .tabs button.on{background:#e1e7d4}
-.rb-hero{background:radial-gradient(70% 70% at 15% 0%,rgba(176,205,120,.3),transparent 70%),linear-gradient(160deg,#7b9959,#5d7b43)}
-.rb-pas{background:linear-gradient(180deg,#cfdeea 0%,#e1e7cc 58%,#efe3a8 100%)}
-.rb-hi h1,.admin h2,.pm-ct,.admin .hdr .hu b{color:#2f3b27!important}
-.rb-hi p,.rb-ok,.pm-tb,.pm-lg,.sg,.admin .tabs button,.sbb button{color:#5b664f}
-.pm-lc .lb,.pm-leg{color:#6d7862}
-.admin tr:hover td{background:rgba(214,226,190,.35)}
-/* === lebih gelap lagi === */
-html:has(#app.admin) body{background:
- radial-gradient(55% 60% at 6% 100%,rgba(96,128,50,.55),transparent 72%),
- radial-gradient(42% 55% at 96% 58%,rgba(204,168,108,.5),transparent 72%),
- radial-gradient(50% 45% at 50% -5%,rgba(226,233,214,.45),transparent 72%),#bcc6ae fixed;color:#27321f}
-html:has(.login-card) body,.login{background:radial-gradient(55% 60% at 8% 100%,rgba(96,128,50,.55),transparent 72%),radial-gradient(45% 55% at 95% 40%,rgba(204,168,108,.5),transparent 72%),#c3ccb6}
-.login-card{background:#e6ebdc}
-.admin .sb{background:rgba(222,230,208,.6);border-color:rgba(255,255,255,.3)}
-.pm-card{background:rgba(224,232,210,.58);border-color:rgba(255,255,255,.3);box-shadow:0 8px 26px rgba(50,70,30,.12)}
-.admin .tablewrap{background:rgba(228,235,216,.85);border-color:rgba(255,255,255,.35)}
-.admin th{background:rgba(204,215,184,.85)}
-.hsearch,.admin .hdr .hic{background:rgba(224,232,210,.7);border-color:rgba(255,255,255,.35)}
-.admin .filters input,.admin .filters select{background:rgba(232,238,220,.85)}
-.admin .btn:not(.btn-primary):not(.btn-danger){background:rgba(232,238,220,.9)}
-.admin .tabs button.on{background:#cfd9bf}
-.admin .tabs button:hover:not(.on),.sbb button:hover{background:rgba(70,100,30,.1)}
-.rb-hero{background:radial-gradient(70% 70% at 15% 0%,rgba(160,190,104,.28),transparent 70%),linear-gradient(160deg,#668647,#4a6735);box-shadow:0 12px 30px rgba(50,75,30,.28)}
-.rb-pas{background:linear-gradient(180deg,#b9cbdb 0%,#d0d9b8 58%,#e2d594 100%)}
-.rb-hi h1,.admin h2,.pm-ct,.admin .hdr .hu b,.sbl .brand,.org b{color:#212b1a!important}
-.rb-hi h1 span{color:#547a2c}
-.rb-hi p,.rb-ok,.pm-tb,.pm-lg,.sg,.admin .tabs button,.sbb button{color:#454f3a}
-.pm-lc .lb,.pm-leg,.org small{color:#566048}
-.pm-lc .st{background:#b7c69a}.pm-lc .st:after{background:#587f2c}
-.pm-lc .st b,.pm-lg em,.pm-tb td b,.rb-pas .v,.rb-pas .t{color:#27321f}
-.admin tr:hover td{background:rgba(190,205,160,.4)}
-.admin td{border-bottom-color:rgba(70,95,40,.14)}
-.pm-tb td{border-top-color:rgba(70,95,40,.16)}
-.pm-lol .gl{background:rgba(70,95,40,.14)}
-.admin .btn-primary{background:#587f2c;border-color:#587f2c}
-.sbl .brand{cursor:pointer;border-radius:14px}.sbl .brand:hover{opacity:.85}
-.admin .tabs{padding-top:4px}
+.rb-hi h1{color:#1d2130!important;font-weight:400}
+.rb-hi h1 span{color:#6f7fa6}
+.rb-hi p,.rb-ok{color:#7a8094}
+.rb-ok i{background:#6f86b8}
+.rb-hero{color:#1d2130;background:radial-gradient(60% 90% at 105% 10%,rgba(255,255,255,.85),transparent 60%),radial-gradient(50% 70% at 80% 100%,rgba(255,255,255,.45),transparent 70%),linear-gradient(135deg,#dfe4ee,#cdd5e4);border:1px solid rgba(255,255,255,.7);box-shadow:0 10px 30px rgba(60,76,120,.12)}
+.rb-hero small,.rb-hero .big sup,.rb-hero .big i{color:#6b7390}
+.rb-hero .big{color:#1d2130;font-weight:400}
+.rb-hero .tk i{background:linear-gradient(#8fa3cf,#6f86b8)}
+.rb-hero svg.sp path{stroke:#5a6e9c!important}
+.rb-hero .nx{background:rgba(255,255,255,.65);border-color:rgba(255,255,255,.8)}
+.rb-hero .nx small{color:#8a90a2}.rb-hero .nx b{color:#1d2130}
+.rb-hero .nx button{background:#262a38;color:#fff}.rb-hero .nx button:hover{background:#3a4156}
+.rb-pas{background:linear-gradient(180deg,#eaf0fb 0%,#f5f7fb 100%);border:1px solid #eceef4;box-shadow:0 6px 24px rgba(40,50,80,.05)}
+.rb-pas .v,.rb-pas .t{color:#1d2130}.rb-pas small{color:#8a90a2}
+.rb-pas .chip{background:#fff;color:#4f6290}
+.tp-n,.tp-f b{color:#1d2130}
+.admin.sb-hide .sb #sbt{top:68px}
 </style>
 
   <title>e-Outsourcing DLH Kab. Bengkalis</title>
@@ -2214,7 +2177,7 @@ function renderAdmin() {
   $('#sfa').onclick = function () { unduhApp(); };
   if ($('#sbn_add')) $('#sbn_add').onclick = function () { S.openAdd = true; aGo('ten'); };
   $$('.tabs button').forEach(function (b) { b.onclick = function () { aGo(b.getAttribute('data-p')); }; });
-  try { if (localStorage.getItem('eo_sb') === '1') $('#app').classList.add('sb-hide'); } catch (e) { /* abaikan */ }
+  try { if (localStorage.getItem('eo_sb') !== '0') $('#app').classList.add('sb-hide'); } catch (e) { /* abaikan */ }
   $('#sbt').onclick = function () {
     var h = $('#app').classList.toggle('sb-hide');
     try { localStorage.setItem('eo_sb', h ? '1' : '0'); } catch (e) { /* abaikan */ }
@@ -2480,7 +2443,7 @@ function unduhApp() {
     $('#okp').onclick = function () { $('.modal-bg').remove(); };
   });
 }
-var D_PAL = ['#6a8a3a', '#a9c76a', '#efc96a', '#cfe0a4', '#f3dfa6', '#8fa86a', '#c9d3b0', '#4f6a2a'];
+var D_PAL = ['#6f86b8', '#a9b9dc', '#e4b86a', '#9ccaa8', '#d99a9a', '#c3cde6', '#8d9bb5', '#4f5f8a'];
 function dGroup(list, fn) {
   var m = {}; list.forEach(function (t) { var k = String(fn(t) || '').trim() || 'Belum diisi'; m[k] = (m[k] || 0) + 1; });
   return Object.keys(m).map(function (k) { return { k: k, n: m[k] }; }).sort(function (x, y) { return y.n - x.n || (x.k < y.k ? -1 : 1); });
@@ -2530,7 +2493,7 @@ function aDash() {
     var pas = '<div class="rb-pas"><small>Tenaga aktif</small><div class="v">' + esc(total) + '</div><div class="t">tenaga outsourcing</div><span class="chip">' + esc(kecG.length) + ' wilayah tugas · ' + esc(katG.length) + ' jenis tugas</span></div>';
     var cardKec = '<div class="pm-card"><div class="pm-ct">Sebaran tenaga per kecamatan<span class="sp"></span>' + dots('ten') + '</div><small style="color:#9aa3c4;font-size:10.5px;display:block;margin-top:-6px">Jumlah tenaga aktif per wilayah tugas.</small><div id="dkec"></div></div>';
     var cardPie = '<div class="pm-card"><div class="pm-ct">Komposisi jenis tugas<span class="sp"></span><select class="pm-sel" id="dsel" aria-label="Komposisi berdasarkan"><option value="kategori">Jenis tugas</option><option value="bidang">Bidang</option></select></div><div id="dpie"></div></div>';
-    var DOT = ['#4c6a14', '#e9b949', '#6aa0d8', '#d98a4a', '#8a7bc4', '#3f9a8a', '#b8bfaa'];
+    var DOT = ['#7fb28f', '#e4b86a', '#8fb0e0', '#d99a7a', '#b3a3d6', '#7fc3b8', '#c3c8d4'];
     var rows = ST.map(function (x, i) { return '<tr><td><span class="dt" style="background:' + DOT[i % DOT.length] + '"></span>' + esc(x[0]) + '</td><td><b>' + esc(x[1]) + '</b></td><td>' + pc(x[1]) + '%</td></tr>'; }).join('');
     var cardTb = '<div class="pm-card"><div class="pm-ct">Status presensi hari ini<span class="sp"></span>' + dots('pres') + '</div><table class="pm-tb"><thead><tr><th>Status</th><th>Jumlah</th><th>Persen</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
     $('#view').innerHTML = '<div class="pm-dash"><div class="rb-g">' + hi + hero + cardKec + cardTb + cardPie + pas + '</div></div>';
