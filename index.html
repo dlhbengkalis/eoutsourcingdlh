@@ -2193,9 +2193,9 @@ var ICO = {
   plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>'
 };
 function ic(n) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (ICO[n] || '') + '</svg>'; }
-function tbl(headers, rowsHtml, empty) {
+function tbl(headers, rowsHtml, empty, w) {
   if (!rowsHtml.length) return '<div class="empty">' + esc(empty || 'Tidak ada data.') + '</div>';
-  return '<div class="tablewrap"><table><thead><tr>' + headers.map(function (h) { return '<th' + (h.charAt(0) === '#' ? ' class="num"' : '') + '>' + esc(h.replace(/^#/, '')) + '</th>'; }).join('') + '</tr></thead><tbody>' + rowsHtml.join('') + '</tbody></table></div>';
+  return '<div class="tablewrap"><table' + (w ? ' style="table-layout:fixed"' : '') + '>' + (w ? '<colgroup>' + w.map(function (x) { return '<col style="width:' + x + '%">'; }).join('') + '</colgroup>' : '') + '<thead><tr>' + headers.map(function (h) { return '<th' + (h.charAt(0) === '#' ? ' class="num"' : '') + '>' + esc(h.replace(/^#/, '')) + '</th>'; }).join('') + '</tr></thead><tbody>' + rowsHtml.join('') + '</tbody></table></div>';
 }
 /* ---------- halaman (pagination); jumlah baris menyesuaikan tinggi layar di desktop ---------- */
 var PG = {}, PGLIVE = null;
@@ -2216,7 +2216,7 @@ function ptbl(host, key, headers, rows, empty, bind) {
     st.n = n;
     var pages = Math.max(1, Math.ceil(rows.length / n));
     if (st.p > pages) st.p = pages; if (st.p < 1) st.p = 1;
-    var a = (st.p - 1) * n, b = Math.min(rows.length, a + n), h = tbl(headers, rows.slice(a, b), empty);
+    var a = (st.p - 1) * n, b = Math.min(rows.length, a + n), h = tbl(headers, rows.slice(a, b), empty, st.w);
     if (rows.length > n) {
       h += '<div class="pgr"><span class="muted">' + (a + 1) + '–' + b + ' dari ' + rows.length + '</span><span class="pgb">' +
         '<button class="btn btn-sm btn-ico" data-pg="' + (st.p - 1) + '"' + (st.p <= 1 ? ' disabled' : '') + ' aria-label="Halaman sebelumnya">‹</button>' +
@@ -2228,7 +2228,13 @@ function ptbl(host, key, headers, rows, empty, bind) {
     if (bind) bind();
   }
   function fit() {
-    if (!desk()) { render(15); return; }
+    if (!desk()) { st.w = null; render(15); return; }
+    if (!st.w || st.wl !== rows.length) {   // kunci lebar kolom: ukur sekali dari seluruh data, dipakai di semua halaman
+      st.w = null; el.innerHTML = tbl(headers, rows, empty);
+      var tt = el.querySelector('table');
+      if (tt && rows.length) { var tw = tt.offsetWidth || 1; st.w = Array.prototype.map.call(tt.querySelectorAll('th'), function (th) { return +(th.offsetWidth * 100 / tw).toFixed(2); }); }
+      st.wl = rows.length;
+    }
     render(5);
     var tb = el.querySelector('tbody');
     if (!tb || !tb.rows.length) return;
