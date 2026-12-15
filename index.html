@@ -895,6 +895,7 @@ html:has(#app.admin) body{background:#bcc5f4 radial-gradient(circle at 8% 12%,#a
 .rac{display:inline-flex;gap:6px;align-items:center}.rac .btn{height:32px;padding-top:0;padding-bottom:0;display:inline-flex;align-items:center}
 .tp-card{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:stretch;background:#f6f8fb;border-radius:20px;padding:12px;margin-bottom:4px}
 .tp-ph{position:relative;border-radius:16px;min-height:190px;background:radial-gradient(80% 60% at 30% 20%,rgba(255,255,255,.8),transparent 70%),linear-gradient(145deg,#cfe9e4,#a9cfd6);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.tp-ph.has .tp-ini{display:none}.tp-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .tp-ini{font-size:56px;font-weight:700;color:#3d6f78;letter-spacing:-.02em}
 .tp-pill{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(255,255,255,.75);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:12px;padding:8px 10px;font-size:12.5px;font-weight:600;color:#2b3040;display:flex;align-items:center;justify-content:center;gap:7px}
 .tp-pill i{width:8px;height:8px;border-radius:50%;background:#7fb28f}.tp-pill i.bad{background:#d99a9a}.tp-pill i.wt{background:#e4b86a}
@@ -1502,7 +1503,7 @@ function logout(silent, msg) {
   var t = S.token;
   if (t && !silent) call('apiLogout', t);
   if (Q.timer) { clearInterval(Q.timer); Q.timer = null; }
-  S.token = null; S.user = null; S.tenaga = null; FC = {}; RWC = {}; RC = {};
+  S.token = null; S.user = null; S.tenaga = null; FC = {}; RWC = {}; RC = {}; FPOK = false;
   store('eo2_token', null);
   renderLogin(msg);
 }
@@ -1556,6 +1557,16 @@ function t2Greet() { var h = t2Hour(); return h < 11 ? 'Selamat pagi' : (h < 15 
 function fpKey() { return 'eo_fp_' + ((S.user && (S.user.no_id || S.user.nama)) || ''); }
 function fpGet() { try { return localStorage.getItem(fpKey()) || ''; } catch (e) { return ''; } }
 function fpSet(v) { try { localStorage.setItem(fpKey(), v); return true; } catch (e) { return false; } }
+var FPOK = false;
+/* foto profil disimpan di data pribadi tenaga (server); salinan lokal hanya cache. Foto lama yang baru ada di perangkat diunggah sekali. */
+function fpSync() {
+  if (FPOK) return; FPOK = true;
+  api('apiFotoProfilSaya').then(function (r) {
+    var srv = (r && r.foto) || '', loc = fpGet();
+    if (srv) { if (srv !== loc) { fpSet(srv); if (S.role === 'tenaga' && typeof tPage !== 'undefined') tGo(tPage); } }
+    else if (loc) api('apiFotoProfilSimpan', loc).catch(function () {});
+  }).catch(function () { FPOK = false; });
+}
 function fpAvatar(nama) { var f = fpGet(); return f ? '<img alt="" src="' + f + '">' : t2Ini(nama); }
 function fpResize(file, cb) {
   var fr = new FileReader();
@@ -1618,6 +1629,7 @@ function renderTenaga() {
   $('#fab').onclick = t2FabGo;
   startClock();
   tGo('home');
+  fpSync();
   $('#qind').onclick = function () { toast('Mencoba mengirim…'); qFlush(); };
   qStart();
 }
@@ -2211,8 +2223,10 @@ function tAkun() {
     if (!/^image\//.test(f.type)) { toast('Pilih berkas gambar.', 'err'); return; }
     fpResize(f, function (d) {
       if (!d) { toast('Foto tidak dapat dibaca.', 'err'); return; }
-      if (!fpSet(d)) { toast('Penyimpanan perangkat penuh/dibatasi.', 'err'); return; }
-      toast('Foto profil diganti.', 'ok'); tAkun();
+      busy(function () { return api('apiFotoProfilSimpan', d); }).then(function () {
+        fpSet(d); FPOK = true;
+        toast('Foto profil diganti dan tersimpan di data pribadi Anda.', 'ok'); tAkun();
+      }).catch(onErr);
     });
   };
   $('#lo').onclick = function () { logout(); };
@@ -2705,6 +2719,10 @@ function tenagaPreview(t) {
     '<div class="tp-g">' + kvr('Bidang', t.bidang) + kvr('Tempat tugas', t['Tempat Tugas']) + kvr('Lokasi kerja', t.lokasi_kerja) + '</div>' +
     (isKepala() && tStatus(t) === 'Menunggu otorisasi' && t.status !== 'Nonaktif' ? '<div class="row mt"><span class="spacer"></span><button class="btn btn-primary btn-sm" id="tp-o">Otorisasi tenaga ini</button></div>' : '') +
     (isSuper() ? '<div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" id="tp-e">' + ic('edit') + ' Ubah</button><button class="btn btn-sm" id="tp-r">' + ic('key') + ' Reset PIN</button><span class="spacer"></span><button class="btn btn-sm btn-danger" id="tp-d">' + ic('trash') + ' Hapus</button></div>' : ''), { wide: true });
+  api('apiTenagaFoto', t.no_id).then(function (r) {
+    var ph = $('.tp-ph', m.el);
+    if (r && r.foto && ph) { ph.classList.add('has'); ph.insertAdjacentHTML('afterbegin', '<img alt="Foto ' + esc(t.nama) + '" src="' + r.foto + '">'); }
+  }).catch(function () {});
   if ($('#tp-o', m.el)) $('#tp-o', m.el).onclick = function () { m.close(); otorisasiForm([t]); };
   if (!isSuper()) return;
   var id = t.no_id;
