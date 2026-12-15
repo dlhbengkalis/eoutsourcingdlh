@@ -169,6 +169,12 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 #printArea th,#printArea td{border:1px solid #444}
 #printArea .ttd{margin-top:28px;display:flex;justify-content:flex-end}
 #printArea .ttd div{width:260px;text-align:center}
+#printArea.surat{font-size:13px;line-height:1.55}
+#printArea.surat table.sk{width:100%;border-collapse:collapse;margin:10px 0 14px}
+#printArea.surat table.sk td{border:0;padding:3px 4px;vertical-align:top;font-size:13px}
+#printArea.surat .ttd2{display:flex;justify-content:space-between;margin-top:34px;text-align:center}
+#printArea.surat .ttd2 div{width:44%}
+#printArea.surat .fn{margin-top:26px;font-size:10.5px;color:#444}
 @media print{
   body{background:#fff}
   #app,#toasts,#loading,.modal-bg{display:none!important}
@@ -2798,9 +2804,11 @@ function gDetail(r) {
     (r.catatan_kepala ? dl('Catatan Kepala Dinas', esc(r.catatan_kepala)) : '') +
     (r.status === 'Disetujui' ? '<p class="sub mt">Status tenaga ' + esc(r.nama) + ' telah menjadi <b>Nonaktif</b>' + (r.no_id_baru ? ' dan ' + esc(r.nama_baru) + ' menjadi <b>Aktif</b> pada tempat tugas yang sama.' : '.') + '</p>' : '') +
     '<div class="row mt"><span class="spacer"></span>' +
+    '<button class="btn" id="gpr">' + ic('printer') + ' Cetak surat</button>' +
     (r.status === 'Menunggu' && isKepala() ? '<button class="btn btn-danger" id="gtl">Tolak</button><button class="btn btn-primary" id="gsj">Setujui</button>' : '') +
     (r.status === 'Menunggu' && isSuper() ? '<button class="btn" id="gbt">Batalkan pengajuan</button>' : '') + '</div>';
   var m = openModal('Pengajuan ' + gJenis(r), body, { wide: false });
+  $('#gpr', m.el).onclick = function () { gCetak(r); };
   if ($('#gsj', m.el)) $('#gsj', m.el).onclick = function () { m.close(); gPutus(r, 'SETUJU'); };
   if ($('#gtl', m.el)) $('#gtl', m.el).onclick = function () { m.close(); gPutus(r, 'TOLAK'); };
   if ($('#gbt', m.el)) $('#gbt', m.el).onclick = function () {
@@ -2810,6 +2818,37 @@ function gDetail(r) {
       busy(function () { return api('apiGantiBatal', r.id); }).then(function () { toast('Pengajuan dibatalkan.', 'ok'); aGanti(); }).catch(onErr);
     });
   };
+}
+
+function gCetak(r) {
+  var base = { kepala_nama: '', kepala_nip: '', kepala_jabatan: 'Kepala Dinas' };
+  var pre = isKepala() ? Promise.resolve({ kepala_nama: S.user.nama }) :
+    (isSuper() ? api('apiPengaturanGet').then(function (d) { var x = d.setting || {}; return { kepala_nama: x.kepala_nama, kepala_nip: x.kepala_nip, kepala_jabatan: x.kepala_jabatan }; }).catch(function () { return {}; }) : Promise.resolve({}));
+  pre.then(function (k) {
+    var m = {}; Object.keys(base).forEach(function (x) { m[x] = (k && k[x]) || base[x]; });
+    var jenis = r.jenis === 'GANTI' ? 'PERGANTIAN' : 'PEMBERHENTIAN';
+    var row = function (a, b) { return '<tr><td style="width:34%">' + esc(a) + '</td><td style="width:3%">:</td><td>' + (b || '—') + '</td></tr>'; };
+    var judul = r.status === 'Disetujui' ? 'SURAT PERSETUJUAN ' + jenis : 'LEMBAR PENGAJUAN ' + jenis;
+    var kep = r.status === 'Disetujui' ? 'telah <b>DISETUJUI</b>' : (r.status === 'Ditolak' ? '<b>DITOLAK</b>' : (r.status === 'Dibatalkan' ? '<b>DIBATALKAN</b>' : 'berstatus <b>MENUNGGU PERSETUJUAN</b>'));
+    var h = '<div class="kop"><h2>' + esc(String(S.cfg.nama_instansi || '').toUpperCase()) + '</h2><h2>' + esc(judul) + '</h2><div>Tenaga Outsourcing · Nomor Pengajuan: ' + esc(r.id) + '</div></div>' +
+      '<p>Berdasarkan pengajuan melalui aplikasi ' + esc(appName()) + ', pengajuan ' + esc(jenis.toLowerCase()) + ' tenaga outsourcing berikut ' + kep + ':</p>' +
+      '<table class="sk">' + row('Nama tenaga', '<b>' + esc(r.nama) + '</b>') + row('No. ID', esc(r.no_id)) + row('Kategori / Bidang', esc(r.kategori) + ' / ' + esc(r.bidang)) +
+      row('Tempat tugas', esc(r.tempat_tugas) + (r.lokasi_kerja ? ' (' + esc(r.lokasi_kerja) + ')' : '')) +
+      (r.no_id_baru ? row('Tenaga pengganti', '<b>' + esc(r.nama_baru) + '</b> (' + esc(r.no_id_baru) + ')') : '') +
+      row('Tanggal berlaku', esc(tglId(r.tgl_efektif))) + row('Alasan', esc(r.alasan)) +
+      row('Diajukan oleh', esc(r.diajukan_oleh) + ', ' + esc(r.waktu_ajuan)) +
+      (r.diputus_oleh ? row(r.status === 'Dibatalkan' ? 'Dibatalkan oleh' : 'Diputuskan oleh', esc(r.diputus_oleh) + ', ' + esc(r.waktu_putus)) : '') +
+      (r.catatan_kepala ? row('Catatan Kepala Dinas', esc(r.catatan_kepala)) : '') + '</table>' +
+      (r.status === 'Disetujui' ? '<p>Dengan persetujuan ini, tenaga <b>' + esc(r.nama) + '</b> dinyatakan <b>tidak lagi aktif</b>' + (r.no_id_baru ? ' dan digantikan oleh <b>' + esc(r.nama_baru) + '</b> pada tempat tugas yang sama' : '') + '.</p>' : '') +
+      '<div class="ttd2"><div>Pemohon,<br>Admin e-Outsourcing<br><br><br><br><b><u>' + esc(r.diajukan_oleh) + '</u></b></div>' +
+      '<div>' + esc(tglId(r.status === 'Disetujui' || r.status === 'Ditolak' ? String(r.waktu_putus).substr(0, 10) : S.tanggal)) + '<br>' + esc(m.kepala_jabatan) + ',<br><br><br><br><b><u>' + esc(m.kepala_nama || '………………………………') + '</u></b>' + (m.kepala_nip ? '<br>NIP. ' + esc(m.kepala_nip) : '') + '</div></div>' +
+      '<p class="fn">' + (r.status === 'Disetujui' ? 'Persetujuan dicatat secara elektronik pada aplikasi ' + esc(appName()) + ' (akun ' + esc(r.diputus_oleh) + ', ' + esc(r.waktu_putus) + ') dan dapat diverifikasi pada menu Log.' : 'Dokumen ini dicetak dari aplikasi ' + esc(appName()) + ' pada ' + esc(tglId(S.tanggal)) + '.') + '</p>';
+    var pa = $('#printArea'); pa.className = 'surat'; pa.innerHTML = h;
+    var st = document.createElement('style'); st.id = 'pgs'; st.textContent = '@page{size:A4 portrait;margin:20mm}'; document.head.appendChild(st);
+    var done = function () { st.remove(); pa.className = ''; window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    setTimeout(function () { window.print(); }, 200);
+  });
 }
 function gPutus(r, putusan) {
   var setuju = putusan === 'SETUJU';
