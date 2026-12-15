@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "id.dlhbengkalis.eoutsourcing.twa",
+        "sha256_cert_fingerprints": ["98:85:C7:B0:BB:5A:2A:6C:E3:3C:3B:81:F6:40:A0:89:73:DF:E5:22:54:D1:D7:78:7B:4E:98:21:AD:78:FB:61"]
+      }
+    }]
