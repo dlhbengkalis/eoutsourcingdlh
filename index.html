@@ -1118,6 +1118,20 @@ html:has(.login-card) body,.login{background:radial-gradient(60% 50% at 50% -10%
 .admin.sb-hide .sb #sbt{top:58px}
 }
 
+/* === akun Kepala Dinas di HP: ringkas, menu di bawah === */
+@media(max-width:899px){
+.admin.kd .rb-hi p,.admin.kd .rb-hero{display:none}
+.admin.kd .rb-hi{order:-2}.admin.kd .rb-pas{order:-1}
+.admin.kd .sb{-webkit-backdrop-filter:none;backdrop-filter:none}
+.admin.kd .sbn{position:fixed;left:50%;transform:translateX(-50%);bottom:max(env(safe-area-inset-bottom),10px);width:min(456px,calc(100% - 20px));padding:6px;background:rgba(255,255,255,.97);border-radius:24px;box-shadow:0 10px 30px rgba(30,50,80,.2);z-index:40;display:flex}
+.admin.kd .tabs{width:100%;overflow:visible;justify-content:space-around}
+.admin.kd .tabs button{flex:1;flex-direction:column;justify-content:center;align-items:center;gap:3px;margin:0;padding:8px 2px 6px;font-size:11px;font-weight:600;border-radius:18px;white-space:nowrap}
+.admin.kd .tabs button svg{width:22px;height:22px}
+.admin.kd .tabs button.on{background:#e8edf8;color:#1d2130;font-weight:700}
+.admin.kd .tabs button[data-p=lap],.admin.kd .tabs button[data-p=rekap],.admin.kd .tabs button[data-p=dash]{display:none}
+.admin.kd .container{padding-bottom:104px}
+}
+
 /* === tema "Workspace" untuk tampilan tenaga (Android): sama dengan laptop — mint lembut, kartu putih, aksen biru pastel, tombol gelap === */
 html:has(#app.tenaga){--p:#2b3040;--p2:#3a4156;--pl:#eceff6;--bd:#e4e7ef;--tx:#1d2130;--mu:#8a90a2;--navy:#1d2130;--t-ink:#1d2130;--t-mu:#7a8198;--t-bg:transparent;--t-line:#e4e7ef;--t-teal:#7fb28f;--t-green:#7fb28f;--t-amber:#e4b86a;--t-rose:#d99a9a;--t-blue:#5f77a8}
 html:has(#app.tenaga) body{background:radial-gradient(60% 40% at 50% -10%,rgba(255,255,255,.7),transparent 70%),linear-gradient(180deg,#d9eeea,#e6f4f1) fixed;color:#1d2130}
@@ -2265,7 +2279,7 @@ var aPage = 'dash';
 var AF = { pres: null, lap: null, rekap: null };
 
 function renderAdmin() {
-  $('#app').className = 'admin';
+  $('#app').className = 'admin' + (isKepala() ? ' kd' : '');
   var first = S.tanggal.substr(0, 8) + '01';
   AF.pres = { dari: first, sampai: S.tanggal, bidang: '', kategori: '', tt: '', status: '', q: '' };
   AF.lap = { dari: first, sampai: S.tanggal, bidang: '', kategori: '', tt: '', q: '' };
