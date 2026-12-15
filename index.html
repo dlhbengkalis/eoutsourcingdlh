@@ -1100,6 +1100,24 @@ html:has(.login-card) body,.login{background:radial-gradient(60% 50% at 50% -10%
 @media(max-width:699px){.rb-g{grid-template-columns:1fr}}
 .admin.sb-hide .sb #sbt{top:68px}
 
+/* === navigasi lebih ramping === */
+@media(min-width:900px){
+#app.admin{grid-template-columns:216px minmax(0,1fr)}
+#app.admin.sb-hide{grid-template-columns:70px minmax(0,1fr)}
+.admin .sb{margin-left:10px}
+.sbl{padding:0 12px;height:54px}
+.sbl .brand{font-size:14px;gap:7px;letter-spacing:-.4px}
+.sbl .brand img{width:30px;height:30px}
+.admin .tabs button,.sbb button{margin:1px 8px;padding:8px 11px;gap:11px;font-size:12.5px}
+.admin .tabs button svg,.sbb button svg{width:19px;height:19px}
+.sg{padding:10px 18px 3px;font-size:10.5px}
+.admin.sb-hide .tabs button svg,.admin.sb-hide .sbb button svg{width:21px;height:21px}
+.admin.sb-hide .tabs button,.admin.sb-hide .sbb button{margin:1px 8px;padding:9px 0}
+.admin.sb-hide .sbl{padding:0}
+.admin .sb #sbt{top:16px;width:24px;height:24px;right:-12px}
+.admin.sb-hide .sb #sbt{top:58px}
+}
+
 /* === tema "Workspace" untuk tampilan tenaga (Android): sama dengan laptop — mint lembut, kartu putih, aksen biru pastel, tombol gelap === */
 html:has(#app.tenaga){--p:#2b3040;--p2:#3a4156;--pl:#eceff6;--bd:#e4e7ef;--tx:#1d2130;--mu:#8a90a2;--navy:#1d2130;--t-ink:#1d2130;--t-mu:#7a8198;--t-bg:transparent;--t-line:#e4e7ef;--t-teal:#7fb28f;--t-green:#7fb28f;--t-amber:#e4b86a;--t-rose:#d99a9a;--t-blue:#5f77a8}
 html:has(#app.tenaga) body{background:radial-gradient(60% 40% at 50% -10%,rgba(255,255,255,.7),transparent 70%),linear-gradient(180deg,#d9eeea,#e6f4f1) fixed;color:#1d2130}
