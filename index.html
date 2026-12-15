@@ -761,13 +761,11 @@ html:has(#app.admin) body{background:#bcc5f4 radial-gradient(circle at 8% 12%,#a
 .pm-ct button svg{width:16px;height:16px;fill:currentColor}
 .pm-sel{border:0;background:#f4f6fd;border-radius:6px;padding:4px 8px;font:inherit;font-size:11px;font-weight:600;color:#4a5ad8;cursor:pointer;width:auto}
 .pm-g{display:grid;grid-template-columns:230px minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch}
-.pm-feat{grid-row:1/3}
-.pm-tiles{grid-column:2/4;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
-@media(max-width:1199px){.pm-g{grid-template-columns:1fr 1fr}.pm-feat{grid-row:auto;grid-column:1/-1}.pm-tiles{grid-column:1/-1}}
+.pm-feat{grid-column:1;grid-row:1/4}
+.pm-tiles{grid-column:2/4;grid-row:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+@media(max-width:1199px){.pm-g{grid-template-columns:1fr 1fr}.pm-feat{grid-row:auto;grid-column:1/-1}.pm-tiles{grid-column:1/-1;grid-row:auto}}
 @media(max-width:899px){.pm-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:699px){.pm-g{grid-template-columns:1fr}.pm-tiles .pm-t:last-child{grid-column:1/-1}}
-.pm-g2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;margin-top:14px}
-@media(max-width:1099px){.pm-g2{grid-template-columns:1fr}}
 .pm-feat{background:linear-gradient(165deg,#5068ea 0%,#3346c4 55%,#2b3aa8 100%);color:#fff;border-radius:8px;padding:18px;box-shadow:0 10px 26px rgba(60,80,200,.32);display:flex;flex-direction:column}
 .pm-feat h3{margin:0;font-size:15px;font-weight:600}
 .pm-feat p{margin:6px 0 0;font-size:10.5px;line-height:1.5;color:#cdd6ff}
@@ -831,6 +829,43 @@ html:has(#app.admin) body{background:#bcc5f4 radial-gradient(circle at 8% 12%,#a
 .pm-cc .lb{position:absolute;bottom:-28px;left:-10%;right:-10%;text-align:center;font-size:9.5px;color:#9aa3c4;line-height:1.2;height:28px;overflow:hidden}
 .pm-leg{display:flex;gap:14px;font-size:10.5px;color:#9aa3c4;justify-content:center;margin-top:2px}
 .pm-leg i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
+
+@media(min-width:1200px) and (min-height:640px){
+  html:has(.pm-dash),html:has(.pm-dash) body{overflow:hidden;height:100%}
+  #app.admin:has(.pm-dash){height:100vh;min-height:0;overflow:hidden}
+  .admin .main:has(.pm-dash){display:flex;flex-direction:column;height:100vh;min-height:0}
+  .admin .container:has(.pm-dash){flex:1;min-height:0;padding:10px 22px 16px;display:flex;max-width:none;width:auto;margin:0}
+  .pm-dash .pm-tb th,.pm-dash .pm-tb td{white-space:nowrap}
+  .pm-dash .pm-tb td{padding:3px 8px}
+  .pm-dash .pm-card>small{display:none}
+  .pm-dash{flex:1;min-height:0;display:flex;flex-direction:column;width:100%}
+  .pm-dash .pm-tt{font-size:20px;margin:0 0 10px;flex:none}
+  .pm-dash .pm-g{flex:1;min-height:0;grid-template-rows:auto minmax(0,1fr) minmax(0,1fr);gap:12px}
+  .pm-dash .pm-feat{padding:14px 16px;min-height:0;overflow:hidden}
+  .pm-dash .pm-feat .ph{height:auto;flex:1;min-height:40px;max-height:92px;margin-bottom:10px}
+  .pm-dash .pm-feat .sub{margin:10px 0 8px}
+  .pm-dash .pm-feat dl{gap:5px}
+  .pm-dash .pm-feat .bt{padding-top:10px}
+  .pm-dash .pm-t{min-height:96px;padding:10px 12px}
+  .pm-dash .pm-ring svg{width:52px;height:52px}
+  .pm-dash .pm-ring{margin:2px 0}
+  .pm-dash .pm-eq{height:30px;margin:4px 0}
+  .pm-dash .pm-t svg.sp{height:26px;margin:2px 0}
+  .pm-dash .pm-t .v{font-size:22px}
+  .pm-dash .pm-card{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:12px 16px}
+  .pm-dash .pm-card>div:not(.pm-ct){flex:1;min-height:0}
+  .pm-dash .pm-card>small{display:none}
+  .pm-dash .pm-ct{margin-bottom:6px;flex:none}
+  .pm-dash .pm-lol,.pm-dash .pm-cd{height:100%;min-height:0;padding-bottom:30px;box-sizing:border-box}
+  #dcd{display:flex;flex-direction:column}
+  #dcd .pm-cd{flex:1;height:auto}
+  .pm-dash .pm-don{height:100%;padding:0;flex-wrap:nowrap}
+  .pm-dash .pm-don svg{width:auto;height:min(100%,150px);aspect-ratio:1;max-width:45%}
+  .pm-dash .pm-lg div{padding:3px 0}
+  .pm-dash .pm-tb td{padding:4px 8px;font-size:11.5px}
+  .pm-dash .pm-tb th{padding:4px 8px}
+  .pm-dash .pm-cb{width:12px;height:12px}
+}
 @media print{.pm-card,.pm-t,.pm-feat{break-inside:avoid}}
 </style>
 
@@ -2204,7 +2239,7 @@ function aDash() {
     var rows = ST.map(function (x, i) { return '<tr' + (i === 0 ? ' class="sel"' : '') + '><td><span class="pm-cb' + (i < 2 ? ' on' : '') + '"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span></td><td>' + esc(x[0]) + '</td><td><b>' + esc(x[1]) + '</b></td><td>' + pc(x[1]) + '%</td><td><div class="pm-bar"><i><u style="width:' + Math.max(x[1] ? 3 : 0, pc(x[1])) + '%"></u></i></div></td></tr>'; }).join('');
     var cardTb = '<div class="pm-card"><div class="pm-ct">Rekap status presensi hari ini<span class="sp"></span>' + dots('pres') + '</div><table class="pm-tb"><thead><tr><th></th><th>Status</th><th>Jumlah</th><th>Persen</th><th style="width:30%">Proporsi</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
     var cardCd = '<div class="pm-card"><div class="pm-ct">Jenis tugas per bidang<span class="sp"></span>' + dots('ten') + '</div><small style="color:#9aa3c4;font-size:10.5px;display:block;margin-top:-6px">Setiap batang = satu jenis tugas, segmen = bidang.</small><div id="dcd"></div></div>';
-    $('#view').innerHTML = '<h2 class="pm-tt">Dashboard / <span>Overview</span></h2><div class="pm-g">' + feat + tiles + cardKec + cardPie + '</div><div class="pm-g2">' + cardTb + cardCd + '</div>';
+    $('#view').innerHTML = '<div class="pm-dash"><h2 class="pm-tt">Dashboard / <span>Overview</span></h2><div class="pm-g">' + feat + tiles + cardKec + cardPie + cardTb + cardCd + '</div></div>';
     function lol() {
       var mx = kecG.length ? kecG[0].n : 1;
       $('#dkec').innerHTML = !S.tenaga ? '<div class="empty">Data tenaga tidak dapat dimuat.</div>' : '<div class="pm-lol">' + [0, 1, 2, 3].map(function (k) { return '<span class="gl" style="bottom:calc(34px + (100% - 34px - 22px) * ' + (k / 3).toFixed(3) + ')"></span>'; }).join('') +
