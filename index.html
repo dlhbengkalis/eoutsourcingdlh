@@ -892,6 +892,16 @@ html:has(#app.admin) body{background:#bcc5f4 radial-gradient(circle at 8% 12%,#a
 .tp-g{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.tp-g.one{grid-template-columns:1fr}
 .tp-f{padding:9px 0;border-bottom:1px solid #eceffa}.tp-f small{display:block;color:#8a93b5;font-size:11.5px}.tp-f b{font-size:13.5px;color:#1a2250;font-weight:600;overflow-wrap:anywhere}
 @media(max-width:560px){.tp-g{grid-template-columns:1fr}}
+.tp-card{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:stretch;background:#f6f8fb;border-radius:20px;padding:12px;margin-bottom:4px}
+.tp-ph{position:relative;border-radius:16px;min-height:190px;background:radial-gradient(80% 60% at 30% 20%,rgba(255,255,255,.8),transparent 70%),linear-gradient(145deg,#cfe9e4,#a9cfd6);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.tp-ini{font-size:56px;font-weight:700;color:#3d6f78;letter-spacing:-.02em}
+.tp-pill{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(255,255,255,.75);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:12px;padding:8px 10px;font-size:12.5px;font-weight:600;color:#2b3040;display:flex;align-items:center;justify-content:center;gap:7px}
+.tp-pill i{width:8px;height:8px;border-radius:50%;background:#7fb28f}.tp-pill i.bad{background:#d99a9a}
+.tp-l{display:flex;flex-direction:column;justify-content:center}
+.tp-r{padding:7px 0;border-bottom:1px solid #e6eaf1}.tp-l .tp-r:last-child{border-bottom:0}
+.tp-r small{display:block;color:#8a90a2;font-size:11.5px;margin-bottom:2px}.tp-r b{font-size:14px;color:#1d2130;font-weight:600;overflow-wrap:anywhere}
+.tp-sec{font-size:12px;font-weight:600;color:#6b7390;margin:10px 0 0;letter-spacing:.02em}
+@media(max-width:560px){.tp-card{grid-template-columns:1fr}.tp-ph{min-height:140px}}
 .modal .kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid #eceffa;font-size:13px}
 .modal .kv b{text-align:right;color:#2a3358;font-weight:600;max-width:65%}
 @media print{.pm-card,.pm-t,.pm-feat{break-inside:avoid}}
@@ -2613,17 +2623,20 @@ function lokOpts(cur) {
 }
 // pratinjau satu tenaga; ubah, reset PIN, dan hapus ada di sini
 function tenagaPreview(t) {
-  var kv = function (k, v) { return '<div class="tp-f"><small>' + esc(k) + '</small><b>' + (v ? esc(v) : '—') + '</b></div>'; };
   var jk = t.jns_kelamin === 'P' ? 'Perempuan' : t.jns_kelamin === 'L' ? 'Laki-laki' : '';
   var ttl = [t.tpt_lhr, lahirTxt(t)].filter(Boolean).join(', ');
   var alamat = [t.alamat, t.kelurahan_desa, t.kecamatan].filter(function (x) { return x; }).join(', ');
+  var kvr = function (k, v) { return '<div class="tp-r"><small>' + esc(k) + '</small><b>' + (v ? esc(v) : '—') + '</b></div>'; };
   var m = openModal('Pratinjau Tenaga',
-    '<div class="tp-h"><span class="tp-av">' + esc(inisial(t.nama)) + '</span><div><b class="tp-n">' + esc(t.nama) + '</b><div class="muted">' + esc(t.no_id) + ' · ' + esc(t.kategori || '—') + '</div>' +
-    '<span class="badge ' + (t.status === 'Aktif' ? 'b-ok' : 'b-bad') + '">' + esc(t.status || '—') + '</span></div></div>' +
-    '<div class="tp-g">' + kv('No. NIK', t.no_nik) + kv('Jenis kelamin', jk) + kv('Tempat, tanggal lahir', ttl) + kv('Pendidikan', t.pddk) +
-    kv('Bidang', t.bidang) + kv('Tempat tugas', t['Tempat Tugas']) + kv('Lokasi kerja', t.lokasi_kerja) + kv('No. HP', t.no_hp) + '</div>' +
-    '<div class="tp-g one">' + kv('Alamat', alamat) + '</div>' +
-    (isSuper() ? '<div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" id="tp-e">' + ic('edit') + ' Ubah</button><button class="btn btn-sm" id="tp-r">' + ic('key') + ' Reset PIN</button><span class="spacer"></span><button class="btn btn-sm btn-danger" id="tp-d">' + ic('trash') + ' Hapus</button></div>' : ''));
+    '<div class="tp-card"><div class="tp-ph"><span class="tp-ini">' + esc(inisial(t.nama)) + '</span>' +
+    '<span class="tp-pill"><i class="' + (t.status === 'Aktif' ? 'ok' : 'bad') + '"></i>' + esc(t.status || '—') + '</span></div>' +
+    '<div class="tp-l">' + kvr('Nama lengkap', t.nama) + kvr('No. ID', t.no_id) + kvr('No. NIK', t.no_nik) + kvr('Kategori', t.kategori) + '</div></div>' +
+    '<div class="tp-sec">Data pribadi</div>' +
+    '<div class="tp-g">' + kvr('Jenis kelamin', jk) + kvr('Tempat, tanggal lahir', ttl) + kvr('Pendidikan', t.pddk) + kvr('No. HP', t.no_hp) + '</div>' +
+    '<div class="tp-g one">' + kvr('Alamat', alamat) + '</div>' +
+    '<div class="tp-sec">Penugasan</div>' +
+    '<div class="tp-g">' + kvr('Bidang', t.bidang) + kvr('Tempat tugas', t['Tempat Tugas']) + kvr('Lokasi kerja', t.lokasi_kerja) + '</div>' +
+    (isSuper() ? '<div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" id="tp-e">' + ic('edit') + ' Ubah</button><button class="btn btn-sm" id="tp-r">' + ic('key') + ' Reset PIN</button><span class="spacer"></span><button class="btn btn-sm btn-danger" id="tp-d">' + ic('trash') + ' Hapus</button></div>' : ''), { wide: true });
   if (!isSuper()) return;
   var id = t.no_id;
   $('#tp-e', m.el).onclick = function () { m.close(); tenagaForm(t); };
@@ -3534,7 +3547,6 @@ function aSetting() {
 function profilModal() {
   var u = S.user || {}, pr = peran();
   var AK = { SUPER: 'Akses penuh: kelola data tenaga, presensi, laporan, pengaturan, akun admin, dan log.', VERIFIKATOR: 'Memverifikasi dan mengoreksi presensi serta laporan. Tidak dapat mengubah pengaturan.', VIEWER: 'Hanya melihat data dan rekap. Tidak dapat mengubah.', KEPALA: 'Menyetujui atau menolak pengajuan pergantian dan pemberhentian tenaga. Data lain hanya dilihat.' };
-  var kv = function (k, v) { return '<div class="tp-f"><small>' + esc(k) + '</small><b>' + (v ? esc(v) : '—') + '</b></div>'; };
   var m = openModal('Profil pengguna',
     '<div class="tp-h"><span class="tp-av">' + esc(inisial(u.nama)) + '</span><div><b class="tp-n">' + esc(u.nama || '—') + '</b><span class="badge ' + (pr === 'KEPALA' ? 'b-warn' : 'b-info') + '">' + esc(pr) + '</span></div></div>' +
     '<div class="tp-g">' + kv('Username', u.username || u.id) + kv('Peran', pr) + '</div>' +
