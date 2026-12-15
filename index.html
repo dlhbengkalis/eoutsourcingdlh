@@ -2827,7 +2827,7 @@ function lokOpts(cur) {
 function otorisasiForm(list) {
   var satu = list.length === 1;
   var m = openModal('Otorisasi data tenaga',
-    '<p>Bapak akan mengotorisasi <b>' + (satu ? esc(list[0].nama) + ' (' + esc(list[0].no_id) + ')' : list.length + ' tenaga') + '</b>' + (satu ? '' : ' sesuai filter yang sedang tampil') + '. Setelah diotorisasi, status menjadi <b>aktif</b>.</p>' +
+    '<p>Bapak akan mengotorisasi <b>' + (satu ? esc(list[0].nama) + ' (' + esc(list[0].no_id) + ')' : list.length + ' tenaga') + '</b>' + (satu ? '' : ' sesuai filter yang sedang tampil') + '. Setelah diotorisasi, status yang bersangkutan menjadi <b>aktif</b> dan diakui sebagai tenaga outsourcing Dinas Lingkungan Hidup Kabupaten Bengkalis.</p>' +
     '<div class="row mt"><span class="spacer"></span><button type="button" class="btn" id="otc">Batal</button><button type="button" class="btn btn-primary" id="otok">Otorisasi</button></div>');
   $('#otc', m.el).onclick = m.close;
   $('#otok', m.el).onclick = function () {
