@@ -995,6 +995,56 @@ html:has(#app.admin) body{background:
 }
 @media(max-width:1199px){.rb-g{grid-template-columns:1fr 1fr}.rb-hi,.rb-hero{grid-column:1/-1}.rb-hero{min-height:260px}}
 @media(max-width:699px){.rb-g{grid-template-columns:1fr}}
+/* === pelembut warna: kontras lebih rendah, nyaman dipandang === */
+html:has(#app.admin),html:has(.login-card){--p:#63832f;--p2:#74953a;--pl:#eaf1d9;--bd:#e3e8d8;--tx:#3a4532;--mu:#7b8570;--navy:#3a4532}
+html:has(#app.admin) body{background:
+ radial-gradient(55% 60% at 6% 100%,rgba(150,182,96,.34),transparent 72%),
+ radial-gradient(42% 55% at 96% 58%,rgba(246,214,160,.4),transparent 72%),
+ radial-gradient(50% 45% at 50% -5%,rgba(255,255,255,.9),transparent 72%),#f1f4ec fixed;color:#3a4532}
+html:has(.login-card) body{background:radial-gradient(55% 60% at 8% 100%,rgba(150,182,96,.34),transparent 72%),radial-gradient(45% 55% at 95% 40%,rgba(246,214,160,.4),transparent 72%),#f1f4ec fixed}
+.login-card .btn-primary,.login .btn-primary{background:#63832f;border-color:#63832f}
+.login-card h1,.login-card label{color:#3a4532}
+.admin .sb{background:rgba(255,255,255,.6);box-shadow:0 10px 34px rgba(80,100,50,.09);border-color:rgba(255,255,255,.85)}
+.sbl .brand,.org b{color:#3a4532}
+.sg{color:#9aa38e}
+.admin .tabs button,.sbb button{color:#6b7561}
+.admin .tabs button:hover:not(.on),.sbb button:hover{background:rgba(99,131,47,.07);color:#3a4532}
+.admin .tabs button.on{background:#eaeee0;color:#3a4532}
+.sb-new{color:#42512a;background:linear-gradient(90deg,#b5cf7c,#efd98a);box-shadow:0 6px 16px rgba(160,180,80,.22)}
+.admin .btn-primary{background:#63832f;border-color:#63832f}
+.admin h2,.pm-ct,.rb-hi h1,.hu b,.admin .hdr .hu b{color:#3a4532!important}
+.rb-hi h1{font-weight:400;letter-spacing:-.04em}
+.rb-hi h1 span{color:#6e8f3c}
+.rb-hi p,.rb-ok{color:#6b7561}
+.rb-ok i{background:#7a9a45}
+.rb-hero{color:#fff;background:radial-gradient(70% 70% at 15% 0%,rgba(190,215,140,.38),transparent 70%),linear-gradient(160deg,#86a463,#6a8a4b);box-shadow:0 12px 30px rgba(90,120,60,.2)}
+.rb-hero small,.rb-hero .big sup,.rb-hero .big i{color:#eef3e0}
+.rb-hero .big{font-weight:400}
+.rb-hero .tk i{background:linear-gradient(#f6e9a8,#d6e6a0)}
+.rb-hero svg.sp path{stroke:#f6ecb4!important}
+.rb-hero .nx{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.22)}
+.rb-pas{background:linear-gradient(180deg,#d9e8f4 0%,#eef1db 58%,#f7ecb8 100%);box-shadow:0 8px 24px rgba(80,100,50,.07)}
+.rb-pas .v{color:#3a4532;font-weight:400}.rb-pas .t{color:#4a553f}.rb-pas small{color:#6b7561}
+.pm-card{background:rgba(255,255,255,.62);box-shadow:0 8px 26px rgba(80,100,50,.07)}
+.pm-lc .st{background:#dbe5c4}.pm-lc .st:after{background:#7a9a45;box-shadow:0 0 0 3px rgba(122,154,69,.16)}
+.pm-lc .st b,.pm-lg em,.pm-tb td b{color:#4a553f}
+.pm-tb,.pm-lg{color:#6b7561}
+.pm-sel{color:#63832f}
+.admin th{background:rgba(236,242,222,.75);color:#7b8570}
+.admin .tablewrap{background:rgba(255,255,255,.78)}
+.tp-av{background:#eaf1d9;color:#63832f}.tp-n,.tp-f b{color:#3a4532}
+.hu .av,.org .oa{background:linear-gradient(135deg,#d6e6a0,#9bbb5e);color:#3a4a1e}
+.admin .sb #sbt,.admin .sb #sbt:hover{background:#7a9a45}
+.bk{color:#63832f}
+.login{background:radial-gradient(55% 60% at 8% 100%,rgba(150,182,96,.4),transparent 72%),radial-gradient(45% 55% at 95% 40%,rgba(246,214,160,.5),transparent 72%),#f1f4ec}
+.login-card{box-shadow:0 12px 36px rgba(80,100,50,.14)}
+.login .seg .on{background:#eaf1d9;color:#4f6e1f}
+.login .infobox{background:#eef3e2;color:#4a553f}
+.login .infobox svg{stroke:#63832f}
+.rb-g{grid-template-columns:minmax(0,1.55fr) minmax(0,1.3fr) minmax(0,1.05fr) minmax(0,.8fr)}
+.pm-dash .pm-tb th,.pm-dash .pm-tb td{padding-left:6px;padding-right:6px}
+.pm-dash .pm-tb td:first-child{white-space:normal}.pm-dash .pm-tb th{letter-spacing:.3px}.pm-dash .pm-tb td{font-size:11px}
+.pm-lg{min-width:0}.pm-lg div span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 </style>
 
   <title>e-Outsourcing DLH Kab. Bengkalis</title>
@@ -2377,7 +2427,7 @@ function unduhApp() {
     $('#okp').onclick = function () { $('.modal-bg').remove(); };
   });
 }
-var D_PAL = ['#3f5a12', '#8fb339', '#e9b949', '#c7d98a', '#f2d38a', '#6f8a3a', '#b8c49a', '#2a3a14'];
+var D_PAL = ['#6a8a3a', '#a9c76a', '#efc96a', '#cfe0a4', '#f3dfa6', '#8fa86a', '#c9d3b0', '#4f6a2a'];
 function dGroup(list, fn) {
   var m = {}; list.forEach(function (t) { var k = String(fn(t) || '').trim() || 'Belum diisi'; m[k] = (m[k] || 0) + 1; });
   return Object.keys(m).map(function (k) { return { k: k, n: m[k] }; }).sort(function (x, y) { return y.n - x.n || (x.k < y.k ? -1 : 1); });
