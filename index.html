@@ -2827,12 +2827,14 @@ function gCetak(r) {
   pre.then(function (k) {
     var m = {}; Object.keys(base).forEach(function (x) { m[x] = (k && k[x]) || base[x]; });
     var jenis = r.jenis === 'GANTI' ? 'PERGANTIAN' : 'PEMBERHENTIAN';
+    var mm = r.id.match(/^GP-(\d{4})(\d{2})(\d{2})-(\d+)$/), RM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+    var nomor = mm ? mm[4] + '/' + (r.jenis === 'GANTI' ? 'PGT' : 'PBH') + '-OS/DLH/' + RM[+mm[2] - 1] + '/' + mm[1] : r.id;   // format sementara, mudah diubah
     var row = function (a, b) { return '<tr><td style="width:34%">' + esc(a) + '</td><td style="width:3%">:</td><td>' + (b || '—') + '</td></tr>'; };
     var judul = r.status === 'Disetujui' ? 'SURAT PERSETUJUAN ' + jenis : 'LEMBAR PENGAJUAN ' + jenis;
     var kep = r.status === 'Disetujui' ? 'telah <b>DISETUJUI</b>' : (r.status === 'Ditolak' ? '<b>DITOLAK</b>' : (r.status === 'Dibatalkan' ? '<b>DIBATALKAN</b>' : 'berstatus <b>MENUNGGU PERSETUJUAN</b>'));
-    var h = '<div class="kop"><h2>' + esc(String(S.cfg.nama_instansi || '').toUpperCase()) + '</h2><h2>' + esc(judul) + '</h2><div>Tenaga Outsourcing · Nomor Pengajuan: ' + esc(r.id) + '</div></div>' +
+    var h = '<div class="kop"><h2>' + esc(String(S.cfg.nama_instansi || '').toUpperCase()) + '</h2><h2>' + esc(judul) + '</h2><div>Nomor: ' + esc(nomor) + '</div></div>' +
       '<p>Berdasarkan pengajuan melalui aplikasi ' + esc(appName()) + ', pengajuan ' + esc(jenis.toLowerCase()) + ' tenaga outsourcing berikut ' + kep + ':</p>' +
-      '<table class="sk">' + row('Nama tenaga', '<b>' + esc(r.nama) + '</b>') + row('No. ID', esc(r.no_id)) + row('Kategori / Bidang', esc(r.kategori) + ' / ' + esc(r.bidang)) +
+      '<table class="sk">' + row('Nomor pengajuan', esc(r.id)) + row('Perihal', esc(jenis.charAt(0) + jenis.slice(1).toLowerCase()) + ' tenaga outsourcing') + row('Nama tenaga', '<b>' + esc(r.nama) + '</b>') + row('No. ID', esc(r.no_id)) + row('Kategori / Bidang', esc(r.kategori) + ' / ' + esc(r.bidang)) +
       row('Tempat tugas', esc(r.tempat_tugas) + (r.lokasi_kerja ? ' (' + esc(r.lokasi_kerja) + ')' : '')) +
       (r.no_id_baru ? row('Tenaga pengganti', '<b>' + esc(r.nama_baru) + '</b> (' + esc(r.no_id_baru) + ')') : '') +
       row('Tanggal berlaku', esc(tglId(r.tgl_efektif))) + row('Alasan', esc(r.alasan)) +
