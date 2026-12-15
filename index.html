@@ -728,8 +728,9 @@ html:has(#app.admin) body{background:#bcc5f4 radial-gradient(circle at 8% 12%,#a
 .av{flex:none;border-radius:50%;font-weight:700;display:flex;align-items:center;justify-content:center}
 .admin .container{padding:18px 22px 28px}
 @media(min-width:900px){
-  #app.admin{width:auto;max-width:none;overflow:clip;margin:22px;min-height:calc(100vh - 44px);border-radius:16px;box-shadow:0 24px 60px rgba(50,60,150,.28);grid-template-columns:214px minmax(0,1fr)}
-  .admin .sb{position:relative;height:auto}
+  #app.admin{width:auto;max-width:none;overflow:visible;margin:0;min-height:100vh;border-radius:0;box-shadow:none;grid-template-columns:214px minmax(0,1fr)}
+  .admin .sb{position:sticky;top:0;height:100vh;align-self:start}
+  .admin .hdr{position:sticky;top:0;z-index:18}
   .admin.sb-hide{grid-template-columns:58px minmax(0,1fr)}
   .admin.sb-hide .sbl .brand span,.admin.sb-hide .tabs button span,.admin.sb-hide .sbb button span{display:none}
   .admin.sb-hide .sbl{padding:0;justify-content:center}
