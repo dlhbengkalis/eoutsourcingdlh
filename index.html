@@ -922,8 +922,8 @@ html:has(#app.admin) body{background:#bcc5f4 radial-gradient(circle at 8% 12%,#a
 .pf2-meta small{display:block;font-size:10.5px;color:#8a90a2}.pf2-meta b{font-size:13px;color:#1d2130;word-break:break-all}
 .pf2-ak{margin:10px 2px 12px;font-size:11.5px;line-height:1.45;color:#7a8198}
 .pf2-card .btn-primary{height:46px;border-radius:14px;font-size:14.5px}
-.pf2-act{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.pf2-act button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 4px;border:1px solid #e4e7ef;background:#fff;border-radius:16px;font-size:11.5px;font-weight:600;color:#2b3040;cursor:pointer}
+.pf2-act{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pf2-act button{display:flex;flex-direction:row;justify-content:center;align-items:center;gap:8px;padding:12px 8px;border:1px solid #e4e7ef;background:#fff;border-radius:16px;font-size:11.5px;font-weight:600;color:#2b3040;cursor:pointer}
 .pf2-act button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .pf2-act button.out{color:#b32a40;background:#fdf1f2;border-color:#f6d9dd}.pf-ln .lnk{background:none;border:0;padding:0;font-size:12.5px;color:#4f6290;cursor:pointer;text-decoration:underline}
 .tp-ini{font-size:56px;font-weight:700;color:#3d6f78;letter-spacing:-.02em}
@@ -1175,7 +1175,7 @@ html:has(.login-card) body,.login{background:radial-gradient(60% 50% at 50% -10%
 .admin.kd[data-pg=dash] .container{height:calc(100vh - 52px);height:calc(100dvh - 52px);box-sizing:border-box;padding:0 14px 92px;display:flex;flex-direction:column;overflow:hidden}
 .admin.kd[data-pg=dash] .pm-dash{flex:1;min-height:0;display:flex}
 .admin.kd[data-pg=dash] .rb-g{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;gap:10px}
-.admin.kd[data-pg=dash] .rb-hi{flex:none;padding:0 4px}
+.admin.kd[data-pg=dash] .rb-hi{flex:none;padding:0 4px 0 18px}
 .admin.kd[data-pg=dash] .rb-hi h1{font-size:28px}
 .admin.kd[data-pg=dash] .sbl{height:48px}
 .admin.kd[data-pg=dash] .rb-pas{flex:none;padding:12px 16px}
@@ -2695,7 +2695,7 @@ function aDash() {
     var hadirTot = hadir + tel, belum = Math.max(0, total - hadirTot - izin - sakit - cuti - dinas);
     function pc(n) { return total ? Math.round(n * 100 / total) : 0; }
     var tgl = d.tanggal || S.tanggal;
-    var kecG = dGroup(aktif, function (t) { return t['Tempat Tugas'] || t.kecamatan; });
+    var kecG = dGroup(aktif, function (t) { var k = t['Tempat Tugas'] || t.kecamatan; return (kdHp() && k === 'Kabupaten') ? 'Bengkalis' : k; });
     var katG = dGroup(aktif, function (t) { return t.kategori; }), bidG = dGroup(aktif, function (t) { return t.bidang; });
     var ST = [['Hadir tepat waktu', hadir], ['Terlambat', tel], ['Izin', izin], ['Sakit', sakit], ['Cuti', cuti], ['Dinas luar', dinas], ['Belum presensi', belum]];
     var eq = ST.map(function (x) { var mx = Math.max.apply(null, ST.map(function (y) { return y[1]; })) || 1; return '<i style="height:' + Math.max(4, Math.round(x[1] / mx * 36)) + 'px"></i>'; }).join('');
@@ -3812,7 +3812,7 @@ function profilModal() {
     '<div class="pf2-meta"><div><small>Username</small><b>' + esc(u.username || u.id || '—') + '</b></div><div><small>Peran</small><b>' + esc(pr) + '</b></div></div>' +
     '<p class="pf2-ak">' + esc(AK[pr] || '') + '</p>' +
     '<button class="btn btn-primary btn-block">Simpan profil</button></form>' +
-    '<div class="pf2-act"><button type="button" id="pr-pw">' + ic('key') + '<span>Ganti password</span></button><button type="button" id="pr-sw">' + nv('swap') + '<span>Ganti akun</span></button><button type="button" id="pr-out" class="out">' + nv('out') + '<span>Keluar</span></button></div></div>');
+    '<div class="pf2-act"><button type="button" id="pr-bk">' + nv('back') + '<span>Kembali</span></button><button type="button" id="pr-pw">' + ic('key') + '<span>Ganti password</span></button><button type="button" id="pr-sw">' + nv('swap') + '<span>Ganti akun</span></button><button type="button" id="pr-out" class="out">' + nv('out') + '<span>Keluar</span></button></div></div>');
   var show = function (f) { $('#pf-i', m.el).innerHTML = f ? '<img alt="" src="' + f + '">' : esc(inisial($('#pf-form', m.el).nama.value || u.nama)); };
   $('#pf-b', m.el).onclick = function () { $('#pf-f', m.el).click(); };
   $('#pf-f', m.el).onchange = function () {
@@ -3830,6 +3830,7 @@ function profilModal() {
       if (aPage === 'dash') aGo('dash');
     }).catch(onErr);
   };
+  $('#pr-bk', m.el).onclick = m.close;
   $('#pr-pw', m.el).onclick = function () { m.close(); pwForm(); };
   $('#pr-sw', m.el).onclick = function () { m.close(); logout(false, 'Silakan masuk dengan akun lain.'); };
   $('#pr-out', m.el).onclick = function () { m.close(); logout(); };
