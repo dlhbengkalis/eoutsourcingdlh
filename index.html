@@ -886,6 +886,12 @@ html:has(#app.admin) body{background:#bcc5f4 radial-gradient(circle at 8% 12%,#a
 .admin .sb #sbt svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transform:rotate(180deg);transition:transform .2s}
 .admin.sb-hide .sb #sbt svg{transform:none}
 @media(max-width:899px){.admin .sb #sbt{display:none!important}}
+.tp-h{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.tp-av{width:56px;height:56px;border-radius:50%;background:#e4e9ff;color:#2f3fb0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex:none}
+.tp-n{font-size:17px;display:block;color:#1a2250}
+.tp-g{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.tp-g.one{grid-template-columns:1fr}
+.tp-f{padding:9px 0;border-bottom:1px solid #eceffa}.tp-f small{display:block;color:#8a93b5;font-size:11.5px}.tp-f b{font-size:13.5px;color:#1a2250;font-weight:600;overflow-wrap:anywhere}
+@media(max-width:560px){.tp-g{grid-template-columns:1fr}}
 .modal .kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid #eceffa;font-size:13px}
 .modal .kv b{text-align:right;color:#2a3358;font-weight:600;max-width:65%}
 @media print{.pm-card,.pm-t,.pm-feat{break-inside:avoid}}
@@ -2387,11 +2393,11 @@ function drawTenaga() {
     $('#tb').innerHTML = '<small class="muted">' + rows.length + ' dari ' + S.tenaga.length + ' tenaga</small><div id="tbh"></div>';
     var rowsT = rows.map(function (t, i) {
         return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(t.nama) + '</b></td><td style="white-space:nowrap">' + esc(lahirTxt(t)) + '</td><td>' + esc(t.kategori) + '</td><td>' + esc(t.bidang) + '</td><td>' + esc(t['Tempat Tugas']) + '</td><td>' + esc(t.lokasi_kerja || '') + '</td>' +
-          '<td style="white-space:nowrap">' + (isSuper() ? '<span class="rowact"><button class="btn btn-sm btn-ico" data-e="' + esc(t.no_id) + '" title="Ubah" aria-label="Ubah">' + ic('edit') + '</button></span>' : '') + '</td></tr>';
+          '<td style="white-space:nowrap">' + '<button class="btn btn-sm" data-e="' + esc(t.no_id) + '" title="Pratinjau ' + esc(t.nama) + '">' + ic('eye') + ' Pratinjau</button>' + '</td></tr>';
       });
     ptbl('#tbh', 'ten', ['No', 'Nama', 'Tanggal Lahir', 'Kategori', 'Bidang', 'Tempat Tugas', 'Lokasi Kerja', ''], rowsT, '', bindT);
     function bindT() {
-    $$('#tb [data-e]').forEach(function (b) { b.onclick = function () { tenagaForm(S.tenaga.filter(function (t) { return t.no_id === b.getAttribute('data-e'); })[0]); }; });
+    $$('#tb [data-e]').forEach(function (b) { b.onclick = function () { tenagaPreview(S.tenaga.filter(function (t) { return t.no_id === b.getAttribute('data-e'); })[0]); }; });
     }
   }
   if (S.cari) { $('#fq').value = S.cari; S.cari = ''; }
@@ -2410,6 +2416,35 @@ function lokOpts(cur) {
   var l = ((S.cfg && S.cfg.lokasi) || []).map(function (x) { return x.nama; });
   if (cur && l.indexOf(cur) < 0) l.push(cur);
   return '<option value="">Semua lokasi (ikut jadwal)</option>' + l.map(function (n) { return '<option' + (n === cur ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('');
+}
+// pratinjau satu tenaga; ubah, reset PIN, dan hapus ada di sini
+function tenagaPreview(t) {
+  var kv = function (k, v) { return '<div class="tp-f"><small>' + esc(k) + '</small><b>' + (v ? esc(v) : '—') + '</b></div>'; };
+  var jk = t.jns_kelamin === 'P' ? 'Perempuan' : t.jns_kelamin === 'L' ? 'Laki-laki' : '';
+  var ttl = [t.tpt_lhr, lahirTxt(t)].filter(Boolean).join(', ');
+  var alamat = [t.alamat, t.kelurahan_desa, t.kecamatan].filter(function (x) { return x; }).join(', ');
+  var m = openModal('Pratinjau Tenaga',
+    '<div class="tp-h"><span class="tp-av">' + esc(inisial(t.nama)) + '</span><div><b class="tp-n">' + esc(t.nama) + '</b><div class="muted">' + esc(t.no_id) + ' · ' + esc(t.kategori || '—') + '</div>' +
+    '<span class="badge ' + (t.status === 'Aktif' ? 'b-ok' : 'b-bad') + '">' + esc(t.status || '—') + '</span></div></div>' +
+    '<div class="tp-g">' + kv('No. NIK', t.no_nik) + kv('Jenis kelamin', jk) + kv('Tempat, tanggal lahir', ttl) + kv('Pendidikan', t.pddk) +
+    kv('Bidang', t.bidang) + kv('Tempat tugas', t['Tempat Tugas']) + kv('Lokasi kerja', t.lokasi_kerja) + kv('No. HP', t.no_hp) + '</div>' +
+    '<div class="tp-g one">' + kv('Alamat', alamat) + '</div>' +
+    (isSuper() ? '<div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" id="tp-e">' + ic('edit') + ' Ubah</button><button class="btn btn-sm" id="tp-r">' + ic('key') + ' Reset PIN</button><span class="spacer"></span><button class="btn btn-sm btn-danger" id="tp-d">' + ic('trash') + ' Hapus</button></div>' : ''));
+  if (!isSuper()) return;
+  var id = t.no_id;
+  $('#tp-e', m.el).onclick = function () { m.close(); tenagaForm(t); };
+  $('#tp-r', m.el).onclick = function () {
+    m.close();
+    ask('Buat PIN awal acak baru untuk ' + id + '? PIN lama tidak berlaku lagi dan tenaga wajib menggantinya saat login.', 'Reset').then(function (ok) {
+      if (ok) busy(function () { return api('apiTenagaResetPin', id); }).then(function (r) { showPins('PIN awal baru', [r]); }).catch(onErr);
+    });
+  };
+  $('#tp-d', m.el).onclick = function () {
+    m.close();
+    ask('Hapus data ' + id + '? Riwayat presensi/laporan tetap tersimpan. Untuk tenaga yang berhenti, disarankan mengubah status menjadi Nonaktif.', 'Hapus', true).then(function (ok) {
+      if (ok) busy(function () { return api('apiTenagaHapus', id); }).then(aTenaga).catch(onErr);
+    });
+  };
 }
 function tenagaForm(t) {
   var baru = !t; t = t || { status: 'Aktif', jns_kelamin: 'L' };
@@ -2430,21 +2465,7 @@ function tenagaForm(t) {
     '<div class="full">' + frow('Alamat', '<textarea name="alamat" style="min-height:60px">' + esc(t.alamat) + '</textarea>') + '</div>' +
     frow('Lokasi kerja', '<select name="lokasi_kerja">' + lokOpts(t.lokasi_kerja) + '</select><small class="muted">Acuan lokasi presensi dan laporan. Kosong = ikut jadwal / semua lokasi.</small>') +
     frow('Status', '<select name="status"><option' + (t.status === 'Aktif' ? ' selected' : '') + '>Aktif</option><option' + (t.status === 'Nonaktif' ? ' selected' : '') + '>Nonaktif</option></select>') +
-    '</div><button class="btn btn-primary btn-block mt">Simpan</button>' + (baru ? '' : '<div class="row mt" style="gap:8px"><button type="button" class="btn btn-sm" id="tf-r">' + ic('key') + ' Reset PIN</button><span class="spacer"></span><button type="button" class="btn btn-sm btn-danger" id="tf-d">' + ic('trash') + ' Hapus tenaga</button></div>') + (baru ? '<small class="muted">PIN awal acak dibuat otomatis dan ditampilkan satu kali setelah disimpan; tenaga wajib menggantinya saat login pertama.</small>' : '') + '</form>', { wide: true });
-  if (!baru) {
-    $('#tf-r', m.el).onclick = function () {
-      var id = t.no_id; m.close();
-      ask('Buat PIN awal acak baru untuk ' + id + '? PIN lama tidak berlaku lagi dan tenaga wajib menggantinya saat login.', 'Reset').then(function (ok) {
-        if (ok) busy(function () { return api('apiTenagaResetPin', id); }).then(function (r) { showPins('PIN awal baru', [r]); }).catch(onErr);
-      });
-    };
-    $('#tf-d', m.el).onclick = function () {
-      var id = t.no_id; m.close();
-      ask('Hapus data ' + id + '? Riwayat presensi/laporan tetap tersimpan. Untuk tenaga yang berhenti, disarankan mengubah status menjadi Nonaktif.', 'Hapus', true).then(function (ok) {
-        if (ok) busy(function () { return api('apiTenagaHapus', id); }).then(aTenaga).catch(onErr);
-      });
-    };
-  }
+    '</div><button class="btn btn-primary btn-block mt">Simpan</button>' + (baru ? '<small class="muted">PIN awal acak dibuat otomatis dan ditampilkan satu kali setelah disimpan; tenaga wajib menggantinya saat login pertama.</small>' : '') + '</form>', { wide: true });
   $('#tf', m.el).onsubmit = function (e) {
     e.preventDefault();
     var v = formVals(m.el);
