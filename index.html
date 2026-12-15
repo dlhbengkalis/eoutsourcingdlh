@@ -896,6 +896,14 @@ html:has(#app.admin) body{background:#bcc5f4 radial-gradient(circle at 8% 12%,#a
 .tp-card{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:stretch;background:#f6f8fb;border-radius:20px;padding:12px;margin-bottom:4px}
 .tp-ph{position:relative;border-radius:16px;min-height:190px;background:radial-gradient(80% 60% at 30% 20%,rgba(255,255,255,.8),transparent 70%),linear-gradient(145deg,#cfe9e4,#a9cfd6);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .tp-ph.has .tp-ini{display:none}.tp-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hu .av{overflow:hidden}.hu .av img{width:100%;height:100%;object-fit:cover;display:block}
+.pf-top{display:flex;align-items:center;gap:16px;margin-bottom:10px}
+.pf-av{position:relative;width:84px;height:84px;border-radius:50%;border:0;padding:0;background:#e4e9f5;color:#4f6290;font-size:28px;font-weight:700;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(40,110,100,.15)}
+.pf-av #pf-i{width:100%;height:100%;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.pf-av img{width:100%;height:100%;object-fit:cover}
+.pf-av em{position:absolute;right:-2px;bottom:-2px;width:28px;height:28px;border-radius:50%;background:#262a38;color:#fff;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.pf-av em svg{width:14px;height:14px}
+.pf-ln{display:flex;gap:14px;margin-top:6px}.pf-ln .lnk{background:none;border:0;padding:0;font-size:12.5px;color:#4f6290;cursor:pointer;text-decoration:underline}
 .tp-ini{font-size:56px;font-weight:700;color:#3d6f78;letter-spacing:-.02em}
 .tp-pill{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(255,255,255,.75);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:12px;padding:8px 10px;font-size:12.5px;font-weight:600;color:#2b3040;display:flex;align-items:center;justify-content:center;gap:7px}
 .tp-pill i{width:8px;height:8px;border-radius:50%;background:#7fb28f}.tp-pill i.bad{background:#d99a9a}.tp-pill i.wt{background:#e4b86a}
@@ -1515,7 +1523,7 @@ function boot(pre) {
     S.presensi = d.presensi || null; S.laporan = d.laporan || []; S.opsi = d.opsi || {};
     if (d.dash) RC['apiAdminDashboard|[]'] = { t: Date.now(), j: JSON.stringify(d.dash), pg: 'dash' }; // dashboard langsung tampil, tanpa panggilan tambahan
     if (S.user.wajib_ganti) { forceChange(); return; } // wajib ganti PIN/password dulu, baru tampilan dimuat
-    if (S.role === 'admin') renderAdmin(); else {
+    if (S.role === 'admin') { renderAdmin(); profSync(); } else {
       renderTenaga();
       // isi cache riwayat bulan ini di latar belakang (jeda acak singkat agar tidak menumpuk saat banyak yang login bersamaan)
       setTimeout(function () { if (S.token) rwGet(dateIso().substr(0, 7), function () {}).catch(function () {}); }, 300 + Math.random() * 1200);
@@ -2254,7 +2262,7 @@ function renderAdmin() {
     '<div class="main"><header class="hdr"><button type="button" class="bk" id="bk" style="display:none">' + nv('back') + '<span>Dashboard</span></button><span class="spacer"></span>' +
     '<form class="hsearch" id="hs" autocomplete="off">' + nv('search') + '<input id="hq" type="search" placeholder="Cari tenaga (nama / NIK / No. ID)" aria-label="Cari tenaga"></form>' +
     '<button class="hic" id="lo2" type="button" title="Keluar" aria-label="Keluar">' + nv('out') + '</button><button class="hic" id="pw" type="button">' + nv('swap') + '</button><button class="hic" id="hnt" type="button" title="Notifikasi" aria-label="Notifikasi">' + nv('bell') + '<span class="bd"></span></button>' +
-    '<button type="button" class="hu" id="hu" title="Profil pengguna" aria-label="Profil pengguna"><span class="av">' + esc(inisial(S.user.nama)) + '</span><b>' + esc(S.user.nama) + '</b><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></header>' +
+    '<button type="button" class="hu" id="hu" title="Profil akun" aria-label="Profil akun"><span class="av">' + hdrAv() + '</span><b>' + esc(S.user.nama) + '</b><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></header>' +
     '<div class="container" id="view"></div></div>';
   $('#bk').onclick = function () { aGo('dash'); };
   $('#hnt').onclick = function () { toast('Tidak ada notifikasi baru.', 'ok'); };
@@ -3631,14 +3639,53 @@ function aSetting() {
 }
 
 // rincian profil pengguna admin
+/* profil akun admin: nama, jabatan, foto (disimpan di server); username dan peran hanya dibaca */
+function hdrAv() {
+  var f = S.prof && S.prof.foto;
+  return f ? '<img alt="" src="' + f + '">' : esc(inisial(S.user.nama));
+}
+function hdrRefresh() {
+  var av = $('#hu .av'), nm = $('#hu b');
+  if (av) av.innerHTML = hdrAv();
+  if (nm) nm.textContent = S.user.nama;
+}
+function profSync() {
+  api('apiProfilSaya').then(function (r) {
+    S.prof = { nama: r.nama, jabatan: r.jabatan || '', foto: r.foto || '' };
+    if (r.nama) S.user.nama = r.nama;
+    hdrRefresh();
+  }).catch(function () {});
+}
 function profilModal() {
-  var u = S.user || {}, pr = peran();
-  var AK = { SUPER: 'Akses penuh: kelola data tenaga, presensi, laporan, pengaturan, akun admin, dan log.', VERIFIKATOR: 'Memverifikasi dan mengoreksi presensi serta laporan. Tidak dapat mengubah pengaturan.', VIEWER: 'Hanya melihat data dan rekap. Tidak dapat mengubah.', KEPALA: 'Menyetujui atau menolak pengajuan pergantian dan pemberhentian tenaga. Data lain hanya dilihat.' };
-  var m = openModal('Profil pengguna',
-    '<div class="tp-h"><span class="tp-av">' + esc(inisial(u.nama)) + '</span><div><b class="tp-n">' + esc(u.nama || '—') + '</b><span class="badge ' + (pr === 'KEPALA' ? 'b-warn' : 'b-info') + '">' + esc(pr) + '</span></div></div>' +
-    '<div class="tp-g">' + kv('Username', u.username || u.id) + kv('Peran', pr) + '</div>' +
-    '<div class="tp-g one">' + kv('Hak akses', AK[pr] || '') + kv('Instansi', 'Dinas Lingkungan Hidup Kabupaten Bengkalis') + kv('Tanggal hari ini', tglId(S.tanggal)) + '</div>' +
-    '<div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" id="pr-pw">' + ic('key') + ' Ganti password</button><button class="btn btn-sm" id="pr-sw">Ganti akun</button><span class="spacer"></span><button class="btn btn-sm btn-danger" id="pr-out">Keluar</button></div>');
+  var u = S.user || {}, pr = peran(), P = S.prof || { jabatan: '', foto: '' }, pend = null; // pend: undefined/null = foto tidak berubah, '' = hapus, data:... = foto baru
+  var AK = { SUPER: 'Akses penuh: kelola data tenaga, presensi, laporan, pengaturan, akun admin, dan log.', VERIFIKATOR: 'Memverifikasi dan mengoreksi presensi serta laporan. Tidak dapat mengubah pengaturan.', VIEWER: 'Hanya melihat data dan rekap. Tidak dapat mengubah.', KEPALA: 'Menyetujui atau menolak pengajuan pergantian dan pemberhentian serta mengotorisasi data tenaga.' };
+  var m = openModal('Profil akun',
+    '<div class="pf-top"><button type="button" class="pf-av" id="pf-b" aria-label="Ganti foto profil"><span id="pf-i">' + (P.foto ? '<img alt="" src="' + P.foto + '">' : esc(inisial(u.nama))) + '</span><em>' + ic('edit') + '</em></button>' +
+    '<div><b class="tp-n">' + esc(u.nama || '—') + '</b><span class="badge ' + (pr === 'KEPALA' ? 'b-warn' : 'b-info') + '">' + esc(pr) + '</span><div class="pf-ln"><button type="button" class="lnk" id="pf-up">Ganti foto</button><button type="button" class="lnk" id="pf-rm">Hapus foto</button></div></div><input type="file" id="pf-f" accept="image/*" hidden></div>' +
+    '<form id="pf-form"><label>Nama lengkap</label><input name="nama" value="' + esc(u.nama || '') + '" maxlength="80" required>' +
+    '<label>Jabatan</label><input name="jabatan" value="' + esc(P.jabatan || '') + '" maxlength="80" placeholder="mis. Kepala Dinas / Staf Perencanaan">' +
+    '<div class="tp-g"><div class="tp-r"><small>Username</small><b>' + esc(u.username || u.id || '—') + '</b></div><div class="tp-r"><small>Peran</small><b>' + esc(pr) + '</b></div></div>' +
+    '<div class="tp-g one"><div class="tp-r"><small>Hak akses</small><b>' + esc(AK[pr] || '') + '</b></div></div>' +
+    '<button class="btn btn-primary btn-block mt">Simpan profil</button></form>' +
+    '<div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="btn btn-sm" id="pr-pw">' + ic('key') + ' Ganti password</button><button class="btn btn-sm" id="pr-sw">Ganti akun</button><span class="spacer"></span><button class="btn btn-sm btn-danger" id="pr-out">Keluar</button></div>');
+  var show = function (f) { $('#pf-i', m.el).innerHTML = f ? '<img alt="" src="' + f + '">' : esc(inisial($('#pf-form', m.el).nama.value || u.nama)); };
+  $('#pf-b', m.el).onclick = $('#pf-up', m.el).onclick = function () { $('#pf-f', m.el).click(); };
+  $('#pf-f', m.el).onchange = function () {
+    var f = this.files && this.files[0]; this.value = '';
+    if (!f) return;
+    if (!/^image\//.test(f.type)) { toast('Pilih berkas gambar.', 'err'); return; }
+    fpResize(f, function (d) { if (!d) { toast('Foto tidak dapat dibaca.', 'err'); return; } pend = d; show(d); });
+  };
+  $('#pf-rm', m.el).onclick = function () { pend = ''; show(''); };
+  $('#pf-form', m.el).onsubmit = function (e) {
+    e.preventDefault();
+    var v = formVals(m.el);
+    busy(function () { return api('apiProfilSimpan', v.nama, v.jabatan, pend === null ? null : pend); }).then(function (r) {
+      S.user.nama = r.nama; S.prof = { nama: r.nama, jabatan: r.jabatan || '', foto: pend === null ? (S.prof && S.prof.foto) || '' : pend };
+      hdrRefresh(); m.close(); toast('Profil akun tersimpan.', 'ok');
+      if (aPage === 'dash') aGo('dash');
+    }).catch(onErr);
+  };
   $('#pr-pw', m.el).onclick = function () { m.close(); pwForm(); };
   $('#pr-sw', m.el).onclick = function () { m.close(); logout(false, 'Silakan masuk dengan akun lain.'); };
   $('#pr-out', m.el).onclick = function () { m.close(); logout(); };
