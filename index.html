@@ -88,7 +88,13 @@ input[type=checkbox]{width:auto}
 
 /* badge */
 .badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:#e9eefa;color:var(--mu);white-space:nowrap}
-.b-ok{background:#d9f2e3;color:#116a3b}.b-warn{background:#fdebc8;color:#8a5a00}
+.b-ok{background:#d9f2e3;color:#116a3b}
+.btn-ok{background:#1f9d57!important;border-color:#1f9d57!important;color:#fff!important;cursor:default;pointer-events:none}
+.tj-l{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.tj-o{text-align:left;border:1px solid #e4e7ef;background:#fff;border-radius:16px;padding:11px 14px;cursor:pointer;display:flex;flex-direction:column;gap:2px;font-family:inherit}
+.tj-o b{font-size:14px;color:#1d2130}.tj-o small{font-size:11.5px;color:#7a8198;line-height:1.35}
+.tj-o.on{border-color:#262a38;background:#f1f3f8;box-shadow:0 0 0 2px #262a38 inset}
+.tj-o.off{opacity:.45;cursor:not-allowed}.b-warn{background:#fdebc8;color:#8a5a00}
 .b-info{background:#dbeaf8;color:#1b5a94}.b-bad{background:#f9d9d5;color:#a52a1d}.b-purple{background:#e9defa;color:#5b3a99}
 
 /* tabel */
@@ -1303,7 +1309,7 @@ var clockTimer = null;
 /* Cache baca (admin): pindah menu terasa instan. Data lama ditampilkan dulu, lalu diperbarui di latar
  * belakang bila sudah > 45 dtk. Cache dikosongkan setiap ada perubahan data (simpan/hapus/verifikasi dst). */
 var RD = { apiAdminDashboard: 1, apiTenagaList: 1, apiPresensiList: 1, apiLaporanList: 1, apiRekap: 1, apiRekapVolume: 1, apiRingkasan: 1, apiAuditList: 1, apiPengaturanGet: 1 };
-var RW = /(Simpan|Hapus|Import|ResetPin|Verif|Koreksi|Kunci|Ganti|Login|Logout|Kosongkan)/;
+var RW = /(Simpan|Hapus|Import|ResetPin|Verif|Koreksi|Kunci|Ganti|Login|Logout|Kosongkan|Otorisasi|Tinjau)/;
 var RC = {}, RFRESH = {};
 function apiRaw(fn, args, tried) {
   return call.apply(null, [fn, S.token].concat(args)).catch(function (e) {
@@ -2758,10 +2764,12 @@ function lahirISO(t) {
 function lahirTxt(t) { var i = lahirISO(t); return i ? i.split('-').reverse().join('-') : String(t.tgl_lhr || ''); }
 /* status tenaga: Aktif = sudah diotorisasi Kepala Dinas; Menunggu otorisasi = belum diotorisasi (default semua data) atau calon pengganti dalam pengajuan yang menunggu; Tidak aktif = Nonaktif */
 function tStatus(t) {
+  if (t.otorisasi === 'Bermasalah') return 'Bermasalah';
+  if (t.otorisasi === 'Diberhentikan') return 'Diberhentikan';
   if (t.status === 'Nonaktif') return S.gWait && S.gWait[t.no_id] ? 'Menunggu otorisasi' : 'Tidak aktif';
   return t.otorisasi === 'Disetujui' ? 'Aktif' : 'Menunggu otorisasi';
 }
-function tBadge(t) { var x = tStatus(t); return '<span class="badge ' + (x === 'Aktif' ? 'b-ok' : x === 'Tidak aktif' ? 'b-bad' : 'b-warn') + '">' + esc(x) + '</span>'; }
+function tBadge(t) { var x = tStatus(t); return '<span class="badge ' + (x === 'Aktif' ? 'b-ok' : (x === 'Tidak aktif' || x === 'Bermasalah' || x === 'Diberhentikan') ? 'b-bad' : 'b-warn') + '">' + esc(x) + '</span>'; }
 function aTenaga() {
   Promise.all([api('apiTenagaList'), api('apiGantiList').catch(function () { return []; })]).then(function (r) {
     S.tenaga = r[0]; S.gWait = {};
@@ -2794,7 +2802,7 @@ function drawTenaga() {
     $('#tb').innerHTML = '<small class="muted">' + rows.length + ' dari ' + S.tenaga.length + ' tenaga</small><div id="tbh"></div>';
     var hp = kdHp();
     var rowsT = rows.map(function (t, i) {
-      var act = '<td style="white-space:nowrap"><span class="rac">' + (isKepala() && t.status !== 'Nonaktif' && tStatus(t) === 'Menunggu otorisasi' ? '<button class="btn btn-sm btn-primary" data-o="' + esc(t.no_id) + '" title="Otorisasi ' + esc(t.nama) + '">Otorisasi</button>' : '') + '<button class="btn btn-sm" data-e="' + esc(t.no_id) + '" title="Pratinjau ' + esc(t.nama) + '">' + ic('eye') + ' Pratinjau</button></span></td></tr>';
+      var act = '<td style="white-space:nowrap"><span class="rac">' + (isKepala() && t.status !== 'Nonaktif' && tStatus(t) === 'Menunggu otorisasi' ? '<button class="btn btn-sm btn-primary" data-o="' + esc(t.no_id) + '" title="Otorisasi ' + esc(t.nama) + '">Otorisasi</button>' : '') + (isKepala() && tStatus(t) === 'Aktif' ? '<span class="btn btn-sm btn-ok" title="Sudah diotorisasi">Aktif</span>' : '') + '<button class="btn btn-sm" data-e="' + esc(t.no_id) + '" title="Pratinjau ' + esc(t.nama) + '">' + ic('eye') + ' Pratinjau</button>' + (isKepala() && /^(Disetujui|Bermasalah|Diberhentikan)$/.test(t.otorisasi) ? '<button class="btn btn-sm" data-r="' + esc(t.no_id) + '" title="Tinjau ulang ' + esc(t.nama) + '">Tinjau ulang</button>' : '') + '</span></td></tr>';
       if (hp) return '<tr><td><b>' + esc(t.nama) + '</b><br><small class="muted">' + esc(t.kategori || '—') + '</small><br><small class="muted">' + esc(t['Tempat Tugas'] || '—') + '</small><br>' + tBadge(t) + '</td>' + act;
         return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(t.nama) + '</b></td><td style="white-space:nowrap">' + esc(lahirTxt(t)) + '</td><td>' + esc(t.kategori) + '</td><td>' + esc(t.bidang) + '</td><td>' + esc(t['Tempat Tugas']) + '</td><td>' + tBadge(t) + '</td>' +
           '<td style="white-space:nowrap"><span class="rac">' + (isKepala() && t.status !== 'Nonaktif' && tStatus(t) === 'Menunggu otorisasi' ? '<button class="btn btn-sm btn-primary" data-o="' + esc(t.no_id) + '" title="Otorisasi ' + esc(t.nama) + '">Otorisasi</button>' : '') + '<button class="btn btn-sm" data-e="' + esc(t.no_id) + '" title="Pratinjau ' + esc(t.nama) + '">' + ic('eye') + ' Pratinjau</button></span></td></tr>';
@@ -2802,6 +2810,7 @@ function drawTenaga() {
     ptbl('#tbh', 'ten', hp ? ['Nama / Status', ''] : ['No', 'Nama', 'Tanggal Lahir', 'Kategori', 'Bidang', 'Tempat Tugas', 'Status', ''], rowsT, '', bindT);
     function bindT() {
     $$('#tb [data-o]').forEach(function (b) { b.onclick = function () { otorisasiForm(S.tenaga.filter(function (t) { return t.no_id === b.getAttribute('data-o'); })); }; });
+    $$('#tb [data-r]').forEach(function (b) { b.onclick = function () { tinjauForm(S.tenaga.filter(function (t) { return t.no_id === b.getAttribute('data-r'); })[0]); }; });
     $$('#tb [data-e]').forEach(function (b) { b.onclick = function () { tenagaPreview(S.tenaga.filter(function (t) { return t.no_id === b.getAttribute('data-e'); })[0]); }; });
     }
   }
@@ -2834,6 +2843,30 @@ function otorisasiForm(list) {
     var ids = list.map(function (t) { return t.no_id; });
     busy(function () { return api('apiTenagaOtorisasi', ids); }).then(function (r) {
       m.close(); toast((r && r.jumlah != null ? r.jumlah : ids.length) + ' tenaga diotorisasi.', 'ok'); aTenaga();
+    }).catch(onErr);
+  };
+}
+/* Tinjau ulang oleh Kepala Dinas: batal otorisasi, bermasalah, diberhentikan, aktif kembali */
+function tinjauForm(t) {
+  var o = t.otorisasi, pilih = null;
+  var OP = [
+    ['BATAL', 'Batal Otorisasi', 'Kembali ke status menunggu otorisasi.', o === 'Disetujui'],
+    ['BERMASALAH', 'Bermasalah', 'Dinonaktifkan sementara: tidak dapat presensi dan melapor sampai diaktifkan kembali.', o !== 'Bermasalah'],
+    ['BERHENTI', 'Diberhentikan', 'Tidak lagi menjadi tenaga outsourcing; tidak dapat presensi dan melapor. Data dan riwayat tetap tersimpan.', o !== 'Diberhentikan'],
+    ['AKTIF', 'Aktif Kembali', 'Diaktifkan kembali dan diakui sebagai tenaga outsourcing.', o !== 'Disetujui']
+  ];
+  var m = openModal('Tinjau ulang',
+    '<p><b>' + esc(t.nama) + '</b> (' + esc(t.no_id) + ') berstatus ' + tBadge(t) + '. Pilih tindakan:</p>' +
+    '<div class="tj-l">' + OP.map(function (x) { return '<button type="button" class="tj-o' + (x[3] ? '' : ' off') + '" data-a="' + x[0] + '"' + (x[3] ? '' : ' disabled') + '><b>' + x[1] + '</b><small>' + x[2] + '</small></button>'; }).join('') + '</div>' +
+    '<div class="row mt"><span class="spacer"></span><button type="button" class="btn" id="tj-b">Kembali</button><button type="button" class="btn btn-primary" id="tj-ok" disabled>Terapkan</button></div>');
+  $('#tj-b', m.el).onclick = m.close;
+  $$('.tj-o', m.el).forEach(function (b) {
+    b.onclick = function () { pilih = b.getAttribute('data-a'); $$('.tj-o', m.el).forEach(function (x) { x.classList.toggle('on', x === b); }); $('#tj-ok', m.el).disabled = false; };
+  });
+  $('#tj-ok', m.el).onclick = function () {
+    if (!pilih) return;
+    busy(function () { return api('apiTenagaTinjau', t.no_id, pilih); }).then(function () {
+      m.close(); toast('Status ' + t.nama + ' diperbarui.', 'ok'); aTenaga();
     }).catch(onErr);
   };
 }
