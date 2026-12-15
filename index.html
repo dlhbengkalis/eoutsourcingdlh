@@ -2594,6 +2594,7 @@ function aDash() {
     function dots(act) { return '<button type="button" data-go="' + act + '" aria-label="Buka">' + nv('dots') + '</button>'; }
     var jam = new Date().getHours(), sapa = jam < 11 ? 'Selamat pagi' : jam < 15 ? 'Selamat siang' : jam < 18 ? 'Selamat sore' : 'Selamat malam';
     var NM = String((S.user && S.user.nama) || '').trim() || 'Administrator';
+    if (isKepala()) NM = 'Pak Kadis';
     var CHK = '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
     var hi = '<div class="rb-hi"><h1>' + esc(sapa) + ',<span>' + esc(NM) + '.</span></h1>' +
       '<p>Ringkasan kehadiran tenaga outsourcing Dinas Lingkungan Hidup Kabupaten Bengkalis, ' + esc(tglId(tgl)) + '.</p>' +
