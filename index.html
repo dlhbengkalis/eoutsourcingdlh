@@ -783,6 +783,34 @@ html:has(#app.admin) body{background:#e4ebf2}
 .vk-app button{background:#10b981;border:0;color:#fff;font:inherit;font-weight:700;padding:11px 22px;border-radius:12px;cursor:pointer}
 .vk-app button:hover{background:#0ea371}
 @media print{.vk-card,.vk-app{break-inside:avoid}}
+
+/* === tema warna (mengikuti gambar referensi biru-cyan-oranye) === */
+html:has(#app.admin) body{background:linear-gradient(180deg,#1272c4 0,#6bbcec 45%,#dbe9f8 100%) fixed}
+#app.admin{background:linear-gradient(180deg,#0d5aa7 0,#2f93d6 55%,#5db8ea 100%)}
+.admin .main{background:#e8f0fb}
+.admin .sb .brand{text-shadow:0 1px 2px rgba(0,40,100,.25)}
+.admin .tabs button,.admin .sb-out{color:#fff;text-transform:uppercase;letter-spacing:.4px;font-size:12.5px;font-weight:600}
+.admin .tabs button:hover:not(.on),.admin .sb-out:hover{background:rgba(255,255,255,.14)}
+.admin .tabs button.on{background:rgba(255,255,255,.22);color:#fff;font-weight:800;box-shadow:inset 3px 0 0 #fff}
+.admin .tabs .sl{color:#d3ebfb;text-transform:none;letter-spacing:0}
+.admin .sb-out{border-color:rgba(255,255,255,.55)}
+.admin .hdr #sbt,.admin .hdr #pw,.hsearch,.ucard,.vk-card{box-shadow:0 6px 22px rgba(30,90,170,.10)}
+.ptitle{color:#13305f}
+.av{background:#bfe6f2;color:#13305f}
+.admin .btn-primary{background:linear-gradient(180deg,#f7985a,#f27f3d);border-color:transparent;color:#fff;box-shadow:0 4px 10px rgba(242,127,61,.32)}
+.admin .btn-primary:hover{filter:brightness(1.05)}
+.vk-chip{background:#13224f;color:#fff}
+.vk-sel{background:#e8f0fb}
+.vk-tabs{background:#f1f6fc}
+.vk-tabs button.on{color:#19a9c0;border-bottom-color:#22b8cf}
+.vk-pg i{background:#dfeaf6}.vk-pg i b{background:linear-gradient(90deg,#4fc8d8,#22b8cf)}
+.vk-r.b{background:#f2f7fd}
+.vk-st .ico{width:48px;height:48px;border-radius:50%;background:#4fc8d8;color:#fff;box-shadow:0 6px 16px rgba(34,184,207,.35)}
+.vk-col.hl:before{background:#e3f4fa}
+.vk-app{background:linear-gradient(120deg,#13224f,#1d3a78);border-left:6px solid #22b8cf;box-shadow:0 8px 24px rgba(19,34,79,.25)}
+.vk-app button{background:linear-gradient(180deg,#f7985a,#f27f3d);box-shadow:0 4px 12px rgba(242,127,61,.4)}
+.vk-app button:hover{background:linear-gradient(180deg,#f7985a,#f27f3d);filter:brightness(1.06)}
+.vk-h h3,.vk-r.th,.vk-li .t b,.vk-li .n,.vk-st b,.vk-col .vl,.vk-pg span,.vk-lg .li em,.ucard b{color:#13305f}
 </style>
 
   <title>e-Outsourcing DLH Kab. Bengkalis</title>
@@ -2088,7 +2116,7 @@ function unduhApp() {
     $('#okp').onclick = function () { $('.modal-bg').remove(); };
   });
 }
-var D_PAL = ['#1e5bd8', '#fbbf24', '#7dd3fc', '#10b981', '#8b5cf6', '#f472b6', '#64748b', '#fb923c'], DTAB = 'wil';
+var D_PAL = ['#22b8cf', '#13224f', '#f58a4f', '#5aa9e6', '#8b7cf6', '#f472b6', '#64748b', '#fbbf24'], DTAB = 'wil';
 function dGroup(list, fn) {
   var m = {}; list.forEach(function (t) { var k = String(fn(t) || '').trim() || 'Belum diisi'; m[k] = (m[k] || 0) + 1; });
   return Object.keys(m).map(function (k) { return { k: k, n: m[k] }; }).sort(function (x, y) { return y.n - x.n || (x.k < y.k ? -1 : 1); });
@@ -2119,7 +2147,7 @@ function aDash() {
     var hadir = +d.hadir || 0, tel = +d.terlambat || 0, izin = +d.izin || 0, sakit = +d.sakit || 0, cuti = +d.cuti || 0, dinas = +d.dinas || 0;
     var hadirTot = hadir + tel, belum = Math.max(0, total - hadirTot - izin - sakit - cuti - dinas);
     function pc(n) { return total ? Math.round(n * 100 / total) : 0; }
-    var ST = [['Hadir', 'H', 'Hadir tepat waktu', hadir, '#10b981'], ['Terlambat', 'T', 'Terlambat', tel, '#fbbf24'], ['Izin', 'I', 'Izin', izin, '#1e5bd8'], ['Sakit', 'S', 'Sakit', sakit, '#ef5b7b'], ['Cuti', 'C', 'Cuti', cuti, '#8b5cf6'], ['Dinas', 'D', 'Dinas luar', dinas, '#0ea5e9'], ['Belum', 'B', 'Belum presensi', belum, '#94a3b8']];
+    var ST = [['Hadir', 'H', 'Hadir tepat waktu', hadir, '#22b8cf'], ['Terlambat', 'T', 'Terlambat', tel, '#f58a4f'], ['Izin', 'I', 'Izin', izin, '#2b6fd6'], ['Sakit', 'S', 'Sakit', sakit, '#ef5b7b'], ['Cuti', 'C', 'Cuti', cuti, '#8b7cf6'], ['Dinas', 'D', 'Dinas luar', dinas, '#13224f'], ['Belum', 'B', 'Belum presensi', belum, '#9db4cf']];
     var mx = Math.max.apply(null, ST.map(function (x) { return x[3]; })) || 1;
     var chart = '<div class="vk-chart">' + [0, 1, 2, 3].map(function (k) { return '<span class="gl" style="bottom:calc(28px + (100% - 28px - 26px) * ' + (k / 3).toFixed(3) + ')"></span>'; }).join('') +
       ST.map(function (x, i) { return '<div class="vk-col' + (i === 0 ? ' hl' : '') + '"><span class="pl"><span class="bw" style="height:' + Math.max(1.5, Math.round(x[3] / mx * 100)) + '%;background:' + x[4] + '"><span class="vl">' + esc(x[3]) + '</span></span></span><span class="lb">' + esc(x[0]) + '</span></div>'; }).join('') + '</div>';
