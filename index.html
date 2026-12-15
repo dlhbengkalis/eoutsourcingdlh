@@ -679,152 +679,136 @@ html.vwfix #app.tenaga{max-width:var(--vw)}
 .lc-shot{width:68px;height:68px;border-radius:50%;border:4px solid #fff;background:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.4) inset;cursor:pointer}
 .lc-shot:disabled{opacity:.3;cursor:not-allowed}
 
-/* === tampilan admin gaya "Profile" (gradasi biru, kartu lembut, tombol oranye) === */
-html:has(#app.admin) body{background:linear-gradient(180deg,#0f6db8 0,#6db9ea 100%) fixed}
-#app.admin{background:#e8f1fb}
-.admin .sb{background:linear-gradient(190deg,#0a5aa8 0%,#2d92d9 48%,#6fc5f3 100%);color:#fff;border:0}
-.admin .sb .brand{color:#fff;padding:18px 18px 0;font-size:14px;font-weight:800;letter-spacing:.3px}
-.admin .sb .brand svg{width:28px;height:28px;background:#fff;border-radius:9px;padding:3px}
-.sbp{text-align:center;padding:16px 16px 4px}
-.sbp .big{width:96px;height:96px;border-radius:50%;margin:0 auto;background:linear-gradient(135deg,#ffd6a5,#ff9a62);border:4px solid rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font-size:31px;font-weight:800;color:#fff;box-shadow:0 10px 26px rgba(0,40,100,.32)}
-.sbp .nm{margin-top:11px;font-weight:700;font-size:14px;display:inline-flex;gap:6px;align-items:center;cursor:pointer;background:none;border:0;color:#fff;font-family:inherit}
-.sbp .nm svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.sbp small{display:block;color:#d4ecfb;font-size:11.5px;margin-top:1px}
-.sb .hsearch{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.2);border-radius:20px;padding:0 14px;height:34px;margin:12px 16px 6px}
-.sb .hsearch svg{width:14px;height:14px;flex:none;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.sb .hsearch input{border:0!important;background:transparent!important;color:#fff;flex:1;min-width:0;height:100%;padding:0!important;outline:none;font-size:12.5px!important;box-shadow:none!important}
-.sb .hsearch input::placeholder{color:#d9eefb}
-.admin .tabs{padding:8px 0 6px 14px;gap:2px}
-.admin .tabs button,.admin .sb-out{color:#eaf6ff;padding:12px 14px;border-radius:14px 0 0 14px;font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.35px;position:relative}
-.admin .tabs button:hover:not(.on){background:rgba(255,255,255,.12);color:#fff}
-.admin .tabs button.on{background:rgba(255,255,255,.2);color:#fff;font-weight:800}
-.admin .tabs button.on:after{content:'';position:absolute;right:0;top:50%;width:11px;height:26px;margin-top:-13px;background:#e8f1fb;border-radius:13px 0 0 13px}
+/* === tampilan admin gaya "Ahad" (sidebar biru royal, topbar putih, kartu status berwarna) === */
+html:has(#app.admin) body{background:linear-gradient(135deg,#e6eafb,#f3f5fd 55%,#e9edfb) fixed}
+#app.admin{background:#fff}
+.admin .sb{background:transparent;color:#fff;padding:0;border:0;display:flex;flex-direction:column}
+.sbl{background:#fff;display:flex;align-items:center;gap:8px;padding:0 14px 0 18px;height:72px;border-bottom:1px solid #eef0f8;flex:none}
+.sbl .brand{padding:0;color:#0a2a7a;font-size:14px;font-weight:800;letter-spacing:0;flex:1;min-width:0;gap:7px}
+.sbl .brand svg{width:30px;height:30px;background:none;padding:0;flex:none}
+.sbl .brand span{white-space:nowrap;font-size:14px;letter-spacing:0;overflow:hidden;text-overflow:ellipsis}
+.sbl #sbt{width:32px;height:32px;border:1px solid #e3e8f6;border-radius:10px;background:#fff;color:#3b6fe8;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
+.sbl #sbt svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sbn{flex:1;display:flex;flex-direction:column;background:linear-gradient(180deg,#0b2f90 0%,#0a3ba8 55%,#092b80 100%);padding:16px 14px 14px;min-height:0}
+.sbn .ml{align-self:flex-start;border:1px dashed rgba(255,255,255,.35);color:#c5d4ff;font-size:11px;padding:5px 12px;border-radius:8px;margin:2px 0 12px 2px}
+.admin .tabs{padding:0;gap:4px;flex:1}
 .admin .tabs .sl{display:none}
-.admin .sb-out{border:1px solid rgba(255,255,255,.4);justify-content:center;margin:4px 16px 16px;border-radius:14px}
-.admin .sb-out:hover{background:rgba(255,255,255,.14)}
-.admin .main{min-width:0;background:#e8f1fb}
-.admin .hdr{background:transparent;border:0;padding:22px 30px 4px;position:static;gap:14px}
-.admin .hdr #sbt{background:#fff;color:#1b6fb8;border-radius:12px;width:38px;height:38px;box-shadow:0 4px 14px rgba(60,130,200,.14)}
-.ptitle{margin:0;font-family:Georgia,'Times New Roman',serif;font-size:34px;font-weight:700;color:#0d2250;letter-spacing:-.3px}
-.hclk{color:#3a4c72;font-size:14px;white-space:nowrap}
-.admin .hdr .hic{background:transparent;color:#2a5a9a;width:38px;height:38px;border-radius:10px}
-.admin .hdr .hic:hover{background:#fff}
-.admin .hdr .hic svg{width:21px;height:21px}
-.admin .hdr #lo2{display:flex!important}
-.admin .container{padding:12px 30px 28px}
+.admin .tabs button{color:#cfdcff;padding:11px 12px;border-radius:12px;font-size:13px;font-weight:600;text-transform:none;letter-spacing:0}
+.admin .tabs button:hover:not(.on){background:rgba(255,255,255,.09);color:#fff}
+.admin .tabs button.on{background:linear-gradient(90deg,#3f6ff0,#5b88ff);color:#fff;font-weight:700;box-shadow:0 8px 18px rgba(30,70,200,.4)}
+.admin .tabs button.on:after{display:none}
+.sbf{background:rgba(5,20,70,.45);border-radius:12px;padding:10px 12px;font-size:12px;color:#c5d4ff;display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.sbf button{background:none;border:0;color:#c5d4ff;font:inherit;display:flex;align-items:center;gap:8px;padding:0;cursor:pointer;text-align:left}
+.sbf button:hover{color:#fff}
+.sbf svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sbc{font-size:10.5px;color:#8fa6e0;margin:10px 2px 0}
+.admin .sb-out{display:none}
+.admin .main{min-width:0;background:#f6f7fc}
+.admin .hdr{background:#fff;border:0;border-bottom:1px solid #eef0f8;padding:0 22px;height:72px;position:static;gap:12px}
+.hu{display:flex;align-items:center;gap:10px;min-width:0}
+.hu .av{width:40px;height:40px;background:linear-gradient(135deg,#7aa2ff,#3b6fe8);color:#fff;border:3px solid #e6edff;box-sizing:border-box}
+.hu b{display:block;font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:#10224f;line-height:1.2}
+.hu small{display:block;font-size:11px;color:#3b6fe8}
+.av{flex:none;border-radius:50%;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.admin .hdr .hic{position:relative;width:38px;height:38px;border-radius:50%;border:1px solid #e6e9f5;background:#fff;color:#5b6b92;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.admin .hdr .hic:hover{background:#f1f5ff;color:#3b6fe8}
+.admin .hdr .hic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.admin .hdr .hic .bd{position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:#2f8bff;border:2px solid #fff;box-sizing:content-box}
+.admin .hdr .sep{display:none}
+.hsearch{width:270px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e6e9f5;border-radius:12px;padding:0 12px;height:38px;margin:0}
+.hsearch svg{width:15px;height:15px;flex:none;fill:none;stroke:#8a97b5;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hsearch input{border:0!important;background:transparent!important;flex:1;min-width:0;height:100%;padding:0!important;outline:none;font-size:12.5px!important;box-shadow:none!important}
+.admin .container{padding:18px 22px 26px}
 @media(min-width:900px){
-  #app.admin{width:auto;max-width:none;overflow:clip;margin:14px;min-height:calc(100vh - 28px);border-radius:32px;box-shadow:0 18px 50px rgba(5,50,110,.35);grid-template-columns:236px minmax(0,1fr)}
-  .admin .sb{height:calc(100vh - 28px)}
-  .admin .main{min-height:calc(100vh - 28px)}
-  .admin.sb-hide{grid-template-columns:66px minmax(0,1fr)}
-  .admin.sb-hide .sbp,.admin.sb-hide .sb .hsearch{display:none}
-  .admin.sb-hide .tabs{padding-left:7px}
-  .admin.sb-hide .tabs button{border-radius:12px}
-  .admin.sb-hide .tabs button.on:after{display:none}
+  #app.admin{width:auto;max-width:none;overflow:clip;margin:14px;min-height:calc(100vh - 28px);border-radius:24px;box-shadow:0 16px 48px rgba(30,50,130,.16);grid-template-columns:232px minmax(0,1fr)}
+  .admin .sb{height:calc(100vh - 28px);position:sticky;top:0}
+  .admin.sb-hide{grid-template-columns:70px minmax(0,1fr)}
+  .admin.sb-hide .sbl{padding:0 0 0 0;justify-content:center;flex-direction:column;gap:2px;height:72px}
+  .admin.sb-hide .sbl .brand{display:none}
+  .admin.sb-hide .sbn .ml,.admin.sb-hide .sbf,.admin.sb-hide .sbc{display:none}
+  .admin.sb-hide .sbn{padding:14px 8px}
+  .admin.sb-hide .tabs button{justify-content:center;padding:11px 0}
 }
 @media(max-width:899px){
-  .sbp,.sb .hsearch{display:none}
-  .admin .tabs button{border-radius:12px;padding:9px 12px}
-  .admin .tabs button.on:after{display:none}
-  .admin .sb-out{margin:0 8px}
-  .admin .main{border-radius:22px 22px 0 0}
-  .admin .hdr{padding:16px 14px 2px;flex-wrap:wrap}
-  .ptitle{font-size:26px}.hclk{display:none}
-  .admin .container{padding:10px 14px 24px}
+  .admin .sb{position:sticky;top:0;z-index:20}
+  .sbl{height:56px}.sbl #sbt{display:none}
+  .sbn{padding:8px 8px 6px}.sbn .ml,.sbf,.sbc{display:none}
+  .admin .tabs{flex-direction:row;overflow-x:auto;flex:none}
+  .admin .hdr{height:auto;padding:10px 14px;flex-wrap:wrap}
+  .hsearch{order:9;width:100%}
+  .hu div{display:none}
+  .admin .container{padding:12px 14px 24px}
 }
-.rf-card{background:#fff;border-radius:20px;padding:22px 24px;box-shadow:0 10px 30px rgba(60,130,200,.11);min-width:0}
-.rf-r2 .rf-card+.rf-card{margin-top:20px}
-.rf-h{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
-.rf-h h3{margin:0;font-size:19px;font-weight:600;color:#0d2250;flex:1;min-width:120px}
-.rf-h h3 small{font-size:11.5px;font-weight:500;color:#9aa8c2;margin-left:8px}
-.rf-or{border:0;color:#fff;font:inherit;font-size:12px;font-weight:700;padding:8px 18px;border-radius:7px;cursor:pointer;background:linear-gradient(180deg,#ffa36b,#f4733a);box-shadow:0 6px 14px rgba(244,115,58,.32)}
-.rf-or:hover{filter:brightness(1.05)}
-.rf-r1{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.95fr) minmax(0,1.1fr);gap:20px;align-items:stretch}
-@media(max-width:1299px){.rf-r1{grid-template-columns:1fr 1fr}.rf-prof{grid-column:1/-1}}
-@media(max-width:699px){.rf-r1{grid-template-columns:1fr}}
-.rf-r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:20px;margin-top:20px;align-items:start}
-@media(max-width:1099px){.rf-r2{grid-template-columns:1fr}}
-.rf-prof{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
-.rf-ava{width:128px;height:128px;border-radius:50%;flex:none;background:linear-gradient(140deg,#7fd3f5,#1e78c8);display:flex;align-items:center;justify-content:center;color:#fff;font-size:40px;font-weight:800;box-shadow:0 10px 28px rgba(30,120,200,.3);border:5px solid #fff;outline:1px solid #e1ecf7}
-.rf-inf{flex:1;min-width:210px}
-.rf-nm{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
-.rf-nm b{font-size:20px;color:#0d2250;font-weight:700}
-.rf-bd{background:#7fd9ee;color:#fff;font-weight:700;font-size:12px;padding:5px 12px;border-radius:7px}
-.rf-kv{display:grid;grid-template-columns:auto 1fr;gap:9px 14px;font-size:13px;color:#0d2250}
-.rf-kv span{color:#8795b2}
-.rf-sc{display:flex;gap:12px;margin-top:16px}
-.rf-sc button{width:40px;height:40px;border-radius:50%;border:0;background:#eef6fd;color:#1b86c9;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.rf-sc button:hover{background:#d8ecfa}
-.rf-sc svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.rf-cal .ch{display:flex;align-items:center;justify-content:center;gap:16px;font-size:13px;color:#0d2250;margin-bottom:12px}
-.rf-cal .ch button{border:0;background:none;color:#1b86c9;font-size:20px;line-height:1;cursor:pointer;padding:0 6px}
-.rf-cal .gd{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;row-gap:6px}
-.rf-cal .gd em{font-style:normal;font-size:10.5px;color:#586a8f;padding:4px 0 8px}
-.rf-cal .gd span{display:flex;align-items:center;justify-content:center;height:34px}
-.rf-cal .gd span b{font-weight:500;font-size:12.5px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#2b3a5c}
-.rf-cal .gd span.o b{color:#a9b5cc}
-.rf-cal .gd span.t b{background:#0d2250;color:#fff;font-weight:700}
-.rf-ev{display:flex;flex-direction:column}
-.rf-ev .lst{flex:1;overflow:auto;max-height:300px;padding-right:4px;display:flex;flex-direction:column;gap:12px}
-.rf-evc{background:#0d1f4d;border-left:5px solid var(--c,#3ec3e0);border-radius:6px;padding:12px 14px;color:#fff;display:flex;align-items:center;gap:12px;flex:none}
-.rf-evc>div{flex:1;min-width:0}
-.rf-evc b{display:block;font-size:15px;font-weight:600}
-.rf-evc small{display:block;color:#b9c7e6;font-size:12px;margin:2px 0 8px}
-.rf-evc i{display:block;height:5px;background:rgba(255,255,255,.16);border-radius:5px;overflow:hidden}
-.rf-evc i b{height:100%;background:var(--c,#3ec3e0);border-radius:5px}
-.rf-evc .ic{width:40px;height:40px;border-radius:50%;background:var(--c,#3ec3e0);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:none}
-.rf-chips{display:flex;gap:26px;flex-wrap:wrap;margin-bottom:6px}
-.rf-chips label{display:block;color:#1ba9d0;font-size:15px;margin-bottom:9px}
-.rf-chips span{display:inline-block;background:#0d1f4d;color:#fff;font-size:12px;font-weight:600;padding:6px 10px;border-radius:5px}
-.rf-sep{height:1px;background:#edf3f9;margin:20px 0}
-.rf-tabs{display:flex;gap:4px;border-bottom:1px solid #e6eef6;margin-bottom:4px;overflow-x:auto}
-.rf-tabs button{border:0;background:none;padding:10px 14px;font:inherit;font-size:13px;font-weight:600;color:#8a97b5;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer;white-space:nowrap}
-.rf-tabs button.on{color:#1ba9d0;border-bottom-color:#1ba9d0}
-.rf-tbl{max-height:262px;overflow:auto}
-.rf-sel{border:0;background:#eef6fd;border-radius:8px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:600;color:#33415f;cursor:pointer;width:auto}
-.rf-r{display:grid;grid-template-columns:minmax(0,1.5fr) 56px minmax(100px,1.3fr);gap:12px;align-items:center;padding:10px 4px;font-size:13px;color:#2b3a5c;border-bottom:1px solid #f0f5fa}
-.rf-r.th{font-size:12px;color:#8795b2;position:sticky;top:0;background:#fff;z-index:1}
-.rf-r .nm{overflow-wrap:anywhere}
-.rf-pg{display:flex;align-items:center;gap:10px}
-.rf-pg i{flex:1;height:6px;background:#e5eef7;border-radius:6px;overflow:hidden;display:block}
-.rf-pg i b{display:block;height:100%;background:linear-gradient(90deg,#4fc9e6,#1b86c9);border-radius:6px}
-.rf-pg span{width:38px;text-align:right;font-size:12px;font-weight:700;color:#0d2250}
-.rf-donut{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center}
-.rf-donut svg{width:150px;height:150px;flex:none}
-.rf-lg{flex:1;min-width:140px}
-.rf-lg .li{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:5px 0;color:#33415f}
-.rf-lg .li i{width:10px;height:10px;border-radius:50%;flex:none}
-.rf-lg .li em{margin-left:auto;font-style:normal;font-weight:800;color:#0d2250}
-.rf-on .top{display:flex;align-items:flex-end;gap:12px;margin-bottom:6px;flex-wrap:wrap}
-.rf-on .top h3{margin:0;font-size:19px;font-weight:600;color:#0d2250;flex:1}
-.rf-on .cmp{font-size:14px;font-weight:600;color:#0d2250;text-align:right}
-.rf-on .cmp i{display:block;height:2px;background:#e3edf6;margin-top:6px;position:relative}
-.rf-on .cmp i b{position:absolute;left:0;top:0;height:2px;background:#f4733a}
-.rf-tr{display:grid;grid-template-columns:30px minmax(0,1.4fr) 56px minmax(90px,1fr) 38px;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #f0f5fa;font-size:13px;color:#2b3a5c}
-.rf-tr.th{font-size:12px;color:#8795b2;padding-top:18px}
-.rf-ck{width:22px;height:22px;border-radius:50%;border:1.5px solid #c9d6e6;display:flex;align-items:center;justify-content:center;color:#fff}
-.rf-ck.on{background:#1ba9d0;border-color:#1ba9d0}
-.rf-ck svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.rf-tr .eye{border:0;background:none;color:#7b8aa6;cursor:pointer;padding:4px;border-radius:8px}
-.rf-tr .eye:hover{background:#eef6fd;color:#1b86c9}
-.rf-tr .eye svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.rf-ft{display:flex;justify-content:flex-end;margin-top:16px}
-.rf-chart{position:relative;height:230px;display:flex;align-items:stretch;gap:3%;padding:0 4px 28px;margin-top:6px}
-.rf-chart .gl{position:absolute;left:0;right:0;height:1px;background:#edf2f7}
-.rf-col{flex:1;display:flex;flex-direction:column;position:relative;min-width:0}
-.rf-col.hl:before{content:'';position:absolute;left:-2%;right:-2%;top:0;bottom:-28px;background:#eaf6ff;border-radius:10px}
-.rf-col>*{position:relative}
-.rf-col .pl{flex:1;display:flex;align-items:flex-end;justify-content:center;padding-top:26px;min-height:0}
-.rf-col .bw{display:block;position:relative;width:62%;max-width:36px;min-height:4px;border-radius:11px 11px 4px 4px}
-.rf-col .vl{position:absolute;left:50%;transform:translateX(-50%);bottom:100%;margin-bottom:5px;font-size:12.5px;font-weight:800;color:#0d2250}
-.rf-col .lb{position:absolute;bottom:-25px;left:0;right:0;text-align:center;font-size:11px;color:#8a97b5;white-space:nowrap}
-.rf-app{margin-top:22px;background:#fff;border-radius:18px;padding:16px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:0 10px 30px rgba(60,130,200,.11)}
-.rf-app svg{width:34px;height:34px;flex:none;fill:none;stroke:#5a6bd6;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.rf-app>div{flex:1;min-width:220px;font-size:15px;color:#4a5878}
-.rf-app>div b{color:#0d2250;font-size:17px;margin-right:6px}
-.rf-app button{background:#fff;border:2px solid #e3e9f2;border-radius:30px;font:inherit;font-weight:700;font-size:15px;color:#0d2250;padding:11px 30px;cursor:pointer;box-shadow:0 4px 12px rgba(60,100,160,.1)}
-.rf-app button:hover{border-color:#1ba9d0}
-@media print{.rf-card,.rf-app{break-inside:avoid}}
+.ah-wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+@media(max-width:1199px){.ah-wrap{grid-template-columns:1fr}}
+.ah-bn{display:flex;align-items:center;gap:12px;background:#e3ecff;border-radius:12px;padding:10px 14px;font-size:12.5px;color:#1c2d5c;margin-bottom:16px;flex-wrap:wrap}
+.ah-bn button.go{background:#1d4fd6;border:0;color:#fff;font:inherit;font-size:12px;font-weight:700;padding:7px 14px;border-radius:8px;cursor:pointer}
+.ah-bn span{flex:1;min-width:180px}
+.ah-bn button.x{width:22px;height:22px;border-radius:7px;border:0;background:#ff4f8b;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.ah-bn button.x svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+.ah-tt{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.ah-tt h2{margin:0!important;font-size:21px!important;font-weight:800;color:#10224f}
+.ah-bc{margin-left:auto;font-size:11.5px;color:#8591b2}
+.ah-bc b{color:#3b6fe8;font-weight:600}
+.ah-sec{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#10224f;margin:14px 0 10px}
+.ah-sec i{width:7px;height:7px;border-radius:50%;background:#1d9bf0}
+.ah-sec small{color:#8591b2;font-weight:600;font-size:12px}
+.ah-wk{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e9ecf7;border-radius:14px;padding:10px}
+.ah-wk .dd{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.ah-wk .dd button{border:1px solid #e9ecf7;background:#fff;border-radius:10px;padding:7px 0;cursor:pointer;font:inherit;color:#10224f;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ah-wk .dd button small{font-size:10px;color:#8591b2}
+.ah-wk .dd button b{font-size:14px}
+.ah-wk .dd button.t{border-color:#1d9bf0;box-shadow:0 0 0 1px #1d9bf0 inset}
+.ah-wk .dd button.t small{color:#1d9bf0}
+.ah-wk .dd button:hover{background:#f1f6ff}
+.ah-wk .ar{width:28px;height:28px;border-radius:8px;border:1px solid #e9ecf7;background:#fff;color:#3b6fe8;font-size:16px;line-height:1;cursor:pointer;padding:0;flex:none}
+.ah-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media(max-width:1399px){.ah-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:699px){.ah-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ah-c{background:#fff;border:1px solid #e9ecf7;border-bottom:3px solid var(--c);border-radius:14px;padding:12px 12px 12px;box-shadow:0 8px 20px rgba(40,60,140,.06)}
+.ah-c .t{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#10224f}
+.ah-c .t i{width:6px;height:6px;border-radius:50%;background:var(--c)}
+.ah-c .t svg{margin-left:auto;width:13px;height:13px;fill:none;stroke:#8591b2;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ah-c .m{display:flex;align-items:center;gap:10px;margin:12px 0 10px}
+.ah-c .ib{width:42px;height:42px;border-radius:12px;background:#f3f6ff;color:var(--c);display:flex;align-items:center;justify-content:center;flex:none}
+.ah-c .ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ah-c .m b{font-size:26px;font-weight:800;color:#10224f;line-height:1}
+.ah-c .m small{display:block;font-size:10.5px;color:#8591b2;margin-top:2px;font-weight:500}
+.ah-c .f{display:flex;justify-content:space-between;font-size:10.5px;color:#8591b2}
+.ah-c .f b{color:#10224f}
+.ah-gn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:899px){.ah-gn{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ah-g{background:#fff;border:1px solid #e9ecf7;border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 20px rgba(40,60,140,.04)}
+.ah-g .ib{width:40px;height:40px;border-radius:12px;background:#f3f6ff;color:#3b6fe8;display:flex;align-items:center;justify-content:center;flex:none}
+.ah-g .ib svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ah-g small{display:block;font-size:11px;color:#8591b2}
+.ah-g b{font-size:19px;font-weight:800;color:#10224f}
+.ah-rp{background:#fff;border:1px solid #e9ecf7;border-radius:16px;overflow:hidden}
+.ah-rs{padding:16px}
+.ah-rs+.ah-rs{border-top:1px solid #eef0f8}
+.ah-rh{display:flex;align-items:flex-start;gap:8px;margin-bottom:12px}
+.ah-rh div{flex:1}
+.ah-rh b{display:block;font-size:13px;color:#10224f}
+.ah-rh small{font-size:10.5px;color:#8591b2}
+.ah-sa{border:1px solid #e3e8f6;background:#fff;color:#10224f;font:inherit;font-size:11px;font-weight:600;padding:5px 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:4px}
+.ah-sa:hover{background:#f1f6ff}
+.ah-sa svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ah-sel{border:1px solid #e3e8f6;background:#fff;border-radius:8px;padding:4px 8px;font:inherit;font-size:11px;font-weight:600;color:#33415f;cursor:pointer;width:auto}
+.ah-dn{display:flex;justify-content:center;margin:2px 0 10px}
+.ah-dn svg{width:132px;height:132px}
+.ah-li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #eef0f8;border-radius:12px;padding:9px 10px;margin-bottom:8px;box-shadow:0 4px 12px rgba(40,60,140,.04)}
+.ah-li .ib{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;font-weight:800;font-size:12px;color:#fff}
+.ah-li .tx{flex:1;min-width:0}
+.ah-li .tx b{display:block;font-size:12px;color:#10224f;overflow-wrap:anywhere}
+.ah-li .tx small{font-size:10.5px;color:#8591b2}
+.ah-li .n{font-size:15px;font-weight:800;color:#10224f}
+.ah-ls{max-height:330px;overflow:auto;padding-right:2px}
+.ah-pr{height:5px;border-radius:5px;background:#eaeefb;overflow:hidden;margin-top:6px}
+.ah-pr i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#3f6ff0,#1d9bf0)}
+.ah-pl{font-size:10px;font-weight:700;color:#1aa37a;background:#dff7ee;padding:2px 7px;border-radius:6px;margin-left:6px}
+@media print{.ah-c,.ah-g,.ah-rp{break-inside:avoid}}
+.admin .hdr #lo2{display:flex!important}
+@media(max-width:899px){.admin .sb{flex-direction:column;align-items:stretch;flex-wrap:nowrap}.sbl,.sbn{width:100%;box-sizing:border-box}.sbl .brand{flex:1}}
 </style>
 
   <title>e-Outsourcing DLH Kab. Bengkalis</title>
@@ -1922,20 +1906,19 @@ function renderAdmin() {
   AF.rekap = { ym: S.tanggal.substr(0, 7), bidang: '', kategori: '', tt: '' };
   var tabs = [['dash', 'Dashboard'], ['ten', 'Data Tenaga'], ['pres', 'Presensi'], ['lap', 'Laporan'], ['rekap', 'Rekap']];
   if (isSuper()) tabs.push(['audit', 'Log'], ['set', 'Pengaturan']);
-  $('#app').innerHTML = '<aside class="sb"><div class="brand">' + LOGO + '<span>' + esc(S.cfg.nama_app) + '</span></div>' +
-    '<div class="sbp"><div class="big">' + esc(inisial(S.user.nama)) + '</div><button type="button" class="nm" id="snm" title="Ganti akun">' + esc(S.user.nama) + '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><small>Admin · ' + esc(peran()) + '</small></div>' +
-    '<form class="hsearch" id="hs" autocomplete="off">' + nv('search') + '<input id="hq" type="search" placeholder="Cari tenaga…" aria-label="Cari tenaga"></form>' +
+  $('#app').innerHTML = '<aside class="sb"><div class="sbl"><div class="brand">' + LOGO + '<span>' + esc(S.cfg.nama_app) + '</span></div><button id="sbt" type="button" title="Tampilkan / sembunyikan menu">' + nv('swap') + '</button></div>' +
+    '<div class="sbn"><span class="ml">Menu Utama</span>' +
     '<nav class="tabs">' + tabs.map(function (t) { return '<button data-p="' + t[0] + '" title="' + t[1] + '">' + nv(t[0]) + '<span>' + t[1] + '</span></button>'; }).join('') + '</nav>' +
-    '<button class="sb-out" id="lo" title="Keluar">' + nv('out') + '<span>Keluar</span></button></aside>' +
-    '<div class="main"><header class="hdr"><button id="sbt" type="button" title="Tampilkan / sembunyikan menu">' + nv('menu') + '</button><h1 class="ptitle" id="pt">Dashboard</h1><span class="spacer"></span><span class="hclk" id="hclk"></span>' +
+    '<div class="sbf"><button type="button" id="sfa">' + nv('phone') + '<span>Unduh Aplikasi</span></button><button type="button" id="lo">' + nv('out') + '<span>Keluar</span></button></div><div class="sbc">© 2026 DLH Kab. Bengkalis</div></div></aside>' +
+    '<div class="main"><header class="hdr"><div class="hu"><span class="av">' + esc(inisial(S.user.nama)) + '</span><div><b>' + esc(S.user.nama) + '</b><small>Admin · ' + esc(peran()) + '</small></div></div>' +
+    '<button class="hic" id="hnt" type="button" title="Notifikasi" aria-label="Notifikasi">' + nv('bell') + '</button><button class="hic" id="pw" type="button">' + nv('swap') + '</button><span class="spacer"></span>' +
+    '<form class="hsearch" id="hs" autocomplete="off">' + nv('search') + '<input id="hq" type="search" placeholder="Cari tenaga (nama / NIK / No. ID)…" aria-label="Cari tenaga"></form>' +
     (isSuper() ? '<button class="hic" id="hset" type="button" title="Pengaturan" aria-label="Pengaturan">' + nv('set') + '</button>' : '') +
-    '<button class="hic" id="pw" type="button">' + nv('user') + '</button><button class="hic" id="lo2" type="button" title="Keluar" aria-label="Keluar">' + nv('out') + '</button></header>' +
+    '<button class="hic" id="lo2" type="button" title="Keluar" aria-label="Keluar">' + nv('out') + '</button></header>' +
     '<div class="container" id="view"></div></div>';
-  function hclk() { var e = $('#hclk'); if (!e) { clearInterval(window.__hc); return; } var n = new Date(), z = function (x) { return ('0' + x).slice(-2); }; e.textContent = tglId(S.tanggal || '') + ', ' + z(n.getHours()) + '.' + z(n.getMinutes()) + ' ' + (S.cfg.label_zona || ''); }
-  if (window.__hc) clearInterval(window.__hc);
-  hclk(); window.__hc = setInterval(hclk, 20000);
   if ($('#hset')) $('#hset').onclick = function () { aGo('set'); };
-  $('#snm').onclick = function () { logout(false, 'Silakan masuk dengan akun lain.'); };
+  $('#hnt').onclick = function () { toast('Tidak ada notifikasi baru.', 'ok'); };
+  $('#sfa').onclick = function () { unduhApp(); };
   $$('.tabs button').forEach(function (b) { b.onclick = function () { aGo(b.getAttribute('data-p')); }; });
   try { if (localStorage.getItem('eo_sb') === '1') $('#app').classList.add('sb-hide'); } catch (e) { /* abaikan */ }
   $('#sbt').onclick = function () {
@@ -1952,7 +1935,7 @@ function renderAdmin() {
 
 function aGo(p) {
   aPage = p;
-  $$('.tabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-p') === p); if (b.getAttribute('data-p') === p && $('#pt')) $('#pt').textContent = b.getAttribute('title'); });
+  $$('.tabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-p') === p); });
   $('#view').innerHTML = '<div class="empty">Memuat…</div>';
   ({ dash: aDash, ten: aTenaga, pres: aPresensi, lap: aLaporan, rekap: aRekap, set: aSetting, audit: aAudit })[p]();
 }
@@ -2058,6 +2041,12 @@ var NAVI = {
   eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   eyeoff: '<path d="M3 3l18 18M10.6 5.2A9.8 9.8 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.2 4M6.5 6.8C3.7 8.6 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.4 4.5-1"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  bell: '<path d="M6 9a6 6 0 1112 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 004 0"/>',
+  swap: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+  chev: '<path d="M9 6l6 6-6 6"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1.1-1.5 2.2M12 17v.01"/>',
+  pie: '<path d="M12 3v9h9a9 9 0 10-9-9z"/><path d="M12 3a9 9 0 019 9"/>',
   late: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16v.01"/>',
   pin: '<path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
   phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',
@@ -2137,43 +2126,22 @@ function unduhApp() {
     $('#okp').onclick = function () { $('.modal-bg').remove(); };
   });
 }
-var D_PAL = ['#1b86c9', '#fbbf24', '#7fd9ee', '#10b981', '#8b5cf6', '#f472b6', '#64748b', '#fb923c'], DTAB = 'wil', CAL = null;
-var BLN_U = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
+var D_PAL = ['#3f6ff0', '#fbbf24', '#1d9bf0', '#22b573', '#8b5cf6', '#ec4f8b', '#64748b', '#fb923c'], WK = 0;
+var HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 function dGroup(list, fn) {
   var m = {}; list.forEach(function (t) { var k = String(fn(t) || '').trim() || 'Belum diisi'; m[k] = (m[k] || 0) + 1; });
   return Object.keys(m).map(function (k) { return { k: k, n: m[k] }; }).sort(function (x, y) { return y.n - x.n || (x.k < y.k ? -1 : 1); });
 }
-function dTable(rows, total, head) {
-  if (!rows.length) return '<div class="empty">Belum ada data.</div>';
-  return '<div class="rf-r th"><span>' + esc(head) + '</span><span>Jumlah</span><span>Persentase</span></div>' + rows.map(function (r) {
-    var p = total ? Math.round(r.n * 100 / total) : 0;
-    return '<div class="rf-r"><span class="nm">' + esc(r.k) + '</span><span><b>' + esc(r.n) + '</b></span><span class="rf-pg"><i><b style="width:' + Math.max(r.n ? 3 : 0, p) + '%"></b></i><span>' + p + '%</span></span></div>';
-  }).join('');
-}
 function dDonut(rows, total) {
-  if (!rows.length) return '<div class="empty">Belum ada data.</div>';
   var r = 54, C = 2 * Math.PI * r, off = 0, sv = '';
   rows.forEach(function (x, i) {
     var len = total ? x.n / total * C : 0, d = Math.max(0, len - (rows.length > 1 ? 2.5 : 0));
-    sv += '<circle cx="80" cy="80" r="' + r + '" fill="none" stroke="' + D_PAL[i % D_PAL.length] + '" stroke-width="26" stroke-dasharray="' + d.toFixed(2) + ' ' + (C - d).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 80 80)"><title>' + esc(x.k) + ': ' + x.n + '</title></circle>';
+    sv += '<circle cx="80" cy="80" r="' + r + '" fill="none" stroke="' + D_PAL[i % D_PAL.length] + '" stroke-width="24" stroke-dasharray="' + d.toFixed(2) + ' ' + (C - d).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 80 80)"><title>' + esc(x.k) + ': ' + x.n + '</title></circle>';
     off += len;
   });
-  return '<div class="rf-donut"><svg viewBox="0 0 160 160" role="img" aria-label="Diagram donat komposisi">' + sv + '<text x="80" y="80" text-anchor="middle" font-size="22" font-weight="800" fill="#0d2250">' + esc(total) + '</text><text x="80" y="96" text-anchor="middle" font-size="10" fill="#7a88a6">tenaga</text></svg><div class="rf-lg">' +
-    rows.map(function (x, i) { return '<div class="li"><i style="background:' + D_PAL[i % D_PAL.length] + '"></i><span>' + esc(x.k) + '</span><em>' + esc(x.n) + '</em></div>'; }).join('') + '</div></div>';
+  return '<svg viewBox="0 0 160 160" role="img" aria-label="Diagram donat komposisi">' + sv + '<text x="80" y="80" text-anchor="middle" font-size="24" font-weight="800" fill="#10224f">' + esc(total) + '</text><text x="80" y="97" text-anchor="middle" font-size="10" fill="#8591b2">tenaga aktif</text></svg>';
 }
-function dCal() {
-  var t = String(S.tanggal || '').split('-'), ty = +t[0], tm = +t[1] - 1, td = +t[2];
-  if (!CAL) CAL = { y: ty, m: tm };
-  var first = new Date(CAL.y, CAL.m, 1).getDay(), dim = new Date(CAL.y, CAL.m + 1, 0).getDate(), prev = new Date(CAL.y, CAL.m, 0).getDate();
-  var n = first + dim > 35 ? 42 : 35, cells = '';
-  ['MIN', 'SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB'].forEach(function (x) { cells += '<em>' + x + '</em>'; });
-  for (var i = 0; i < n; i++) {
-    var dn = i - first + 1, cls = '', v;
-    if (dn < 1) { v = prev + dn; cls = 'o'; } else if (dn > dim) { v = dn - dim; cls = 'o'; } else { v = dn; if (CAL.y === ty && CAL.m === tm && dn === td) cls = 't'; }
-    cells += '<span class="' + cls + '"><b>' + v + '</b></span>';
-  }
-  return '<div class="ch"><button type="button" data-d="-1" aria-label="Bulan sebelumnya">‹</button><span>' + BLN_U[CAL.m] + ' ' + CAL.y + '</span><button type="button" data-d="1" aria-label="Bulan berikutnya">›</button></div><div class="gd">' + cells + '</div>';
-}
+function isoD(dt) { return dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2); }
 function aDash() {
   Promise.all([api('apiAdminDashboard'), api('apiTenagaList').catch(function () { return null; })]).then(function (r) {
     var d = r[0]; if (r[1]) S.tenaga = r[1];
@@ -2182,47 +2150,45 @@ function aDash() {
     var hadir = +d.hadir || 0, tel = +d.terlambat || 0, izin = +d.izin || 0, sakit = +d.sakit || 0, cuti = +d.cuti || 0, dinas = +d.dinas || 0;
     var hadirTot = hadir + tel, belum = Math.max(0, total - hadirTot - izin - sakit - cuti - dinas);
     function pc(n) { return total ? Math.round(n * 100 / total) : 0; }
-    var ST = [['Hadir', 'H', 'Hadir tepat waktu', hadir, '#10b981'], ['Terlambat', 'T', 'Terlambat', tel, '#fbbf24'], ['Izin', 'I', 'Izin', izin, '#3b82f6'], ['Sakit', 'S', 'Sakit', sakit, '#ef5b7b'], ['Cuti', 'C', 'Cuti', cuti, '#8b5cf6'], ['Dinas', 'D', 'Dinas luar', dinas, '#0ea5e9'], ['Belum', 'B', 'Belum presensi', belum, '#94a3b8']];
-    var mx = Math.max.apply(null, ST.map(function (x) { return x[3]; })) || 1;
-    var chart = '<div class="rf-chart">' + [0, 1, 2, 3].map(function (k) { return '<span class="gl" style="bottom:calc(28px + (100% - 28px - 26px) * ' + (k / 3).toFixed(3) + ')"></span>'; }).join('') +
-      ST.map(function (x, i) { return '<div class="rf-col' + (i === 0 ? ' hl' : '') + '"><span class="pl"><span class="bw" style="height:' + Math.max(1.5, Math.round(x[3] / mx * 100)) + '%;background:' + x[4] + '"><span class="vl">' + esc(x[3]) + '</span></span></span><span class="lb">' + esc(x[0]) + '</span></div>'; }).join('') + '</div>';
-    var events = ST.map(function (x) { return '<div class="rf-evc" style="--c:' + x[4] + '"><div><b>' + esc(x[2]) + '</b><small>' + esc(x[3]) + ' tenaga · ' + pc(x[3]) + '% dari ' + esc(total) + '</small><i><b style="display:block;width:' + Math.max(x[3] ? 3 : 0, pc(x[3])) + '%"></b></i></div><span class="ic">' + x[1] + '</span></div>'; }).join('');
-    var rowsT = ST.map(function (x, i) { return '<div class="rf-tr"><span class="rf-ck' + (i < 2 ? ' on' : '') + '"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span>' + esc(x[2]) + '</span><span><b>' + esc(x[3]) + '</b></span><span class="rf-pg"><i><b style="width:' + Math.max(x[3] ? 3 : 0, pc(x[3])) + '%;background:' + x[4] + '"></b></i><span>' + pc(x[3]) + '%</span></span><button class="eye" type="button" data-go="pres" title="Lihat di Presensi" aria-label="Lihat di Presensi">' + nv('eye') + '</button></div>'; }).join('');
-    var wil = dGroup(aktif, function (t) { return t['Tempat Tugas'] || t.kecamatan; }).length;
-    var h = '<div class="rf-r1">' +
-      '<div class="rf-card rf-prof"><div class="rf-ava">' + esc(inisial(S.user.nama)) + '</div><div class="rf-inf"><div class="rf-nm"><b>' + esc(S.user.nama) + '</b><span class="rf-bd">Aktif</span></div>' +
-      '<div class="rf-kv"><span>Peran:</span><b>Admin · ' + esc(peran()) + '</b><span>Instansi:</span><b>Dinas Lingkungan Hidup Kab. Bengkalis</b><span>Aplikasi:</span><b>' + esc(S.cfg.nama_app || 'e-Outsourcing') + '</b><span>Tanggal:</span><b>' + esc(tglId(d.tanggal || S.tanggal)) + '</b></div>' +
-      '<div class="rf-sc"><button type="button" data-go="ten" title="Data Tenaga">' + nv('ten') + '</button><button type="button" data-go="pres" title="Presensi">' + nv('pres') + '</button><button type="button" data-go="lap" title="Laporan">' + nv('lap') + '</button><button type="button" data-go="rekap" title="Rekap">' + nv('rekap') + '</button></div></div></div>' +
-      '<div class="rf-card rf-cal" id="dcal"></div>' +
-      '<div class="rf-card rf-ev"><div class="rf-h"><h3>Status hari ini</h3><button type="button" class="rf-or" data-go="pres">Presensi</button></div><div class="lst">' + events + '</div></div></div>' +
-      '<div class="rf-r2"><div><div class="rf-card"><div class="rf-h"><h3>Informasi Umum<small>(Data hari ini)</small></h3></div>' +
-      '<div class="rf-chips"><div><label>Tanggal</label><span>' + esc(tglId(d.tanggal || S.tanggal)) + '</span></div><div><label>Tenaga aktif</label><span>' + esc(total) + '</span></div><div><label>Hadir</label><span>' + esc(hadirTot) + ' (' + pc(hadirTot) + '%)</span></div><div><label>Belum presensi</label><span>' + esc(belum) + '</span></div></div>' +
-      '<div class="rf-sep"></div><div class="rf-h"><h3>Sebaran Tenaga<small>(' + esc(wil) + ' wilayah)</small></h3></div>' +
-      '<div class="rf-tabs" id="dtabs"><button type="button" data-k="wil">Per kecamatan</button><button type="button" data-k="kategori">Per kategori</button><button type="button" data-k="bidang">Per bidang</button></div><div class="rf-tbl" id="dtbl"></div>' +
-      '<div class="rf-sep"></div><div class="rf-h"><h3>Komposisi Jenis Tugas</h3><select class="rf-sel" id="dsel" aria-label="Komposisi berdasarkan"><option value="kategori">Jenis tugas</option><option value="bidang">Bidang</option></select></div><div id="dpie"></div></div></div>' +
-      '<div><div class="rf-card rf-on"><div class="top"><h3>Kehadiran &amp; absensi</h3><div class="cmp">' + esc(hadirTot) + '/' + esc(total) + ' hadir<i><b style="width:' + pc(hadirTot) + '%"></b></i></div></div>' +
-      '<div class="rf-tr th"><span></span><span>Status</span><span>Jumlah</span><span>Persentase</span><span>Aksi</span></div>' + rowsT + '<div class="rf-ft"><button type="button" class="rf-or" data-go="pres">Buka Presensi</button></div></div>' +
-      '<div class="rf-card"><div class="rf-h"><h3>Diagram status hari ini</h3></div>' + chart + '</div></div></div>' +
-      '<div class="rf-app"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/><path d="M9.8 10.5l1.7 1.7 3-3.4"/></svg><div><b>Pasang e-Outsourcing di HP Anda.</b>Presensi dan laporan lebih cepat langsung dari layar utama.</div><button type="button" id="dunduh">Unduh Aplikasi</button></div>';
+    var tgl = d.tanggal || S.tanggal;
+    var kecG = dGroup(aktif, function (t) { return t['Tempat Tugas'] || t.kecamatan; });
+    var katG = dGroup(aktif, function (t) { return t.kategori; }), bidG = dGroup(aktif, function (t) { return t.bidang; });
+    var SC = [['Hadir tepat waktu', hadir, '#22b573', 'pres'], ['Terlambat', tel, '#f5a524', 'late'], ['Izin', izin, '#3b6fe8', 'lap'], ['Sakit', sakit, '#ec4f8b', 'warn'], ['Belum presensi', belum, '#8d99b3', 'id']];
+    var cards = SC.map(function (x) { return '<div class="ah-c" style="--c:' + x[2] + '"><div class="t"><i></i>' + esc(x[0]) + nv('chev') + '</div><div class="m"><span class="ib">' + nv(x[3]) + '</span><div><b>' + esc(x[1]) + '</b><small>tenaga</small></div></div><div class="f"><span>Dari <b>' + esc(total) + '</b></span><span><b>' + pc(x[1]) + '%</b> hari ini</span></div></div>'; }).join('');
+    var GN = [['Tenaga aktif', total, 'ten'], ['Cuti', cuti, 'cal'], ['Dinas luar', dinas, 'pin'], ['Wilayah tugas', kecG.length, 'pin'], ['Kategori tugas', katG.length, 'kit'], ['Bidang', bidG.length, 'chk']];
+    var gn = GN.map(function (x) { return '<div class="ah-g"><span class="ib">' + nv(x[2]) + '</span><div><small>' + esc(x[0]) + '</small><b>' + esc(x[1]) + '</b></div></div>'; }).join('');
+    var h = '<div class="ah-wrap"><div>' +
+      (store('eo_bn') === '1' ? '' : '<div class="ah-bn" id="abn"><button type="button" class="go" id="dunduh">Unduh Aplikasi</button><span>Pasang e-Outsourcing di HP Anda agar presensi dan laporan lebih cepat dari layar utama.</span><button type="button" class="x" id="abx" title="Tutup" aria-label="Tutup">' + nv('x') + '</button></div>') +
+      '<div class="ah-tt"><h2>Dashboard</h2><span class="ah-bc">Beranda / Dashboard / <b>Ringkasan</b></span></div>' +
+      '<div class="ah-sec"><i></i>Ringkasan<small>· ' + esc(BLN[+String(tgl).split('-')[1] - 1] + ' ' + String(tgl).split('-')[0]) + '</small></div><div class="ah-wk"><button type="button" class="ar" data-w="-1" aria-label="Minggu sebelumnya">‹</button><div class="dd" id="wkd"></div><button type="button" class="ar" data-w="1" aria-label="Minggu berikutnya">›</button></div>' +
+      '<div class="ah-sec" style="margin-top:16px"><i style="background:#22b573"></i>Kehadiran hari ini<small>· ' + esc(hadirTot) + ' dari ' + esc(total) + ' tenaga hadir</small></div><div class="ah-cards">' + cards + '</div>' +
+      '<div class="ah-sec" style="margin-top:20px"><i style="background:#8b5cf6"></i>Angka Umum</div><div class="ah-gn">' + gn + '</div></div>' +
+      '<div class="ah-rp"><div class="ah-rs"><div class="ah-rh"><div><b>Jenis Tugas</b><small>Komposisi tenaga aktif</small></div><select class="ah-sel" id="dsel" aria-label="Komposisi berdasarkan"><option value="kategori">Jenis tugas</option><option value="bidang">Bidang</option></select></div><div id="dpie"></div></div>' +
+      '<div class="ah-rs"><div class="ah-rh"><div><b>Sebaran Kecamatan</b><small>Tenaga aktif per wilayah tugas</small></div><button type="button" class="ah-sa" data-go="ten">Lihat semua' + nv('chev') + '</button></div><div class="ah-ls" id="dkec"></div></div></div></div>';
     $('#view').innerHTML = h;
-    function cal() {
-      $('#dcal').innerHTML = dCal();
-      $$('#dcal .ch button').forEach(function (b) { b.onclick = function () { CAL.m += +b.getAttribute('data-d'); if (CAL.m < 0) { CAL.m = 11; CAL.y--; } if (CAL.m > 11) { CAL.m = 0; CAL.y++; } cal(); }; });
-    }
-    function tbl() {
-      var key = DTAB === 'wil' ? function (t) { return t['Tempat Tugas'] || t.kecamatan; } : function (t) { return t[DTAB]; };
-      $('#dtbl').innerHTML = S.tenaga ? dTable(dGroup(aktif, key), aktif.length, { wil: 'Kecamatan', kategori: 'Kategori', bidang: 'Bidang' }[DTAB]) : '<div class="empty">Data tenaga tidak dapat dimuat.</div>';
-      $$('#dtabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-k') === DTAB); });
+    function week() {
+      var t = String(tgl).split('-'), base = new Date(+t[0], +t[1] - 1, +t[2] + WK * 7), st = new Date(base.getFullYear(), base.getMonth(), base.getDate() - base.getDay()), out = '';
+      for (var i = 0; i < 7; i++) { var dt = new Date(st.getFullYear(), st.getMonth(), st.getDate() + i), iso = isoD(dt); out += '<button type="button" data-t="' + iso + '" class="' + (iso === tgl ? 't' : '') + '" title="Lihat presensi ' + esc(tglId(iso)) + '"><small>' + HARI[dt.getDay()] + '</small><b>' + dt.getDate() + '</b></button>'; }
+      $('#wkd').innerHTML = out;
+      $$('#wkd button').forEach(function (b) { b.onclick = function () { var v = b.getAttribute('data-t'); AF.pres.dari = v; AF.pres.sampai = v; aGo('pres'); }; });
     }
     function pie() {
       $('#dsel').value = DPIE;
-      $('#dpie').innerHTML = S.tenaga ? dDonut(dGroup(aktif, function (t) { return t[DPIE]; }), aktif.length) : '<div class="empty">Data tenaga tidak dapat dimuat.</div>';
+      var rows = dGroup(aktif, function (t) { return t[DPIE]; });
+      $('#dpie').innerHTML = !S.tenaga ? '<div class="empty">Data tenaga tidak dapat dimuat.</div>' : '<div class="ah-dn">' + dDonut(rows, aktif.length) + '</div>' + rows.map(function (x, i) { return '<div class="ah-li"><span class="ib" style="background:' + D_PAL[i % D_PAL.length] + '">' + (i + 1) + '</span><div class="tx"><b>' + esc(x.k) + '</b><small>' + pc(x.n) + '% dari tenaga aktif</small></div><span class="n">' + esc(x.n) + '</span></div>'; }).join('');
     }
-    $$('#dtabs button').forEach(function (b) { b.onclick = function () { DTAB = b.getAttribute('data-k'); tbl(); }; });
+    function kec() {
+      $('#dkec').innerHTML = !S.tenaga ? '<div class="empty">Data tenaga tidak dapat dimuat.</div>' : kecG.map(function (x) {
+        var p = aktif.length ? Math.round(x.n * 100 / aktif.length) : 0;
+        return '<div class="ah-li"><div class="tx"><b>' + esc(x.k) + '<span class="ah-pl">' + p + '%</span></b><small>' + esc(x.n) + ' tenaga</small><div class="ah-pr"><i style="width:' + Math.max(x.n ? 4 : 0, p) + '%"></i></div></div><span class="n">' + esc(x.n) + '</span></div>';
+      }).join('');
+    }
     $$('#view [data-go]').forEach(function (b) { b.onclick = function () { aGo(b.getAttribute('data-go')); }; });
+    $$('.ah-wk .ar').forEach(function (b) { b.onclick = function () { WK += +b.getAttribute('data-w'); week(); }; });
     $('#dsel').onchange = function () { DPIE = this.value; pie(); };
-    $('#dunduh').onclick = unduhApp;
-    cal(); tbl(); pie();
+    if ($('#dunduh')) $('#dunduh').onclick = unduhApp;
+    if ($('#abx')) $('#abx').onclick = function () { store('eo_bn', '1'); $('#abn').remove(); };
+    week(); pie(); kec();
   }).catch(onErr);
 }
 function rv(l, v, i) { return '<div class="rv"><span class="kico">' + nv(i) + '</span><span class="t">' + esc(l) + '</span><b>' + esc(v) + '</b></div>'; }
