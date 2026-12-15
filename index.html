@@ -705,7 +705,7 @@ html:has(#app.admin) body{background:#bcc5f4 radial-gradient(circle at 8% 12%,#a
 .admin .sb-out{display:none}
 .admin .main{min-width:0;background:#f4f6fd}
 .admin .hdr{background:#fff;border:0;padding:0 22px;height:64px;position:static;gap:12px}
-.admin .hdr button#sbt{width:32px;height:32px;border:0;border-radius:8px;background:#f0f2fc;color:#4a5ad8;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.admin .hdr button#sbt-old{width:32px;height:32px;border:0;border-radius:8px;background:#f0f2fc;color:#4a5ad8;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .admin .hdr #sbt svg{width:16px;height:16px}
 .admin .hdr button.bk{width:auto;height:30px;background:none;padding:4px 8px}
 .bk{display:flex;align-items:center;gap:8px;border:0;background:none;color:#4a5ad8;font:inherit;font-size:12.5px;cursor:pointer;padding:4px 6px;border-radius:6px}
@@ -731,7 +731,7 @@ html:has(#app.admin) body{background:#bcc5f4 radial-gradient(circle at 8% 12%,#a
   #app.admin{width:auto;max-width:none;overflow:visible;margin:0;min-height:100vh;border-radius:0;box-shadow:none;grid-template-columns:214px minmax(0,1fr)}
   .admin .sb{position:sticky;top:0;height:100vh;align-self:start}
   .admin .hdr{position:sticky;top:0;z-index:18}
-  .admin.sb-hide{grid-template-columns:58px minmax(0,1fr)}
+  #app.admin.sb-hide{grid-template-columns:58px minmax(0,1fr)}
   .admin.sb-hide .sbl .brand span,.admin.sb-hide .tabs button span,.admin.sb-hide .sbb button span{display:none}
   .admin.sb-hide .sbl{padding:0;justify-content:center}
   .admin.sb-hide .tabs button,.admin.sb-hide .sbb button{justify-content:center;padding:12px 0}
@@ -866,6 +866,13 @@ html:has(#app.admin) body{background:#bcc5f4 radial-gradient(circle at 8% 12%,#a
   .pm-dash .pm-tb th{padding:4px 8px}
   .pm-dash .pm-cb{width:12px;height:12px}
 }
+
+.admin .sb{z-index:25}
+.admin .sb #sbt{position:absolute;top:21px;right:-13px;width:26px;height:26px;border-radius:50%;border:2px solid #f4f6fd;background:#4a5ad8;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;z-index:30;box-shadow:0 2px 8px rgba(40,50,140,.35)}
+.admin .sb #sbt:hover{background:#3a49c0}
+.admin .sb #sbt svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transform:rotate(180deg);transition:transform .2s}
+.admin.sb-hide .sb #sbt svg{transform:none}
+@media(max-width:899px){.admin .sb #sbt{display:none!important}}
 @media print{.pm-card,.pm-t,.pm-feat{break-inside:avoid}}
 </style>
 
@@ -1966,10 +1973,10 @@ function renderAdmin() {
   if (isSuper()) tabs.push(['audit', 'Log'], ['set', 'Pengaturan']);
   var mainT = tabs.filter(function (t) { return t[0] !== 'audit' && t[0] !== 'set'; }), sysT = tabs.filter(function (t) { return t[0] === 'audit' || t[0] === 'set'; });
   function tb(t) { return '<button data-p="' + t[0] + '" title="' + t[1] + '">' + nv(t[0]) + '<span>' + t[1] + '</span></button>'; }
-  $('#app').innerHTML = '<aside class="sb"><div class="sbl"><div class="brand">' + LOGO + '<span>' + esc(S.cfg.nama_app) + '</span></div></div>' +
+  $('#app').innerHTML = '<aside class="sb"><button id="sbt" type="button" title="Ciutkan / lebarkan menu" aria-label="Ciutkan atau lebarkan menu">' + nv('chev') + '</button><div class="sbl"><div class="brand">' + LOGO + '<span>' + esc(S.cfg.nama_app) + '</span></div></div>' +
     '<div class="sbn"><nav class="tabs">' + mainT.map(tb).join('') + (sysT.length ? '<hr>' + sysT.map(tb).join('') : '') + '</nav><span class="grow"></span><hr>' +
     '<div class="sbb"><button type="button" id="sfa" title="Unduh Aplikasi">' + nv('phone') + '<span>Unduh Aplikasi</span></button><button type="button" id="lo" title="Keluar">' + nv('out') + '<span>Keluar</span></button></div></div></aside>' +
-    '<div class="main"><header class="hdr"><button id="sbt" type="button" title="Tampilkan / sembunyikan menu">' + nv('menu') + '</button><button type="button" class="bk" id="bk" style="display:none">' + nv('back') + '<span>Dashboard</span></button><span class="spacer"></span>' +
+    '<div class="main"><header class="hdr"><button type="button" class="bk" id="bk" style="display:none">' + nv('back') + '<span>Dashboard</span></button><span class="spacer"></span>' +
     '<form class="hsearch" id="hs" autocomplete="off">' + nv('search') + '<input id="hq" type="search" placeholder="Cari tenaga (nama / NIK / No. ID)" aria-label="Cari tenaga"></form>' +
     '<button class="hic" id="lo2" type="button" title="Keluar" aria-label="Keluar">' + nv('out') + '</button><button class="hic" id="pw" type="button">' + nv('swap') + '</button><button class="hic" id="hnt" type="button" title="Notifikasi" aria-label="Notifikasi">' + nv('bell') + '<span class="bd"></span></button>' +
     '<button type="button" class="hu" id="hu" title="Ganti akun"><span class="av">' + esc(inisial(S.user.nama)) + '</span><b>' + esc(S.user.nama) + '</b><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></header>' +
