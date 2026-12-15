@@ -2569,16 +2569,16 @@ function lahirISO(t) {
   return '';
 }
 function lahirTxt(t) { var i = lahirISO(t); return i ? i.split('-').reverse().join('-') : String(t.tgl_lhr || ''); }
-/* status tenaga: Aktif = sudah diotorisasi Kepala Dinas; Menunggu otorisasi = ada pengajuan pergantian/pemberhentian berstatus Menunggu; selain itu Tidak aktif */
+/* status tenaga: Aktif = sudah diotorisasi Kepala Dinas; Menunggu otorisasi = belum diotorisasi (default semua data) atau calon pengganti dalam pengajuan yang menunggu; Tidak aktif = Nonaktif */
 function tStatus(t) {
-  if (S.gWait && S.gWait[t.no_id]) return 'Menunggu otorisasi';
-  return t.status === 'Nonaktif' ? 'Tidak aktif' : 'Aktif';
+  if (t.status === 'Nonaktif') return S.gWait && S.gWait[t.no_id] ? 'Menunggu otorisasi' : 'Tidak aktif';
+  return t.otorisasi === 'Disetujui' ? 'Aktif' : 'Menunggu otorisasi';
 }
 function tBadge(t) { var x = tStatus(t); return '<span class="badge ' + (x === 'Aktif' ? 'b-ok' : x === 'Tidak aktif' ? 'b-bad' : 'b-warn') + '">' + esc(x) + '</span>'; }
 function aTenaga() {
   Promise.all([api('apiTenagaList'), api('apiGantiList').catch(function () { return []; })]).then(function (r) {
     S.tenaga = r[0]; S.gWait = {};
-    (Array.isArray(r[1]) ? r[1] : []).forEach(function (g) { if (g.status === 'Menunggu') { S.gWait[g.no_id] = 1; if (g.no_id_baru) S.gWait[g.no_id_baru] = 1; } });
+    (Array.isArray(r[1]) ? r[1] : []).forEach(function (g) { if (g.status === 'Menunggu' && g.no_id_baru) S.gWait[g.no_id_baru] = 1; });
     drawTenaga();
   }).catch(onErr);
 }
@@ -2589,7 +2589,7 @@ function drawTenaga() {
   var KAT_ORD = ['Tenaga Administrasi', 'Tenaga Kebersihan', 'Tenaga Keamanan', 'Pengemudi', 'Operator Alat Berat'];
   var TT_ORD = ['Kabupaten', 'Bengkalis', 'Bantan', 'Bandar Laksamana', 'Bukit Batu', 'Siak Kecil', 'Mandau / Bathin Solapan', 'Pinggir / Talang Muandau', 'Rupat / Rupat Utara'];
   v.innerHTML = '<div class="row mb"><h2 style="margin:0">Data Tenaga Outsourcing</h2><span class="spacer"></span>' +
-    '<button class="btn btn-sm" id="exx">' + ic('download') + ' XLSX</button><button class="btn btn-sm" id="prt">' + ic('printer') + ' Cetak</button>' + (isSuper() ? '<button class="btn btn-primary btn-sm" id="add">' + ic('plus') + ' Tambah</button>' : '') + '</div>' +
+    '<button class="btn btn-sm" id="exx">' + ic('download') + ' XLSX</button><button class="btn btn-sm" id="prt">' + ic('printer') + ' Cetak</button>' + (isKepala() ? '<button class="btn btn-primary btn-sm" id="otb"></button>' : '') + (isSuper() ? '<button class="btn btn-primary btn-sm" id="add">' + ic('plus') + ' Tambah</button>' : '') + '</div>' +
     '<div class="filters"><div><label>Cari</label><input id="fq" placeholder="Nama / NIK / No. ID / kategori"></div>' +
     '<div><label>Kategori</label><select id="fk">' + optsHtml(ordered(S.tenaga, 'kategori', KAT_ORD), '', 'Semua kategori') + '</select></div>' +
     '<div><label>Bidang</label><select id="fb">' + optsHtml(S.opsi.bidang, '', 'Semua bidang') + '</select></div>' +
@@ -2603,6 +2603,7 @@ function drawTenaga() {
   }
   function draw() {
     var rows = filt();
+    if ($('#otb')) { var nw = rows.filter(function (t) { return tStatus(t) === 'Menunggu otorisasi' && t.status !== 'Nonaktif'; }); $('#otb').innerHTML = 'Otorisasi (' + nw.length + ')'; $('#otb').disabled = !nw.length; $('#otb').onclick = function () { otorisasiForm(nw); }; }
     $('#tb').innerHTML = '<small class="muted">' + rows.length + ' dari ' + S.tenaga.length + ' tenaga</small><div id="tbh"></div>';
     var rowsT = rows.map(function (t, i) {
         return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(t.nama) + '</b></td><td style="white-space:nowrap">' + esc(lahirTxt(t)) + '</td><td>' + esc(t.kategori) + '</td><td>' + esc(t.bidang) + '</td><td>' + esc(t['Tempat Tugas']) + '</td><td>' + tBadge(t) + '</td>' +
@@ -2631,6 +2632,23 @@ function lokOpts(cur) {
   if (cur && l.indexOf(cur) < 0) l.push(cur);
   return '<option value="">Semua lokasi (ikut jadwal)</option>' + l.map(function (n) { return '<option' + (n === cur ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('');
 }
+// otorisasi data tenaga oleh Kepala Dinas (satu tenaga atau semua hasil filter yang masih menunggu)
+function otorisasiForm(list) {
+  var satu = list.length === 1;
+  var m = openModal('Otorisasi data tenaga',
+    '<p>Anda akan mengotorisasi <b>' + (satu ? esc(list[0].nama) + ' (' + esc(list[0].no_id) + ')' : list.length + ' tenaga') + '</b>' + (satu ? '' : ' sesuai filter yang sedang tampil') + '. Setelah diotorisasi, status menjadi <b>Aktif</b>. Tindakan ini tercatat atas nama Anda.</p>' +
+    '<form id="otf"><label>Konfirmasi dengan password akun Anda</label><input name="pw" type="password" autocomplete="current-password" required>' +
+    '<div class="row mt"><span class="spacer"></span><button type="button" class="btn" id="otc">Batal</button><button class="btn btn-primary">Otorisasi</button></div></form>');
+  pwEye(m.el);
+  $('#otc', m.el).onclick = m.close;
+  $('#otf', m.el).onsubmit = function (e) {
+    e.preventDefault();
+    var f = formVals(m.el), ids = list.map(function (t) { return t.no_id; });
+    busy(function () { return api('apiTenagaOtorisasi', ids, f.pw); }).then(function (r) {
+      m.close(); toast((r && r.jumlah != null ? r.jumlah : ids.length) + ' tenaga diotorisasi.', 'ok'); aTenaga();
+    }).catch(onErr);
+  };
+}
 // pratinjau satu tenaga; ubah, reset PIN, dan hapus ada di sini
 function tenagaPreview(t) {
   var jk = t.jns_kelamin === 'P' ? 'Perempuan' : t.jns_kelamin === 'L' ? 'Laki-laki' : '';
@@ -2646,7 +2664,9 @@ function tenagaPreview(t) {
     '<div class="tp-g one">' + kvr('Alamat', alamat) + '</div>' +
     '<div class="tp-sec">Penugasan</div>' +
     '<div class="tp-g">' + kvr('Bidang', t.bidang) + kvr('Tempat tugas', t['Tempat Tugas']) + kvr('Lokasi kerja', t.lokasi_kerja) + '</div>' +
+    (isKepala() && tStatus(t) === 'Menunggu otorisasi' && t.status !== 'Nonaktif' ? '<div class="row mt"><span class="spacer"></span><button class="btn btn-primary btn-sm" id="tp-o">Otorisasi tenaga ini</button></div>' : '') +
     (isSuper() ? '<div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" id="tp-e">' + ic('edit') + ' Ubah</button><button class="btn btn-sm" id="tp-r">' + ic('key') + ' Reset PIN</button><span class="spacer"></span><button class="btn btn-sm btn-danger" id="tp-d">' + ic('trash') + ' Hapus</button></div>' : ''), { wide: true });
+  if ($('#tp-o', m.el)) $('#tp-o', m.el).onclick = function () { m.close(); otorisasiForm([t]); };
   if (!isSuper()) return;
   var id = t.no_id;
   $('#tp-e', m.el).onclick = function () { m.close(); tenagaForm(t); };
