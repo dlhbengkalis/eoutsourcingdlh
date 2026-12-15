@@ -2731,14 +2731,11 @@ function otorisasiForm(list) {
   var satu = list.length === 1;
   var m = openModal('Otorisasi data tenaga',
     '<p>Anda akan mengotorisasi <b>' + (satu ? esc(list[0].nama) + ' (' + esc(list[0].no_id) + ')' : list.length + ' tenaga') + '</b>' + (satu ? '' : ' sesuai filter yang sedang tampil') + '. Setelah diotorisasi, status menjadi <b>Aktif</b>. Tindakan ini tercatat atas nama Anda.</p>' +
-    '<form id="otf"><label>Konfirmasi dengan password akun Anda</label><input name="pw" type="password" autocomplete="current-password" required>' +
-    '<div class="row mt"><span class="spacer"></span><button type="button" class="btn" id="otc">Batal</button><button class="btn btn-primary">Otorisasi</button></div></form>');
-  pwEye(m.el);
+    '<div class="row mt"><span class="spacer"></span><button type="button" class="btn" id="otc">Batal</button><button type="button" class="btn btn-primary" id="otok">Otorisasi</button></div>');
   $('#otc', m.el).onclick = m.close;
-  $('#otf', m.el).onsubmit = function (e) {
-    e.preventDefault();
-    var f = formVals(m.el), ids = list.map(function (t) { return t.no_id; });
-    busy(function () { return api('apiTenagaOtorisasi', ids, f.pw); }).then(function (r) {
+  $('#otok', m.el).onclick = function () {
+    var ids = list.map(function (t) { return t.no_id; });
+    busy(function () { return api('apiTenagaOtorisasi', ids); }).then(function (r) {
       m.close(); toast((r && r.jumlah != null ? r.jumlah : ids.length) + ' tenaga diotorisasi.', 'ok'); aTenaga();
     }).catch(onErr);
   };
