@@ -903,7 +903,29 @@ html:has(#app.admin) body{background:#bcc5f4 radial-gradient(circle at 8% 12%,#a
 .pf-av img{width:100%;height:100%;object-fit:cover}
 .pf-av em{position:absolute;right:-2px;bottom:-2px;width:28px;height:28px;border-radius:50%;background:#262a38;color:#fff;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
 .pf-av em svg{width:14px;height:14px}
-.pf-ln{display:none}.pf-ln .lnk{background:none;border:0;padding:0;font-size:12.5px;color:#4f6290;cursor:pointer;text-decoration:underline}
+.pf-ln{display:none}
+.pf2{display:flex;flex-direction:column;gap:12px}
+.pf2-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:22px 16px 18px;border-radius:24px;background:radial-gradient(70% 90% at 20% 0%,rgba(255,255,255,.85),transparent 70%),linear-gradient(160deg,#cfe9e4,#e3f1ef)}
+.pf2-av{position:relative;width:92px;height:92px;border-radius:50%;border:4px solid #fff;padding:0;background:#e4e9f5;color:#4f6290;font-size:30px;font-weight:700;cursor:pointer;box-shadow:0 8px 22px rgba(40,100,95,.18);display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.pf2-av #pf-i{width:100%;height:100%;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.pf2-av img{width:100%;height:100%;object-fit:cover}
+.pf2-av em{position:absolute;right:-4px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:#262a38;color:#fff;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.pf2-av em svg{width:14px;height:14px}
+.pf2-n{font-size:19px;font-weight:700;color:#1d2130;letter-spacing:-.02em}
+.pf2-sub{font-size:12.5px;color:#5d6b78;max-width:90%}
+.pf2-pill{margin-top:6px;font-size:11px;font-weight:700;letter-spacing:.08em;color:#2b3040;background:rgba(255,255,255,.8);border-radius:99px;padding:4px 12px}
+.pf2-card{background:#f6f8fb;border-radius:20px;padding:14px 14px 16px}
+.pf2-card label{display:block;font-size:11.5px;color:#7a8198;margin:8px 2px 5px;font-weight:600}
+.pf2-card input{width:100%;box-sizing:border-box;height:44px;border:1px solid #e4e7ef;border-radius:14px;background:#fff;padding:0 14px;font-size:14.5px}
+.pf2-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pf2-meta div{background:#fff;border-radius:14px;padding:9px 12px}
+.pf2-meta small{display:block;font-size:10.5px;color:#8a90a2}.pf2-meta b{font-size:13px;color:#1d2130;word-break:break-all}
+.pf2-ak{margin:10px 2px 12px;font-size:11.5px;line-height:1.45;color:#7a8198}
+.pf2-card .btn-primary{height:46px;border-radius:14px;font-size:14.5px}
+.pf2-act{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.pf2-act button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 4px;border:1px solid #e4e7ef;background:#fff;border-radius:16px;font-size:11.5px;font-weight:600;color:#2b3040;cursor:pointer}
+.pf2-act button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pf2-act button.out{color:#b32a40;background:#fdf1f2;border-color:#f6d9dd}.pf-ln .lnk{background:none;border:0;padding:0;font-size:12.5px;color:#4f6290;cursor:pointer;text-decoration:underline}
 .tp-ini{font-size:56px;font-weight:700;color:#3d6f78;letter-spacing:-.02em}
 .tp-pill{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(255,255,255,.75);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:12px;padding:8px 10px;font-size:12.5px;font-weight:600;color:#2b3040;display:flex;align-items:center;justify-content:center;gap:7px}
 .tp-pill i{width:8px;height:8px;border-radius:50%;background:#7fb28f}.tp-pill i.bad{background:#d99a9a}.tp-pill i.wt{background:#e4b86a}
@@ -1166,8 +1188,11 @@ html:has(.login-card) body,.login{background:radial-gradient(60% 50% at 50% -10%
 .admin.kd[data-pg=dash] .pm-lc .pl{padding-top:20px}
 .admin.kd[data-pg=dash] .pm-don{height:100%;padding:0;flex-wrap:nowrap}
 .admin.kd[data-pg=dash] .pm-don svg{width:auto;height:min(100%,140px);aspect-ratio:1;max-width:45%}
-.admin.kd[data-pg=dash] .pm-lg{min-width:0;max-height:100%;overflow-y:auto}
-.admin.kd[data-pg=dash] .pm-lg div{padding:3px 0}
+.admin.kd[data-pg=dash] .pm-lg{min-width:0;max-height:100%;overflow:hidden;font-size:11px}
+.admin.kd[data-pg=dash] .pm-lg div{padding:1px 0;gap:6px}
+.admin.kd[data-pg=dash] .pm-don{gap:10px}
+.admin.kd[data-pg=dash] .pm-don svg{height:min(100%,120px)}
+.admin.kd .filters input,.admin.kd .filters select{height:48px;box-sizing:border-box;font-size:15px;padding:0 14px;border-radius:14px;width:100%}
 .admin.kd .sbl{justify-content:space-between;padding-right:14px}
 .admin.kd .sbl .hnt2{position:relative;width:38px;height:38px;border-radius:50%;border:0;background:#fff;color:#8a90a2;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 2px 8px rgba(40,60,90,.08)}
 .admin.kd .sbl .hnt2 svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -2375,6 +2400,12 @@ function renderAdmin() {
   aGo('dash');
 }
 
+function kecAbbr(k) {
+  var n = String(k || '').split(' / ')[0].trim();
+  if (!kdHp()) return n.split(' ')[0];
+  var M = { 'bengkalis': 'BKS', 'bantan': 'BTN', 'mandau': 'MND', 'pinggir': 'PGR', 'bukit batu': 'BB', 'siak kecil': 'SK', 'kabupaten': 'Kab', 'rupat': 'RUP', 'bandar laksamana': 'BL' };
+  return M[n.toLowerCase()] || n.split(' ')[0];
+}
 function kdHp() { return isKepala() && window.matchMedia('(max-width:899px)').matches; }
 /* titik kuning pada ikon notifikasi hanya muncul bila ada notifikasi baru (S.notif > 0) */
 function notifTanda() { $$('#hnt .bd,#hnt2 .bd').forEach(function (b) { b.hidden = !(+S.notif > 0); }); }
@@ -2687,7 +2718,7 @@ function aDash() {
     function lol() {
       var mx = kecG.length ? kecG[0].n : 1;
       $('#dkec').innerHTML = !S.tenaga ? '<div class="empty">Data tenaga tidak dapat dimuat.</div>' : '<div class="pm-lol">' + [0, 1, 2, 3].map(function (k) { return '<span class="gl" style="bottom:calc(34px + (100% - 34px - 22px) * ' + (k / 3).toFixed(3) + ')"></span>'; }).join('') +
-        kecG.map(function (x) { return '<div class="pm-lc" title="' + esc(x.k) + ': ' + x.n + '"><span class="pl"><span class="st" style="height:' + Math.max(3, Math.round(x.n / mx * 100)) + '%"><b>' + esc(x.n) + '</b></span></span><span class="lb">' + esc(String(x.k).split(' / ')[0].split(' ')[0]) + '</span></div>'; }).join('') + '</div>';
+        kecG.map(function (x) { return '<div class="pm-lc" title="' + esc(x.k) + ': ' + x.n + '"><span class="pl"><span class="st" style="height:' + Math.max(3, Math.round(x.n / mx * 100)) + '%"><b>' + esc(x.n) + '</b></span></span><span class="lb">' + esc(kecAbbr(x.k)) + '</span></div>'; }).join('') + '</div>';
     }
     function pie() {
       $('#dsel').value = DPIE;
@@ -3774,23 +3805,22 @@ function profilModal() {
   var u = S.user || {}, pr = peran(), P = S.prof || { jabatan: '', foto: '' }, pend = null; // pend: undefined/null = foto tidak berubah, '' = hapus, data:... = foto baru
   var AK = { SUPER: 'Akses penuh: kelola data tenaga, presensi, laporan, pengaturan, akun admin, dan log.', VERIFIKATOR: 'Memverifikasi dan mengoreksi presensi serta laporan. Tidak dapat mengubah pengaturan.', VIEWER: 'Hanya melihat data dan rekap. Tidak dapat mengubah.', KEPALA: 'Menyetujui atau menolak pengajuan pergantian dan pemberhentian serta mengotorisasi data tenaga.' };
   var m = openModal('Profil akun',
-    '<div class="pf-top"><button type="button" class="pf-av" id="pf-b" aria-label="Ganti foto profil"><span id="pf-i">' + (P.foto ? '<img alt="" src="' + P.foto + '">' : esc(inisial(u.nama))) + '</span><em>' + ic('edit') + '</em></button>' +
-    '<div><b class="tp-n">' + esc(u.nama || '—') + '</b><span class="badge ' + (pr === 'KEPALA' ? 'b-warn' : 'b-info') + '">' + esc(pr) + '</span><div class="pf-ln"><button type="button" class="lnk" id="pf-up">Ganti foto</button><button type="button" class="lnk" id="pf-rm">Hapus foto</button></div></div><input type="file" id="pf-f" accept="image/*" hidden></div>' +
-    '<form id="pf-form"><label>Nama lengkap</label><input name="nama" value="' + esc(u.nama || '') + '" maxlength="80" required>' +
+    '<div class="pf2"><div class="pf2-hero"><button type="button" class="pf2-av" id="pf-b" aria-label="Ganti foto profil"><span id="pf-i">' + (P.foto ? '<img alt="" src="' + P.foto + '">' : esc(inisial(u.nama))) + '</span><em>' + ic('edit') + '</em></button>' +
+    '<b class="pf2-n">' + esc(u.nama || '—') + '</b><span class="pf2-sub">' + esc(P.jabatan || 'Dinas Lingkungan Hidup Kabupaten Bengkalis') + '</span><span class="pf2-pill">' + esc(pr) + '</span><input type="file" id="pf-f" accept="image/*" hidden></div>' +
+    '<form id="pf-form" class="pf2-card"><label>Nama lengkap</label><input name="nama" value="' + esc(u.nama || '') + '" maxlength="80" required>' +
     '<label>Jabatan</label><input name="jabatan" value="' + esc(P.jabatan || '') + '" maxlength="80" placeholder="mis. Kepala Dinas / Staf Perencanaan">' +
-    '<div class="tp-g"><div class="tp-r"><small>Username</small><b>' + esc(u.username || u.id || '—') + '</b></div><div class="tp-r"><small>Peran</small><b>' + esc(pr) + '</b></div></div>' +
-    '<div class="tp-g one"><div class="tp-r"><small>Hak akses</small><b>' + esc(AK[pr] || '') + '</b></div></div>' +
-    '<button class="btn btn-primary btn-block mt">Simpan profil</button></form>' +
-    '<div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="btn btn-sm" id="pr-pw">' + ic('key') + ' Ganti password</button><button class="btn btn-sm" id="pr-sw">Ganti akun</button><span class="spacer"></span><button class="btn btn-sm btn-danger" id="pr-out">Keluar</button></div>');
+    '<div class="pf2-meta"><div><small>Username</small><b>' + esc(u.username || u.id || '—') + '</b></div><div><small>Peran</small><b>' + esc(pr) + '</b></div></div>' +
+    '<p class="pf2-ak">' + esc(AK[pr] || '') + '</p>' +
+    '<button class="btn btn-primary btn-block">Simpan profil</button></form>' +
+    '<div class="pf2-act"><button type="button" id="pr-pw">' + ic('key') + '<span>Ganti password</span></button><button type="button" id="pr-sw">' + nv('swap') + '<span>Ganti akun</span></button><button type="button" id="pr-out" class="out">' + nv('out') + '<span>Keluar</span></button></div></div>');
   var show = function (f) { $('#pf-i', m.el).innerHTML = f ? '<img alt="" src="' + f + '">' : esc(inisial($('#pf-form', m.el).nama.value || u.nama)); };
-  $('#pf-b', m.el).onclick = $('#pf-up', m.el).onclick = function () { $('#pf-f', m.el).click(); };
+  $('#pf-b', m.el).onclick = function () { $('#pf-f', m.el).click(); };
   $('#pf-f', m.el).onchange = function () {
     var f = this.files && this.files[0]; this.value = '';
     if (!f) return;
     if (!/^image\//.test(f.type)) { toast('Pilih berkas gambar.', 'err'); return; }
     fpResize(f, function (d) { if (!d) { toast('Foto tidak dapat dibaca.', 'err'); return; } pend = d; show(d); });
   };
-  $('#pf-rm', m.el).onclick = function () { pend = ''; show(''); };
   $('#pf-form', m.el).onsubmit = function (e) {
     e.preventDefault();
     var v = formVals(m.el);
