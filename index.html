@@ -2387,27 +2387,11 @@ function drawTenaga() {
     $('#tb').innerHTML = '<small class="muted">' + rows.length + ' dari ' + S.tenaga.length + ' tenaga</small><div id="tbh"></div>';
     var rowsT = rows.map(function (t, i) {
         return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(t.nama) + '</b></td><td style="white-space:nowrap">' + esc(lahirTxt(t)) + '</td><td>' + esc(t.kategori) + '</td><td>' + esc(t.bidang) + '</td><td>' + esc(t['Tempat Tugas']) + '</td><td>' + esc(t.lokasi_kerja || '') + '</td>' +
-          '<td style="white-space:nowrap">' + (isSuper() ? '<span class="rowact"><button class="btn btn-sm btn-ico" data-e="' + esc(t.no_id) + '" title="Ubah" aria-label="Ubah">' + ic('edit') + '</button><button class="btn btn-sm btn-ico" data-r="' + esc(t.no_id) + '" title="Reset PIN" aria-label="Reset PIN">' + ic('key') + '</button><button class="btn btn-sm btn-ico btn-danger" data-d="' + esc(t.no_id) + '" title="Hapus" aria-label="Hapus">' + ic('trash') + '</button></span>' : '') + '</td></tr>';
+          '<td style="white-space:nowrap">' + (isSuper() ? '<span class="rowact"><button class="btn btn-sm btn-ico" data-e="' + esc(t.no_id) + '" title="Ubah" aria-label="Ubah">' + ic('edit') + '</button></span>' : '') + '</td></tr>';
       });
     ptbl('#tbh', 'ten', ['No', 'Nama', 'Tanggal Lahir', 'Kategori', 'Bidang', 'Tempat Tugas', 'Lokasi Kerja', ''], rowsT, '', bindT);
     function bindT() {
     $$('#tb [data-e]').forEach(function (b) { b.onclick = function () { tenagaForm(S.tenaga.filter(function (t) { return t.no_id === b.getAttribute('data-e'); })[0]); }; });
-    $$('#tb [data-r]').forEach(function (b) {
-      b.onclick = function () {
-        var id = b.getAttribute('data-r');
-        ask('Buat PIN awal acak baru untuk ' + id + '? PIN lama tidak berlaku lagi dan tenaga wajib menggantinya saat login.', 'Reset').then(function (ok) {
-          if (ok) busy(function () { return api('apiTenagaResetPin', id); }).then(function (r) { showPins('PIN awal baru', [r]); }).catch(onErr);
-        });
-      };
-    });
-    $$('#tb [data-d]').forEach(function (b) {
-      b.onclick = function () {
-        var id = b.getAttribute('data-d');
-        ask('Hapus data ' + id + '? Riwayat presensi/laporan tetap tersimpan. Untuk tenaga yang berhenti, disarankan mengubah status menjadi Nonaktif.', 'Hapus', true).then(function (ok) {
-          if (ok) busy(function () { return api('apiTenagaHapus', id); }).then(aTenaga).catch(onErr);
-        });
-      };
-    });
     }
   }
   if (S.cari) { $('#fq').value = S.cari; S.cari = ''; }
@@ -2446,7 +2430,21 @@ function tenagaForm(t) {
     '<div class="full">' + frow('Alamat', '<textarea name="alamat" style="min-height:60px">' + esc(t.alamat) + '</textarea>') + '</div>' +
     frow('Lokasi kerja', '<select name="lokasi_kerja">' + lokOpts(t.lokasi_kerja) + '</select><small class="muted">Acuan lokasi presensi dan laporan. Kosong = ikut jadwal / semua lokasi.</small>') +
     frow('Status', '<select name="status"><option' + (t.status === 'Aktif' ? ' selected' : '') + '>Aktif</option><option' + (t.status === 'Nonaktif' ? ' selected' : '') + '>Nonaktif</option></select>') +
-    '</div><button class="btn btn-primary btn-block mt">Simpan</button>' + (baru ? '<small class="muted">PIN awal acak dibuat otomatis dan ditampilkan satu kali setelah disimpan; tenaga wajib menggantinya saat login pertama.</small>' : '') + '</form>', { wide: true });
+    '</div><button class="btn btn-primary btn-block mt">Simpan</button>' + (baru ? '' : '<div class="row mt" style="gap:8px"><button type="button" class="btn btn-sm" id="tf-r">' + ic('key') + ' Reset PIN</button><span class="spacer"></span><button type="button" class="btn btn-sm btn-danger" id="tf-d">' + ic('trash') + ' Hapus tenaga</button></div>') + (baru ? '<small class="muted">PIN awal acak dibuat otomatis dan ditampilkan satu kali setelah disimpan; tenaga wajib menggantinya saat login pertama.</small>' : '') + '</form>', { wide: true });
+  if (!baru) {
+    $('#tf-r', m.el).onclick = function () {
+      var id = t.no_id; m.close();
+      ask('Buat PIN awal acak baru untuk ' + id + '? PIN lama tidak berlaku lagi dan tenaga wajib menggantinya saat login.', 'Reset').then(function (ok) {
+        if (ok) busy(function () { return api('apiTenagaResetPin', id); }).then(function (r) { showPins('PIN awal baru', [r]); }).catch(onErr);
+      });
+    };
+    $('#tf-d', m.el).onclick = function () {
+      var id = t.no_id; m.close();
+      ask('Hapus data ' + id + '? Riwayat presensi/laporan tetap tersimpan. Untuk tenaga yang berhenti, disarankan mengubah status menjadi Nonaktif.', 'Hapus', true).then(function (ok) {
+        if (ok) busy(function () { return api('apiTenagaHapus', id); }).then(aTenaga).catch(onErr);
+      });
+    };
+  }
   $('#tf', m.el).onsubmit = function (e) {
     e.preventDefault();
     var v = formVals(m.el);
