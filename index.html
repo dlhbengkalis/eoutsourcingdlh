@@ -1119,17 +1119,35 @@ html:has(.login-card) body,.login{background:radial-gradient(60% 50% at 50% -10%
 }
 
 /* === akun Kepala Dinas di HP: ringkas, menu di bawah === */
+.admin .tabs button[data-p=dash]{display:none}
+#pstat{display:none}
 @media(max-width:899px){
-.admin.kd .rb-hi p,.admin.kd .rb-hero{display:none}
+.admin.kd .rb-g .rb-hero,.admin.kd .rb-hi p{display:none}
 .admin.kd .rb-hi{order:-2}.admin.kd .rb-pas{order:-1}
-.admin.kd .sb{-webkit-backdrop-filter:none;backdrop-filter:none}
+.admin.kd .sb{position:static;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0}
+.admin.kd .sbl{height:52px}
 .admin.kd .sbn{position:fixed;left:50%;transform:translateX(-50%);bottom:max(env(safe-area-inset-bottom),10px);width:min(456px,calc(100% - 20px));padding:6px;background:rgba(255,255,255,.97);border-radius:24px;box-shadow:0 10px 30px rgba(30,50,80,.2);z-index:40;display:flex}
 .admin.kd .tabs{width:100%;overflow:visible;justify-content:space-around}
 .admin.kd .tabs button{flex:1;flex-direction:column;justify-content:center;align-items:center;gap:3px;margin:0;padding:8px 2px 6px;font-size:11px;font-weight:600;border-radius:18px;white-space:nowrap}
 .admin.kd .tabs button svg{width:22px;height:22px}
 .admin.kd .tabs button.on{background:#e8edf8;color:#1d2130;font-weight:700}
-.admin.kd .tabs button[data-p=lap],.admin.kd .tabs button[data-p=rekap],.admin.kd .tabs button[data-p=dash]{display:none}
+.admin.kd .tabs button[data-p=dash]{display:flex}
+.admin.kd .tabs button[data-p=lap],.admin.kd .tabs button[data-p=rekap]{display:none}
 .admin.kd .container{padding-bottom:104px}
+.admin.kd #pstat{display:block}
+.admin.kd #pstat .rb-hero{grid-column:auto;min-height:0;margin-bottom:14px}
+/* tabel Data Tenaga dan Pergantian muat layar tanpa geser */
+.admin.kd #tbh colgroup,.admin.kd #gtb colgroup{display:none}
+.admin.kd #tbh table,.admin.kd #gtb table{table-layout:auto!important;width:100%}
+.admin.kd #tbh th:nth-child(n+3):nth-child(-n+6),.admin.kd #tbh td:nth-child(n+3):nth-child(-n+6){display:none}
+.admin.kd #gtb th:nth-child(1),.admin.kd #gtb td:nth-child(1),.admin.kd #gtb th:nth-child(4),.admin.kd #gtb td:nth-child(4),.admin.kd #gtb th:nth-child(5),.admin.kd #gtb td:nth-child(5){display:none}
+.admin.kd #tbh .tablewrap,.admin.kd #gtb .tablewrap{overflow-x:visible}
+.admin.kd #tbh th:nth-child(1),.admin.kd #tbh td:nth-child(1){display:none}
+.admin.kd #tbh td,.admin.kd #gtb td{white-space:normal!important;word-break:break-word}
+.admin.kd #gtb td:nth-child(2){font-size:11px;word-break:normal;overflow-wrap:normal}
+.admin.kd #tbh td:last-child,.admin.kd #gtb td:last-child{white-space:nowrap!important;width:1%}
+.admin.kd .rac,.admin.kd .rowact{display:flex;flex-direction:column;gap:5px;align-items:stretch}
+.admin.kd .rac .btn,.admin.kd .rowact .btn{white-space:nowrap;justify-content:center}
 }
 
 /* === tema "Workspace" untuk tampilan tenaga (Android): sama dengan laptop — mint lembut, kartu putih, aksen biru pastel, tombol gelap === */
@@ -2289,7 +2307,7 @@ function renderAdmin() {
   var mainT = tabs.filter(function (t) { return t[0] !== 'audit' && t[0] !== 'set'; }), sysT = tabs.filter(function (t) { return t[0] === 'audit' || t[0] === 'set'; });
   function tb(t) { return '<button data-p="' + t[0] + '" title="' + t[1] + '">' + nv(t[0]) + '<span>' + t[1] + '</span></button>'; }
   $('#app').innerHTML = '<aside class="sb"><button id="sbt" type="button" title="Ciutkan / lebarkan menu" aria-label="Ciutkan atau lebarkan menu">' + nv('chev') + '</button><div class="sbl"><div class="brand" id="sbl_home" role="link" tabindex="0" title="Dashboard" aria-label="Ke Dashboard">' + LOGO + '<span>' + esc(S.cfg.nama_app) + '</span></div></div>' +
-        '<div class="sbn"><nav class="tabs"><div class="sg">Kepegawaian</div>' + mainT.slice(1, 3).map(tb).join('') + '<div class="sg">Kehadiran</div>' + mainT.slice(3).map(tb).join('') + (sysT.length ? '<div class="sg">Sistem</div>' + sysT.map(tb).join('') : '') + '</nav><span class="grow"></span>' +
+        '<div class="sbn"><nav class="tabs">' + tb(['dash', 'Beranda']) + '<div class="sg">Kepegawaian</div>' + mainT.slice(1, 3).map(tb).join('') + '<div class="sg">Kehadiran</div>' + mainT.slice(3).map(tb).join('') + (sysT.length ? '<div class="sg">Sistem</div>' + sysT.map(tb).join('') : '') + '</nav><span class="grow"></span>' +
     '<div class="sbb"><button type="button" id="sfa" title="Unduh Aplikasi">' + nv('phone') + '<span>Unduh Aplikasi</span></button><button type="button" id="lo" title="Keluar">' + nv('out') + '<span>Keluar</span></button></div></div></aside>' +
     '<div class="main"><header class="hdr"><button type="button" class="bk" id="bk" style="display:none">' + nv('back') + '<span>Dashboard</span></button><span class="spacer"></span>' +
     '<form class="hsearch" id="hs" autocomplete="off">' + nv('search') + '<input id="hq" type="search" placeholder="Cari tenaga (nama / NIK / No. ID)" aria-label="Cari tenaga"></form>' +
@@ -2904,9 +2922,21 @@ function filtTxt(f, kind) {
   return p.join(' · ');
 }
 
+/* blok "Status presensi hari ini" (dipakai di halaman Presensi akun Kepala Dinas) */
+function statHero(d) {
+  var total = +d.total_aktif || 0, hadir = +d.hadir || 0, tel = +d.terlambat || 0, izin = +d.izin || 0, sakit = +d.sakit || 0, cuti = +d.cuti || 0, dinas = +d.dinas || 0;
+  var hadirTot = hadir + tel, belum = Math.max(0, total - hadirTot - izin - sakit - cuti - dinas);
+  function pc(n) { return total ? Math.round(n * 100 / total) : 0; }
+  var ST = [['Hadir tepat waktu', hadir], ['Terlambat', tel], ['Izin', izin], ['Sakit', sakit], ['Cuti', cuti], ['Dinas luar', dinas], ['Belum presensi', belum]];
+  var DOT = ['#7fb28f', '#e4b86a', '#8fb0e0', '#d99a7a', '#b3a3d6', '#7fc3b8', '#c3c8d4'];
+  return '<div class="rb-hero"><div class="hh"><div><b class="ht">Status presensi hari ini</b><small>' + esc(hadirTot) + ' dari ' + esc(total) + ' tenaga sudah presensi</small></div></div>' +
+    '<table class="pm-tb"><thead><tr><th>Status</th><th>Jumlah</th><th>Persen</th><th style="width:32%">Proporsi</th></tr></thead><tbody>' +
+    ST.map(function (x, i) { return '<tr><td><span class="dt" style="background:' + DOT[i % DOT.length] + '"></span>' + esc(x[0]) + '</td><td><b>' + esc(x[1]) + '</b></td><td>' + pc(x[1]) + '%</td><td><div class="pm-bar"><i><u style="width:' + pc(x[1]) + '%;background:' + DOT[i % DOT.length] + '"></u></i></div></td></tr>'; }).join('') + '</tbody></table></div>';
+}
 function aPresensi() {
   var f = AF.pres, v = $('#view');
-  v.innerHTML = '<div class="row mb"><h2 style="margin:0">Presensi</h2><span class="spacer"></span>' + (canVerif() ? '<button class="btn btn-sm" id="pm">' + ic('plus') + ' Input manual</button>' : '') + '<button class="btn btn-sm" id="exx">' + ic('download') + ' XLSX</button><button class="btn btn-sm" id="prt">' + ic('printer') + ' Cetak</button></div>' + filterBar(f, 'pres') + '<div id="res"></div>';
+  v.innerHTML = (isKepala() ? '<div id="pstat"></div>' : '') + '<div class="row mb"><h2 style="margin:0">Presensi</h2><span class="spacer"></span>' + (canVerif() ? '<button class="btn btn-sm" id="pm">' + ic('plus') + ' Input manual</button>' : '') + '<button class="btn btn-sm" id="exx">' + ic('download') + ' XLSX</button><button class="btn btn-sm" id="prt">' + ic('printer') + ' Cetak</button></div>' + filterBar(f, 'pres') + '<div id="res"></div>';
+  if (isKepala()) api('apiAdminDashboard').then(function (d) { var el = $('#pstat'); if (el) el.innerHTML = statHero(d); }).catch(function () {});
   var data = [];
   function load() {
     readFilter(f, 'pres');
