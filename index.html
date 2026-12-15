@@ -1059,6 +1059,21 @@ html:has(.login-card) body,.login{background:radial-gradient(60% 50% at 50% -10%
 .rb-pas .v,.rb-pas .t{color:#1d2130}.rb-pas small{color:#8a90a2}
 .rb-pas .chip{background:#fff;color:#4f6290}
 .tp-n,.tp-f b{color:#1d2130}
+.rb-hero{padding:16px 18px}
+.rb-hero .hh{align-items:center;margin-bottom:6px}
+.rb-hero .hh>div{display:flex;flex-direction:column;gap:2px}
+.rb-hero .hh .ht{font-size:14px;font-weight:600;color:#1d2130}
+.rb-hero .hh small{color:#6b7390}
+.rb-hero .hh button{width:32px;height:32px;border-radius:50%;border:0;background:#262a38;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
+.rb-hero .hh button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rb-hero .pm-tb{flex:1;color:#2b3040;font-size:12px}
+.rb-hero .pm-tb th{color:#7a8198;background:transparent!important}
+.rb-hero .pm-tb td{border-top:1px solid rgba(255,255,255,.75);font-size:12px}
+.rb-hero .pm-tb td b{color:#1d2130}
+.rb-hero .pm-bar i{background:rgba(255,255,255,.7)}
+@media(min-width:1200px){.rb-g>:nth-child(4){grid-column:2/4}}
+@media(max-width:1199px){.rb-g{grid-template-columns:1fr 1fr}.rb-hi,.rb-hero{grid-column:1/-1}.rb-hero{min-height:0}}
+@media(max-width:699px){.rb-g{grid-template-columns:1fr}}
 .admin.sb-hide .sb #sbt{top:68px}
 </style>
 
@@ -2484,17 +2499,14 @@ function aDash() {
     var hi = '<div class="rb-hi"><h1>' + esc(sapa) + ',<span>' + esc(NM) + '.</span></h1>' +
       '<p>Ringkasan kehadiran tenaga outsourcing Dinas Lingkungan Hidup Kabupaten Bengkalis, ' + esc(tglId(tgl)) + '.</p>' +
       '<div class="rb-ok"><i>' + CHK + '</i><span><b>' + pc(hadirTot) + '%</b> tenaga sudah presensi hari ini</span></div></div>';
-    var tk = ST.map(function (x) { var mx = Math.max.apply(null, ST.map(function (y) { return y[1]; })) || 1; return '<i style="height:' + Math.max(4, Math.round(x[1] / mx * 26)) + 'px"></i>'; }).join('') + ST.map(function (x) { var mx = Math.max.apply(null, ST.map(function (y) { return y[1]; })) || 1; return '<i style="height:' + Math.max(3, Math.round(x[1] / mx * 14)) + 'px"></i>'; }).join('');
-    var hero = '<div class="rb-hero"><div class="hh"><div><small>Kehadiran hari ini</small></div><div class="tk">' + tk + '</div></div>' +
-      '<div class="big">' + pc(hadirTot) + '<sup>%</sup><i>' + esc(hadirTot) + ' dari ' + esc(total) + ' tenaga</i></div>' + dSpark([hadir, tel, izin, sakit, cuti, dinas, belum], 1) +
-      '<div class="nx"><div><small>Perlu perhatian</small><b>' + esc(belum) + ' belum presensi · ' + esc(tel) + ' terlambat</b></div><button type="button" data-go="pres" aria-label="Buka presensi"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></button></div></div>';
+    var DOT = ['#7fb28f', '#e4b86a', '#8fb0e0', '#d99a7a', '#b3a3d6', '#7fc3b8', '#c3c8d4'];
+    var hero = '<div class="rb-hero"><div class="hh"><div><b class="ht">Status presensi hari ini</b><small>' + esc(hadirTot) + ' dari ' + esc(total) + ' tenaga sudah presensi</small></div><button type="button" data-go="pres" aria-label="Buka presensi"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></button></div>' +
+      '<table class="pm-tb"><thead><tr><th>Status</th><th>Jumlah</th><th>Persen</th><th style="width:32%">Proporsi</th></tr></thead><tbody>' +
+      ST.map(function (x, i) { return '<tr><td><span class="dt" style="background:' + DOT[i % DOT.length] + '"></span>' + esc(x[0]) + '</td><td><b>' + esc(x[1]) + '</b></td><td>' + pc(x[1]) + '%</td><td><div class="pm-bar"><i><u style="width:' + pc(x[1]) + '%;background:' + DOT[i % DOT.length] + '"></u></i></div></td></tr>'; }).join('') + '</tbody></table></div>';
     var pas = '<div class="rb-pas"><small>Tenaga aktif</small><div class="v">' + esc(total) + '</div><div class="t">tenaga outsourcing</div><span class="chip">' + esc(kecG.length) + ' wilayah tugas · ' + esc(katG.length) + ' jenis tugas</span></div>';
     var cardKec = '<div class="pm-card"><div class="pm-ct">Sebaran tenaga per kecamatan<span class="sp"></span>' + dots('ten') + '</div><small style="color:#9aa3c4;font-size:10.5px;display:block;margin-top:-6px">Jumlah tenaga aktif per wilayah tugas.</small><div id="dkec"></div></div>';
     var cardPie = '<div class="pm-card"><div class="pm-ct">Komposisi jenis tugas<span class="sp"></span><select class="pm-sel" id="dsel" aria-label="Komposisi berdasarkan"><option value="kategori">Jenis tugas</option><option value="bidang">Bidang</option></select></div><div id="dpie"></div></div>';
-    var DOT = ['#7fb28f', '#e4b86a', '#8fb0e0', '#d99a7a', '#b3a3d6', '#7fc3b8', '#c3c8d4'];
-    var rows = ST.map(function (x, i) { return '<tr><td><span class="dt" style="background:' + DOT[i % DOT.length] + '"></span>' + esc(x[0]) + '</td><td><b>' + esc(x[1]) + '</b></td><td>' + pc(x[1]) + '%</td></tr>'; }).join('');
-    var cardTb = '<div class="pm-card"><div class="pm-ct">Status presensi hari ini<span class="sp"></span>' + dots('pres') + '</div><table class="pm-tb"><thead><tr><th>Status</th><th>Jumlah</th><th>Persen</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
-    $('#view').innerHTML = '<div class="pm-dash"><div class="rb-g">' + hi + hero + cardKec + cardTb + cardPie + pas + '</div></div>';
+    $('#view').innerHTML = '<div class="pm-dash"><div class="rb-g">' + hi + hero + cardKec + cardPie + pas + '</div></div>';
     function lol() {
       var mx = kecG.length ? kecG[0].n : 1;
       $('#dkec').innerHTML = !S.tenaga ? '<div class="empty">Data tenaga tidak dapat dimuat.</div>' : '<div class="pm-lol">' + [0, 1, 2, 3].map(function (k) { return '<span class="gl" style="bottom:calc(34px + (100% - 34px - 22px) * ' + (k / 3).toFixed(3) + ')"></span>'; }).join('') +
