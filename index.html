@@ -1382,6 +1382,12 @@ html:has(#app.tenaga) .modal .btn-primary,.tenaga .t2-btn.pri{background:var(--g
 .pw-act .t2-btn:not(.pri),#app.pw .pw-act button:not(.pri){background:#e0f1e8;color:#0f6a4a}
 @media(max-width:374px){.t3-b{gap:8px}.t3-b button{padding:0 4px;font-size:13px}.t3-b button:not(.sq) svg{display:none}}
 html:has(#app.tenaga) .modal .slot{background:#eaf5ef;color:#14352a}
+.t3.t3-x{padding-top:22px}
+button.t3-av{padding:0;font-family:inherit;cursor:pointer}
+.tenaga .t3 .t2-month{margin:0;background:#fff;box-shadow:0 4px 16px rgba(12,85,60,.07)}
+.tenaga .t3 .t2-month span,.tenaga .t3 .t2-month b{color:#5f7a6f}
+.tenaga .t3 .t2-month input{color:#14352a!important;color-scheme:light}
+.tenaga .t3 .t2-link{margin:12px 2px 14px;color:#0f6a4a}
 </style>
 
   <title>e-Outsourcing DLH Kab. Bengkalis</title>
@@ -1849,7 +1855,7 @@ function t2State() {
 }
 function t2Head(inner) { return '<div class="t2-head">' + inner + '</div>'; }
 function t2Page(title, sub, extra) {
-  return t2Head('<div class="t2-top"><div class="t2-who t2-ptitle"><h2>' + esc(title) + '</h2><small>' + esc(sub || '') + '</small></div><span class="t2-logo">' + LOGO + '</span></div>' + (extra || '')) + '<div class="t2-body" id="tb" style="padding-top:14px"></div>';
+  return '<div class="t2-head t3-h"><div class="t2-top"><div class="t2-who t2-ptitle"><h2>' + esc(title) + '</h2><small>' + esc(sub || '') + '</small></div><span class="t2-logo">' + LOGO + '</span></div></div><div class="t3 t3-x">' + (extra || '') + '<div id="tb"></div></div>';
 }
 function t2Empty(icon, msg) { return '<div class="t2-empty">' + nv(icon) + '<div>' + esc(msg) + '</div></div>'; }
 function t2Fab() {
@@ -1937,17 +1943,15 @@ function tHome() {
     h += '<div class="warnbox">⏳ Presensi <b>' + esc(pend[0].payload.aksi) + '</b> belum terkirim (tidak ada koneksi). Data tersimpan di perangkat dan dikirim otomatis saat sinyal kembali. Jangan hapus data browser atau menghapus aplikasi sebelum terkirim.</div>' +
       '<button class="t2-btn" id="qnow">Kirim sekarang</button>';
   } else if (state === 'belum' || state === 'masuk') {
-    h += '<div class="t3-b"><button class="pri" data-a="' + (state === 'belum' ? 'MASUK">' + nv('cam') + 'Absen masuk' : 'PULANG">' + nv('cam') + 'Absen pulang') + '</button>' + (state === 'belum' ? '<button data-a="PILIH">Izin / sakit</button>' : '') + '<button class="sq" data-p3="riw" aria-label="Riwayat presensi">' + nv('cal') + '</button></div>';
+    h += '<div class="t3-b"><button class="pri" data-a="' + (state === 'belum' ? 'MASUK">' + nv('cam') + 'Absen masuk' : 'PULANG">' + nv('cam') + 'Absen pulang') + '</button>' + (state === 'belum' ? '<button data-a="PILIH">Izin / sakit</button>' : '') + '</div>';
   } else if (state === 'selesai') {
     h += '<div class="t2-card t2-done"><span class="gi">' + nv('chk') + '</span><div><b>Presensi hari ini lengkap</b><small>Terima kasih atas kerja Anda.</small></div></div>';
   } else if (state === 'izin') {
     h += '<div class="t2-card t2-done"><span class="gi">' + nv('chk') + '</span><div><b>Tercatat: ' + esc(p.status) + '</b><small>' + esc(p.ket) + '</small></div></div>';
   }
-  h += t3Row('riw', 'Riwayat presensi', 'Lihat dan cetak presensi Anda') + t3Row('lap', 'Laporan pekerjaan', (S.laporan || []).length ? S.laporan.length + ' laporan hari ini' : 'Belum ada laporan hari ini') +
-    '<div class="t2-card"><h3>Kehadiran hari ini</h3><div class="t2-steps"><div class="t2-step in"><span class="dot">' + nv('cam') + '</span><div><small>Masuk</small><b>' + esc(inT) + '</b></div></div><div class="t2-track"><i style="width:' + pct + '%"></i></div><div class="t2-step out"><span class="dot">' + nv('out') + '</span><div><small>Pulang</small><b>' + esc(outT) + '</b></div></div></div></div>';
+  h += '<div class="t2-card"><h3>Kehadiran hari ini</h3><div class="t2-steps"><div class="t2-step in"><span class="dot">' + nv('cam') + '</span><div><small>Masuk</small><b>' + esc(inT) + '</b></div></div><div class="t2-track"><i style="width:' + pct + '%"></i></div><div class="t2-step out"><span class="dot">' + nv('out') + '</span><div><small>Pulang</small><b>' + esc(outT) + '</b></div></div></div></div>';
   var v = $('#view');
   v.innerHTML = t3Page({ judul: 'Presensi', av: fpAvatar(u.nama), nama: 'Halo, ' + u.nama + '!', peran: [u.kategori, u.bidang].filter(Boolean).join(' · '), info: [['pin', u['Tempat Tugas'] || u.kecamatan || 'Tempat tugas belum diisi'], ['pres', jm + (jp ? ' – ' + jp : '')]], isi: h });
-  $$('[data-p3]', v).forEach(function (b) { b.onclick = function () { tGo(b.getAttribute('data-p3')); }; });
   $$('[data-a]', v).forEach(function (b) {
     b.onclick = function () { var a = b.getAttribute('data-a'); if (/^(IZIN|SAKIT|CUTI|DINAS)$/.test(a)) izinForm(a); else if (a === 'PILIH') izinPilih(); else absenForm(a); };
   });
@@ -2453,8 +2457,7 @@ function tRiwayat() {
 function tAkun() {
   var u = S.user;
   var rows = [['id', 'No. ID', u.no_id], ['user', 'Nama', u.nama], ['kit', 'Bidang', u.bidang], ['lap', 'Kategori', u.kategori], ['pin', 'Kecamatan', u.kecamatan], ['pin', 'Kelurahan/Desa', u.kelurahan_desa], ['phone', 'No. HP', u.no_hp]];
-  $('#view').innerHTML = t2Head('<div class="t2-prof"><button type="button" class="big" id="fpb" aria-label="Ganti foto profil">' + fpAvatar(u.nama) + '</button><input type="file" id="fpf" accept="image/*" hidden><div class="t2-who"><b>' + esc(u.nama) + '</b><small>' + esc(u.no_id || '') + (u.bidang ? ' · ' + esc(u.bidang) : '') + '</small></div></div>') +
-    '<div class="t2-body t2-pull">' +
+  $('#view').innerHTML = t2Page('Profil', 'Data diri dan PIN').replace(/<div class="t3 t3-x">.*$/, '') + '<div class="t3"><button type="button" class="t3-av" id="fpb" aria-label="Ganti foto profil">' + fpAvatar(u.nama) + '</button><input type="file" id="fpf" accept="image/*" hidden><h3 class="t3-n">' + esc(u.nama) + '</h3><p class="t3-r">' + esc([u.no_id, u.bidang].filter(Boolean).join(' · ')) + '</p>' +
     '<div class="t2-card"><div class="t2-sec"><span class="t2-ic">' + nv('user') + '</span><h3>Data diri</h3></div>' +
     rows.map(function (r) { return '<div class="t2-info"><span class="t2-ic">' + nv(r[0]) + '</span><div><small>' + r[1] + '</small><b>' + esc(r[2] || '-') + '</b></div></div>'; }).join('') +
     '<p class="t2-note">Data pribadi dikelola admin. Hubungi admin bila ada data yang keliru.</p></div>' +
@@ -2638,7 +2641,7 @@ function pwAtur() {
   function draw() {
     PW.sel = {}; F.n = 60;
     var tb = $('#tb'), jml = A.filter(function (x) { return x.milik; }).length;
-    tb.className = 't2-body pw-pad';
+    tb.className = 'pw-pad';
     tb.innerHTML = '<div class="t2-seg"><button type="button" data-m="regu"' + (F.m === 'regu' ? ' class="on"' : '') + '>Anggota (' + jml + ')</button><button type="button" data-m="tambah"' + (F.m === 'tambah' ? ' class="on"' : '') + '>Tambah anggota</button></div>' +
       '<input type="search" class="pw-q" id="pwq" placeholder="Cari nama atau No. ID" aria-label="Cari petugas">' +
       (F.m === 'tambah' ? '<div class="pw-f"><select id="pwb" aria-label="Bidang">' + optsHtml(uniq('bidang'), F.b, 'Semua bidang') + '</select><select id="pwt" aria-label="Tempat tugas">' + optsHtml(uniq('tt'), F.t, 'Semua tempat') + '</select></div>' : '') +
