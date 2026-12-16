@@ -1335,21 +1335,21 @@ html:has(#app.tenaga) body{background:radial-gradient(60% 40% at 50% -10%,rgba(2
 .bottomnav.t2-nav .t2-fab.out em{color:#b94a4a}
 .bottomnav.t2-nav .t2-fab.off .fi{background:linear-gradient(135deg,#b4bccd,#cdd3df);box-shadow:0 6px 14px rgba(120,130,150,.25)}
 /* === presensi HP (tenaga & pengawas): kepala hijau gradien, foto di tengah, lembar putih, menu gelap === */
-html:has(#app.tenaga){--p:#0f6a4a;--p2:#178557;--pl:#e0f1e8;--t-blue:#0f6a4a;--t-ink:#14352a;--t-mu:#5f7a6f;--t-line:#dcebe3;--g3:linear-gradient(135deg,#073d2f 0%,#0f7350 55%,#1e9863 100%)}
+html:has(#app.tenaga){--p:#0f6a4a;--p2:#178557;--pl:#e0f1e8;--t-blue:#0f6a4a;--t-ink:#14352a;--t-mu:#5f7a6f;--t-line:#dcebe3;--g3:#0f7350}
 html:has(#app.tenaga) body{background:#f3f8f5}
 html:has(#app.tenaga) .modal .btn-primary,.tenaga .t2-btn.pri{background:var(--g3);border-color:transparent;color:#fff;box-shadow:0 8px 18px rgba(12,85,60,.24)}
-.tenaga .t2-head{background:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px) 0 0/34px 34px,var(--g3);color:#fff;border:0;box-shadow:none}
-.tenaga .t2-head:before{background:radial-gradient(circle,rgba(255,255,255,.16),rgba(255,255,255,0) 68%)}
+.tenaga .t2-head{background:var(--g3);color:#fff;border:0;box-shadow:none}
+.tenaga .t2-head:before{display:none}
 .tenaga .t2-who b,.tenaga .t2-ptitle h2,.tenaga .t2-head a{color:#fff!important}
 .tenaga .t2-who small,.tenaga .t2-ptitle small,.tenaga .t2-prof small{color:#d3ece0}
 .tenaga .t2-month{background:rgba(255,255,255,.16)}.tenaga .t2-month span,.tenaga .t2-month b{color:#d3ece0}.tenaga .t2-month input{color:#fff!important;color-scheme:dark}
 .tenaga .t2-seg{background:#e0f1e8}.tenaga .t2-seg button{color:#4d6f60}.tenaga .t2-seg button.on{color:#0f6a4a}
 .tenaga .t2-sec .t2-ic,.tenaga .t2-sec .t2-n,.tenaga .t2-info .t2-ic,.tenaga .t2-sh span,.tenaga .t2-r2 .ib,.tenaga .pw-stat button.on{background:#e0f1e8;color:#0f6a4a}
 .tenaga .pw-li input{accent-color:#0f6a4a}
-.bottomnav.t2-nav{background:#0f1f19;border:0;box-shadow:0 14px 30px rgba(7,40,29,.34);-webkit-backdrop-filter:none;backdrop-filter:none}
-.bottomnav.t2-nav button{color:#a9bdb4}
-.bottomnav.t2-nav button.on{color:#b9f26d;background:none}
-.bottomnav.t2-nav .t2-fab .fi,.bottomnav.t2-nav .t2-fab.in .fi{background:var(--g3);border-color:#f3f8f5}
+.bottomnav.t2-nav{background:#fff;border:1px solid #dcebe3;box-shadow:0 10px 26px rgba(7,61,47,.16);-webkit-backdrop-filter:none;backdrop-filter:none}
+.bottomnav.t2-nav button{color:#5f7a6f}
+.bottomnav.t2-nav button.on{color:#0f7350;background:#e0f1e8}
+.bottomnav.t2-nav .t2-fab .fi,.bottomnav.t2-nav .t2-fab.in .fi{background:var(--g3);border-color:#fff}
 .t3-h{padding-bottom:88px!important;border-radius:0!important}
 .t3-h .t3-clk{flex:none;text-align:right;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .t3{position:relative;z-index:2;margin-top:-40px;padding:58px 16px 0;background:#f3f8f5;border-radius:34px 34px 0 0}
