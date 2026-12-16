@@ -3709,22 +3709,6 @@ function aLaporan() {
         '<button class="btn btn-sm" data-lv="' + i + '">Lihat</button>' +
         (isSuper() ? '<button class="btn btn-sm btn-ico btn-dl" data-lx="' + i + '" title="Hapus" aria-label="Hapus laporan">' + ic('trash') + '</button>' : '') + '</span></td></tr>';
     });
-    if (lebar() && rows.length) {
-      $('#res').innerHTML = h + '<div class="pis"><div id="resh"></div><div class="dtl" id="dtl"></div></div>';
-      dtFit($('#dtl'));
-      var tandai = function () { $$('#resh [data-b]').forEach(function (b) { b.parentNode.parentNode.classList.toggle('on', b.getAttribute('data-b') === S.pilLap); }); };
-      var pilih = function (id) {
-        var r = rows.filter(function (x) { return String(x.id) === id; })[0] || rows[0];
-        S.pilLap = String(r.id); tandai();
-        diPanel($('#dtl'), function () { lapPerson({ no_id: r.no_id, nama: r.nama, kategori: r.kategori, bidang: r.bidang, tt: r.tt, items: [r] }, load, true); });
-      };
-      ptbl('#resh', 'lap', ['Tanggal', 'Nama dan uraian', 'Volume'], rows.map(function (r) {
-        var u = String(r.uraian || ''); if (u.length > 60) u = u.substr(0, 60) + '…';
-        return '<tr><td style="white-space:nowrap">' + esc(tglId(r.tanggal)) + '<br><small class="muted">' + esc(String(r.waktu || '').substr(0, 5)) + '</small></td><td><b data-b="' + esc(r.id) + '">' + esc(r.nama) + '</b>' + (r.flag ? ' <span title="' + esc(r.flag) + '">⚠️</span>' : '') + '<br><small class="muted">' + esc(u) + '</small></td><td style="white-space:nowrap">' + (r.volume ? esc(r.volume) + ' ' + esc(r.satuan) : '') + '</td></tr>';
-      }), '', function () { $$('#resh [data-b]').forEach(function (b) { b.parentNode.parentNode.onclick = function () { pilih(b.getAttribute('data-b')); }; }); tandai(); });
-      pilih(S.pilLap);
-      return;
-    }
     $('#res').innerHTML = h + '<div id="resh"></div>';
     ptbl('#resh', 'lap', ['Tanggal', 'Nama', 'Bidang', 'Uraian', 'Volume', 'Aksi'], rowsL, 'Tidak ada laporan pada filter ini.', bindL);
     function bindL() {
