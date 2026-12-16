@@ -1407,27 +1407,29 @@ button.t3-av{padding:0;font-family:inherit;cursor:pointer}
 .ak>.kos,.rk>.kos{display:block;border:0;background:none;padding:26px 10px;text-align:center;font-size:12px;color:#6b7390}
 .rkh{display:flex;gap:6px;margin:0 0 8px;flex-wrap:wrap;flex:none!important}
 .db3 .dc{display:contents}
-.db3 .c-ak .ak,.db3 .c-rk .rk{max-height:330px}
+.db3 .c-rk .rk{max-height:330px}
 @media(min-width:1200px){
-.rb-g.db3{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1.05fr);grid-template-rows:minmax(0,1fr);align-items:stretch}
+.rb-g.db3{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1.05fr);grid-template-rows:auto minmax(0,1fr);align-items:stretch}
+.rb-g.db3>.c-kec{grid-column:1/3;grid-row:2}.rb-g.db3>.dc:last-child{grid-column:3;grid-row:1/3}
 .rb-g.db3>.dc{grid-column:auto}
 .db3 .dc{display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0}
 .db3 .rb-hi{flex:none;padding:2px 6px 0}.db3 .rb-hi h1{font-size:clamp(24px,2.3vw,36px)}.db3 .rb-hi p{display:none}.db3 .rb-ok{margin-top:8px}
-.db3 .rb-pas{flex:none;padding:14px 16px}.db3 .rb-pas .v{font-size:30px;margin-top:2px}.db3 .rb-pas .t{display:none}.db3 .rb-bd{margin:10px 0}
-.db3 .rb-hero{flex:none}
+.db3 .rb-pas{flex:1;padding:14px 16px}.db3 .rb-pas .v{font-size:30px;margin-top:2px}.db3 .rb-pas .t{display:none}.db3 .rb-bd{margin:10px 0}
+.db3 .rb-hero{flex:1}.db3 .rb-hero .pm-tb{flex:1}
 .db3 .c-kec{flex:1;min-height:200px}.db3 .c-pie{flex:none}
-.db3 .c-ak,.db3 .c-rk{flex:1 1 0;min-height:170px;display:flex;flex-direction:column}
-.db3 .c-ak .ak,.db3 .c-rk .rk{max-height:none;flex:1;min-height:0}
+.db3 .c-rk{flex:1 1 0;min-height:170px;display:flex;flex-direction:column}
+.db3 .c-rk .rk{max-height:none;flex:1;min-height:0}
 .pm-dash .db3 .pm-don{height:auto;gap:14px}.pm-dash .db3 .pm-don svg{height:124px;width:124px;max-width:42%}.pm-dash .db3 .pm-lg{gap:0;font-size:11.5px}
 }
 @media(min-width:1200px) and (max-width:1359px){.pm-dash .db3 .pm-don{gap:10px}.pm-dash .db3 .pm-don svg{height:104px;width:104px}.pm-dash .db3 .pm-lg{font-size:11px}.db3 .pm-lg span{white-space:nowrap}.db3 .pm-lol .pm-lc .lb{font-size:9px}.db3 .rkh .sg2 button{padding:4px 6px!important}}
 @media(min-width:1600px){.pm-dash .db3 .pm-don svg{height:180px;width:180px}.ak p b,.rk p b{font-size:13.5px}.ak p,.ak p span,.rk p span{font-size:12px}}
-@media(max-width:1199px){.db3 .c-ak,.db3 .c-rk{grid-column:auto}}
+@media(max-width:1199px){.db3 .c-rk{grid-column:auto}}
+@media(min-width:700px) and (max-width:1199px){.db3 .rb-hero{order:1}.db3 .rb-pas{order:2}.db3 .c-pie{order:3}.rb-g.db3>.c-kec{order:4;grid-column:1/-1;min-height:300px}.db3 .c-rk{order:5!important;grid-column:1/-1}}
 @media(max-width:899px){
 .admin.kd[data-pg=dash] .container{height:auto;min-height:0;overflow:visible;padding-bottom:104px}
 .admin.kd[data-pg=dash] .db3 .pm-card{flex:none}
 .admin.kd[data-pg=dash] .db3 .c-kec{height:250px}.admin.kd[data-pg=dash] .db3 .c-pie{height:190px}
-.db3 .c-ak{order:2}.db3 .c-rk{order:3}
+.db3 .c-rk{order:3}
 }
 .pis{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:16px;align-items:start}
 .pis tbody tr{cursor:pointer}.pis tbody tr:hover td{background:#f7f9fc}
@@ -3149,11 +3151,7 @@ function rkData(rows) {
   return L.sort(function (a, b) { return top ? b.p - a.p || b.h - a.h || a.t - b.t || (a.n < b.n ? -1 : 1) : a.p - b.p || b.a - a.a || (a.n < b.n ? -1 : 1); }).slice(0, DRK.by === 'org' ? 10 : 20);
 }
 function dashSamping() {
-  var tok = aTok, hari = S.tanggal, pres = null, lap = null, rek = null, tab = 'pres';
-  function akt() {
-    var el = $('#dak'), L = tab === 'pres' ? pres : lap; if (!el || tok !== aTok) return;
-    el.innerHTML = !L ? '<div class="kos">Memuat…</div>' : L === 'x' ? '<div class="kos">Data tidak dapat dimuat.</div>' : akHtml(L, tab === 'pres' ? 'Belum ada presensi hari ini.' : 'Belum ada laporan hari ini.');
-  }
+  var tok = aTok, hari = S.tanggal, rek = null;
   function rank() {
     var el = $('#drk'); if (!el || tok !== aTok) return;
     if (!rek || rek === 'x') { el.innerHTML = '<div class="kos">' + (rek ? 'Data tidak dapat dimuat.' : 'Menghitung…') + '</div>'; return; }
@@ -3164,13 +3162,9 @@ function dashSamping() {
     }).join('') : '<div class="kos">Belum ada kehadiran tercatat bulan ini.</div>';
     $$('#drk [data-n]').forEach(function (b) { b.onclick = function () { S.cari = b.getAttribute('data-n'); aGo('ten'); }; });
   }
-  segOn('dakt', function (v) { tab = v; akt(); });
   segOn('drkb', function (v) { DRK.by = v; rank(); });
   segOn('drku', function (v) { DRK.ur = v; rank(); });
-  akt(); rank();
-  var f = { dari: hari, sampai: hari, bidang: '', kategori: '', tt: '', status: '', q: '' };
-  api('apiPresensiList', f).then(function (r) { pres = akPres(r.rows); }, function () { pres = 'x'; }).then(akt);
-  api('apiLaporanList', f).then(function (r) { lap = r.rows.map(function (x) { return [String(x.waktu || ''), x.nama, String(x.uraian || 'Mengirim laporan').substr(0, 80), 'ok', '']; }).sort(function (a, b) { return a[0] < b[0] ? 1 : -1; }); }, function () { lap = 'x'; }).then(akt);
+  rank();
   api('apiRekap', hari.substr(0, 7), '', '', '').then(function (r) { rek = r.rows; }, function () { rek = 'x'; }).then(rank);
 }
 /* ---------- lencana & kelengkapan profil tenaga ---------- */
@@ -3229,9 +3223,8 @@ function aDash() {
     var pas = '<div class="rb-pas"><small>Tenaga aktif</small><div class="v">' + esc(total) + '</div><div class="t">tenaga outsourcing</div><div class="rb-bd">' + bidG.slice(0, 5).map(function (x) { return '<div><span>' + esc(x.k) + '<b>' + esc(x.n) + '</b></span><i><u style="width:' + Math.round(x.n * 100 / (aktif.length || 1)) + '%"></u></i></div>'; }).join('') + '</div><span class="chip">' + esc(kecG.length) + ' wilayah tugas · ' + esc(katG.length) + ' jenis tugas</span></div>';
     var cardKec = '<div class="pm-card c-kec"><div class="pm-ct">Sebaran tenaga per kecamatan<span class="sp"></span>' + dots('ten') + '</div><small style="color:#9aa3c4;font-size:10.5px;display:block;margin-top:-6px">Jumlah tenaga aktif per wilayah tugas.</small><div id="dkec"></div></div>';
     var cardPie = '<div class="pm-card c-pie"><div class="pm-ct">Komposisi jenis tugas<span class="sp"></span><select class="pm-sel" id="dsel" aria-label="Komposisi berdasarkan"><option value="kategori">Jenis tugas</option><option value="bidang">Bidang</option></select></div><div id="dpie"></div></div>';
-    var cardAk = '<div class="pm-card c-ak"><div class="pm-ct">Aktivitas terbaru<span class="sp"></span>' + seg2('dakt', 'pres', [['pres', 'Presensi'], ['lap', 'Laporan']]) + '</div><div class="ak" id="dak"></div></div>';
     var cardRk = '<div class="pm-card c-rk"><div class="pm-ct">Peringkat kehadiran<span class="sp"></span><small>' + esc(blnId(S.tanggal.substr(0, 7))) + '</small></div><div class="rkh">' + seg2('drkb', DRK.by, [['org', 'Tenaga'], ['bid', 'Bidang'], ['kec', 'Kecamatan']]) + seg2('drku', DRK.ur, [['top', 'Tertinggi'], ['low', 'Terendah']]) + '</div><div class="rk" id="drk"></div></div>';
-    $('#view').innerHTML = '<div class="pm-dash"><div class="rb-g db3"><div class="dc">' + hi + pas + cardAk + '</div><div class="dc">' + hero + cardKec + '</div><div class="dc">' + cardPie + cardRk + '</div></div></div>';
+    $('#view').innerHTML = '<div class="pm-dash"><div class="rb-g db3"><div class="dc">' + hi + pas + '</div><div class="dc">' + hero + '</div>' + cardKec + '<div class="dc">' + cardPie + cardRk + '</div></div></div>';
     dashSamping();
     function lol() {
       var mx = kecG.length ? kecG[0].n : 1;
