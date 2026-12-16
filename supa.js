@@ -6,12 +6,24 @@
   var base = C.SUPABASE_URL.replace(/\/+$/, '');
   var sess = null, refreshing = null;
 
-  // sesi disimpan di localStorage agar tetap login setelah aplikasi/tab ditutup; hilang hanya saat Keluar atau sesi dicabut server
-  function read() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
-  function load() { if (sess) return sess; sess = read(); return sess; }
-  function save(s) { sess = s; try { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); } catch (e) { /* abaikan */ } }
-  // sinkron antar-tab: bila tab lain memperbarui/menghapus sesi, ikuti
-  window.addEventListener('storage', function (e) { if (e.key === KEY) sess = read(); });
+  /* Sesi (token) disimpan terenkripsi di IndexedDB lewat lokal.js, bukan sebagai teks di localStorage.
+   * Tetap masuk setelah aplikasi ditutup; hilang hanya saat Keluar atau dicabut server. */
+  var bc = null; try { bc = new BroadcastChannel('eo_sesi'); bc.onmessage = function () { read().then(function (x) { sess = x; }); }; } catch (e) { /* peramban lama */ }
+  function read() { return window.EOL ? EOL.ambil(KEY) : Promise.resolve(null); }
+  function load() { return sess; }
+  function save(s) {
+    sess = s;
+    try { localStorage.removeItem(KEY); } catch (e) { /* abaikan */ }
+    if (!window.EOL) return Promise.resolve(false);
+    return (s ? EOL.simpan(KEY, s) : EOL.hapus(KEY)).then(function () { if (bc) bc.postMessage(1); return true; }, function () { window.EO_SESI_SEMENTARA = !!s; return false; });
+  }
+  // muat sesi saat aplikasi dibuka; sesi lama berbentuk teks dipindah lalu dihapus
+  var siapS = read().then(function (x) {
+    if (x) { sess = x; try { localStorage.removeItem(KEY); } catch (e) { /* abaikan */ } return true; }
+    var lama = null; try { lama = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { /* abaikan */ }
+    if (!lama) return false;
+    return save(lama).then(function () { return true; });
+  }).catch(function () { return false; });
   function mkErr(msg, code, net) { var e = new Error(msg); if (code) e.code = code; if (net) e.net = true; return e; }
   function hdr(tok, extra) { var h = { apikey: C.SUPABASE_ANON_KEY }; if (tok) h.Authorization = 'Bearer ' + tok; for (var k in extra) h[k] = extra[k]; return h; }
 
@@ -23,33 +35,39 @@
   }
 
   function setSession(j) {
-    save({ access_token: j.access_token, refresh_token: j.refresh_token, exp: Math.floor(Date.now() / 1000) + (j.expires_in || 3600) });
+    return save({ access_token: j.access_token, refresh_token: j.refresh_token, exp: Math.floor(Date.now() / 1000) + (j.expires_in || 3600) });
   }
+  function kunciTab(f) { return navigator.locks && navigator.locks.request ? navigator.locks.request('eo_token', f) : f(); }
   function refresh() {
     if (refreshing) return refreshing;
-    var s = load();
-    if (!s || !s.refresh_token) return Promise.reject(mkErr('Sesi berakhir. Silakan login kembali.', 'AUTH'));
-    var latest = read();
-    if (latest && latest.exp - 60 > Date.now() / 1000) { sess = latest; return Promise.resolve(sess); } // tab lain sudah memperbarui
-    if (latest) { sess = latest; s = latest; }
-    refreshing = fx(base + '/auth/v1/token?grant_type=refresh_token', {
-      method: 'POST', headers: hdr(null, { 'Content-Type': 'application/json' }), body: JSON.stringify({ refresh_token: s.refresh_token })
-    }).then(function (r) {
-      if (r.status >= 400 && r.status < 500 && r.status !== 429) {
-        var again = read();
-        if (again && again.refresh_token !== s.refresh_token) { sess = again; return again; } // tab lain berhasil memutar token lebih dulu
-        save(null); throw mkErr('Sesi berakhir. Silakan login kembali.', 'AUTH');
-      }
-      if (!r.ok) throw mkErr('Koneksi ke server gagal.', '', true);
-      return r.json().then(function (j) { setSession(j); return sess; });
+    var s0 = load();
+    if (!s0 || !s0.refresh_token) return Promise.reject(mkErr('Sesi berakhir. Silakan login kembali.', 'AUTH'));
+    refreshing = kunciTab(function () {
+      return read().then(function (latest) {
+        if (latest && latest.refresh_token !== s0.refresh_token && latest.exp - 60 > Date.now() / 1000) { sess = latest; return sess; } // tab lain sudah memperbarui
+        var s = latest || s0;
+        return fx(base + '/auth/v1/token?grant_type=refresh_token', {
+          method: 'POST', headers: hdr(null, { 'Content-Type': 'application/json' }), body: JSON.stringify({ refresh_token: s.refresh_token })
+        }).then(function (r) {
+          if (r.status >= 400 && r.status < 500 && r.status !== 429) {
+            return save(null).then(function () { throw mkErr('Sesi berakhir. Silakan login kembali.', 'AUTH'); });
+          }
+          if (!r.ok) throw mkErr('Koneksi ke server gagal.', '', true);
+          return isi(r).then(function (j) { return setSession(j); }).then(function () { return sess; });
+        });
+      });
     }).then(function (v) { refreshing = null; return v; }, function (e) { refreshing = null; throw e; });
     return refreshing;
   }
+  // jawaban yang bukan JSON (mis. halaman login Wi-Fi) dianggap belum tersambung
+  function isi(r) { return r.json().catch(function () { throw mkErr('Koneksi ke server gagal.', '', true); }); }
   function token() {
-    var s = load();
-    if (!s) return Promise.reject(mkErr('Sesi berakhir. Silakan login kembali.', 'AUTH'));
-    if (s.exp - 60 > Date.now() / 1000) return Promise.resolve(s.access_token);
-    return refresh().then(function (v) { return v.access_token; });
+    return siapS.then(function () {
+      var s = load();
+      if (!s) throw mkErr('Sesi berakhir. Silakan login kembali.', 'AUTH');
+      if (s.exp - 60 > Date.now() / 1000) return s.access_token;
+      return refresh().then(function (v) { return v.access_token; });
+    });
   }
   // permintaan berotorisasi; bila token ditolak (401) segarkan sekali lalu ulangi
   function authed(url, mk) {
@@ -68,7 +86,7 @@
       if (r.status === 401) throw mkErr('Sesi berakhir. Silakan login kembali.', 'AUTH');
       if (r.status === 429) throw mkErr('Server sedang sibuk. Coba lagi beberapa saat.', '', true);
       if (r.status >= 500) throw mkErr('Server sedang bermasalah. Coba lagi.', '', true);
-      return r.json().then(function (j) {
+      return isi(r).then(function (j) {
         if (j && j.ok) return j.data;
         throw mkErr((j && (j.error || j.message)) || 'Terjadi kesalahan.', j && j.code);
       });
@@ -135,9 +153,8 @@
       if (r.status === 429) throw mkErr('Terlalu banyak percobaan login. Tunggu beberapa menit lalu coba lagi.', 'USER');
       if (r.status >= 500) throw mkErr('Server sedang bermasalah. Coba lagi.', '', true);
       if (!r.ok) throw mkErr(role === 'admin' ? 'Username atau password salah.' : 'NIK atau PIN salah.', 'USER');
-      return r.json();
-    }).then(function (j) {
-      setSession(j);
+      return isi(r);
+    }).then(function (j) { return setSession(j); }).then(function () {
       return rpc('apiBootstrap', []).then(function (boot) {
         if (role === 'admin' && boot.role !== 'admin' || role !== 'admin' && boot.role !== 'tenaga') { save(null); throw mkErr('Akun tidak sesuai dengan jenis login.', 'USER'); }
         return { token: 'sb', boot: boot };
@@ -145,9 +162,13 @@
     });
   }
   function logout() {
-    var s = load(); save(null);
-    if (s && s.access_token) fx(base + '/auth/v1/logout?scope=local', { method: 'POST', headers: hdr(s.access_token) }).catch(function () {});
-    return Promise.resolve(true);
+    var s = load(), p = save(null);
+    if (s && s.access_token) {
+      var tutup = function () { return fx(base + '/auth/v1/logout?scope=local', { method: 'POST', headers: hdr(s.access_token) }); };
+      fx(base + '/rest/v1/rpc/api', { method: 'POST', headers: hdr(s.access_token, { 'Content-Type': 'application/json' }), body: JSON.stringify({ fn: 'apiKeluar', args: [] }) })  // dicatat di log
+        .then(tutup, tutup).catch(function () {});
+    }
+    return p.then(function () { return true; });
   }
 
   // pembuatan/ubah akun login lewat Edge Function (kunci service_role hanya ada di server)
@@ -176,5 +197,9 @@
     }
     return rpc(fn, args);
   };
-  window.EO_HAS_SESSION = function () { return !!load(); };
+  window.EO_SESI = siapS;                       // true bila ada sesi tersimpan
+  window.EO_SUB = uid;                          // identitas akun pada sesi ini
+  window.EO_LUPA = function () { return save(null); };
+  window.EO_SIAP = prepPayload;                 // unggah foto lebih dulu, lalu kembalikan payload berisi jalurnya
+  window.EO_HAS_SESSION = function () { try { return !!load() || !!localStorage.getItem('eo2_token'); } catch (e) { return !!load(); } };
 })();
