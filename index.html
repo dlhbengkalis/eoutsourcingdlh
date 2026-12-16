@@ -180,6 +180,31 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 #printArea th,#printArea td{border:1px solid #444}
 #printArea .ttd{margin-top:28px;display:flex;justify-content:flex-end}
 #printArea .ttd div{width:260px;text-align:center}
+/* absensi per pengawas (layar) */
+.pw-g{font-size:11px;border-collapse:collapse}
+.pw-g th,.pw-g td{border:1px solid #e1e4ec;padding:3px 4px}
+.pw-g th{text-align:center;font-weight:600;white-space:nowrap}
+.pw-g .pw-c{text-align:center;min-width:20px}
+.pw-g .pw-mg{background:#f3f4f8}
+/* absensi per pengawas (cetak, format blanko TKO) */
+#printArea.pwabs{font-family:Arial,Helvetica,sans-serif;color:#000}
+#printArea.pwabs .pwp{page-break-after:always;break-after:page}
+#printArea.pwabs .pwp:last-child{page-break-after:auto;break-after:auto}
+#printArea.pwabs .jd{text-align:center;font-weight:700;font-size:11px;line-height:1.6;margin-bottom:10px}
+#printArea.pwabs table.id{width:auto;font-size:11.5px;font-weight:700;margin-bottom:3px}
+#printArea.pwabs table.id td{border:0;padding:0 8px 0 0}
+#printArea.pwabs table.gr{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9px}
+#printArea.pwabs table.gr th,#printArea.pwabs table.gr td{border:1px solid #000;padding:0;text-align:center;height:17px;background:none}
+#printArea.pwabs table.gr th{font-weight:700}
+#printArea.pwabs table.gr .no{width:22px}
+#printArea.pwabs table.gr .nm{width:150px;text-align:left;padding-left:4px;white-space:nowrap;overflow:hidden}
+#printArea.pwabs table.gr th.nm{text-align:center}
+#printArea.pwabs table.gr .kt{border-left:2px solid #000}
+#printArea.pwabs table.gr .mg{background:#e6e6e6;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#printArea.pwabs .kd{font-size:8.5px;margin-top:3px}
+#printArea.pwabs .tt{display:flex;justify-content:space-around;align-items:stretch;margin-top:14px;font-size:10px;font-weight:700;line-height:1.5;break-inside:avoid}
+#printArea.pwabs .tt>div{min-width:240px;display:flex;flex-direction:column}#printArea.pwabs .tt .nm2{margin-top:auto}
+#printArea.pwabs .tt .sp{height:46px}
 #printArea.surat{font-size:13px;line-height:1.55}
 #printArea.surat table.sk{width:100%;border-collapse:collapse;margin:10px 0 14px}
 #printArea.surat table.sk td{border:0;padding:3px 4px;vertical-align:top;font-size:13px}
@@ -3484,7 +3509,7 @@ function lapUbah(r, reload) {
 /* ---------- rekap ---------- */
 function aRekap() {
   var f = AF.rekap, v = $('#view'), res = null;
-  v.innerHTML = '<div class="row mb"><h2 style="margin:0">Rekap Bulanan</h2><span class="spacer"></span><button class="btn btn-sm" id="exx">' + ic('download') + ' XLSX</button><button class="btn btn-sm" id="prt">' + ic('printer') + ' Cetak</button></div>' +
+  v.innerHTML = '<div class="row mb"><h2 style="margin:0">Rekap Bulanan</h2><span class="spacer"></span><button class="btn btn-sm" id="rpw">' + nv('ten') + ' Absensi per Pengawas</button><button class="btn btn-sm" id="exx">' + ic('download') + ' XLSX</button><button class="btn btn-sm" id="prt">' + ic('printer') + ' Cetak</button></div>' +
     '<div class="filters"><div><label>Periode</label><input type="month" id="r_ym" value="' + esc(f.ym) + '"></div><div><label>Bidang</label><select id="r_b">' + optsHtml(S.opsi.bidang, f.bidang, 'Semua') + '</select></div><div><label>Kategori</label><select id="r_k">' + optsHtml(S.opsi.kategori, f.kategori, 'Semua') + '</select></div>' +
     '<div><label>Tempat Tugas</label><select id="r_t">' + optsHtml(ttList(S.opsi.tt), f.tt, 'Semua') + '</select></div></div><div id="res"></div>';
   var H = ['No', 'Nama', 'Kategori', 'Bidang', 'Tempat Tugas', 'Hadir', 'Terlambat', 'Izin', 'Sakit', 'Cuti', 'Dinas', 'Alpha', '% Hadir'];
@@ -3522,6 +3547,7 @@ function aRekap() {
     }).catch(onErr);
   }
   autoFilter(load);
+  $('#rpw').onclick = function () { f.ym = $('#r_ym').value || f.ym; aRekapPw(); };
   $('#exx').onclick = function () { if (res) downloadXlsx('rekap_' + res.periode + '.xlsx', 'Rekap', H, rowsOf()); };
   // Cetak = hanya data sesuai pilihan filter yang sedang tampil
   $('#prt').onclick = function () {
@@ -3529,6 +3555,170 @@ function aRekap() {
     printDoc('Rekapitulasi Presensi Tenaga Outsourcing', 'Periode ' + blnId(res.periode) + filt() + ' · Hari kerja berjalan: ' + res.hari_kerja, H, rowsOf(), res.meta, true);
   };
   load();
+}
+
+/* ---------- absensi bulanan per pengawas (format blanko TKO) ----------
+ * Tenaga dikelompokkan ke pengawas yang paling sering mencatat presensinya dalam bulan itu (kolom dicatat_oleh).
+ * Seluruh presensi tenaga tersebut (termasuk yang dicatat sendiri) masuk ke kisi tanggal.
+ * Kolom S / I / A diambil dari apiRekap agar sama dengan Rekap Bulanan (alpha dihitung server sesuai hari kerja). */
+var PWR = { pw: '' };
+var PW_KODE = { Hadir: 'H', Terlambat: 'T', Izin: 'I', Sakit: 'S', Cuti: 'C', Dinas: 'DL' };
+var PW_TTD0 = { kiri_pre: 'Mengetahui,', kiri_jab: 'KEPALA BIDANG PENGELOLAAN SAMPAH\nDAN LIMBAH B3', kiri_nama: 'ZULFANDI, SP', kiri_nip: '19811227 200701 1 003',
+  kanan_jab: 'PEJABAT PELAKSANA TEKNIS KEGIATAN', kanan_nama: 'ROLISTUWATI MANURUNG, SP., MP.', kanan_nip: '19740928 199803 2 002', kota: 'Bengkalis', admin: '' };
+function pwTtd() { var o = {}, k; for (k in PW_TTD0) o[k] = PW_TTD0[k]; try { var x = JSON.parse(localStorage.getItem('eo_ttd_pw') || '{}'); for (k in x) if (k in o) o[k] = x[k]; } catch (e) { /* abaikan */ } return o; }
+function pwPool(jobs, n) {
+  var i = 0, out = new Array(jobs.length);
+  function run() { if (i >= jobs.length) return Promise.resolve(); var k = i++; return jobs[k]().then(function (v) { out[k] = v; return run(); }); }
+  var w = []; for (var j = 0; j < Math.min(n, jobs.length); j++) w.push(run());
+  return Promise.all(w).then(function () { return out; });
+}
+// ambil semua presensi sebulan; bila server memotong hasil, ulangi per tanggal
+function pwPresBulan(ym, kat, tt) {
+  var p = ym.split('-'), nh = new Date(+p[0], +p[1], 0).getDate(), last = ym + '-' + ('0' + nh).slice(-2);
+  var base = { dari: ym + '-01', sampai: last, bidang: '', kategori: kat, tt: tt, status: '', q: '' };
+  return api('apiPresensiList', base).then(function (r) {
+    if (r.total <= r.rows.length) return { rows: r.rows, potong: false };
+    var jobs = [];
+    for (var d = 1; d <= nh; d++) (function (tg) { jobs.push(function () { var q = {}; for (var k in base) q[k] = base[k]; q.dari = q.sampai = tg; return api('apiPresensiList', q); }); })(ym + '-' + ('0' + d).slice(-2));
+    return pwPool(jobs, 4).then(function (rs) {
+      var rows = [], potong = false;
+      rs.forEach(function (x) { rows = rows.concat(x.rows); if (x.total > x.rows.length) potong = true; });
+      return { rows: rows, potong: potong };
+    });
+  });
+}
+function pwKelompok(rows, rekap) {
+  var T = {}, rk = {};
+  (rekap || []).forEach(function (r) { rk[r.no_id || r.nama] = r; });
+  rows.forEach(function (r) {
+    var id = r.no_id || r.nama, t = T[id];
+    if (!t) t = T[id] = { no_id: r.no_id, nama: r.nama, kategori: r.kategori, tt: r.tt, hari: {}, cat: {} };
+    var d = +String(r.tanggal).substr(8, 2);
+    t.hari[d] = PW_KODE[r.status] || (r.status ? String(r.status).charAt(0) : '');
+    if (r.dicatat_oleh) t.cat[r.dicatat_oleh] = (t.cat[r.dicatat_oleh] || 0) + 1;
+  });
+  var G = {};
+  Object.keys(T).forEach(function (id) {
+    var t = T[id], best = '', n = 0;
+    Object.keys(t.cat).forEach(function (k) { if (t.cat[k] > n) { n = t.cat[k]; best = k; } });
+    if (!best) return; // tidak pernah dicatat pengawas
+    var r = rk[t.no_id] || rk[t.nama] || {};
+    var cnt = { S: 0, I: 0 }; Object.keys(t.hari).forEach(function (d) { if (t.hari[d] === 'S') cnt.S++; if (t.hari[d] === 'I') cnt.I++; });
+    t.S = r.sakit != null ? +r.sakit : cnt.S; t.I = r.izin != null ? +r.izin : cnt.I; t.A = r.alpha != null ? +r.alpha : '';
+    (G[best] = G[best] || []).push(t);
+  });
+  return Object.keys(G).sort().map(function (k) { return { pengawas: k, anggota: G[k].sort(function (a, b) { return String(a.nama).localeCompare(String(b.nama)); }) }; });
+}
+function pwUniq(a) { var o = {}; a.forEach(function (x) { if (x) o[x] = 1; }); return Object.keys(o); }
+function pwKec(g) { return pwUniq(g.anggota.map(function (t) { return String(t.tt || '').split(' / ')[0].trim(); })); }
+function pwPekerjaan(g) { return pwUniq(g.anggota.map(function (t) { return t.kategori; })).join(', '); }
+function aRekapPw() {
+  var f = AF.rekap, v = $('#view'), data = null, groups = [];
+  v.innerHTML = '<div class="row mb"><button class="btn btn-sm" id="pwbk">' + nv('back') + ' Rekap Bulanan</button><h2 style="margin:0 0 0 6px">Absensi per Pengawas</h2><span class="spacer"></span>' +
+    '<button class="btn btn-sm" id="pwttd">' + ic('edit') + ' Penanda tangan</button><button class="btn btn-sm" id="exx">' + ic('download') + ' XLSX</button><button class="btn btn-sm btn-primary" id="prt">' + ic('printer') + ' Cetak</button></div>' +
+    '<p class="sub">Tenaga dikelompokkan menurut pengawas yang mencatat presensinya. Kode: H hadir · T terlambat · S sakit · I izin · C cuti · DL dinas luar · kosong = tidak ada presensi. Kolom A (alpha) sama dengan Rekap Bulanan.</p>' +
+    '<div class="filters"><div><label>Periode</label><input type="month" id="w_ym" value="' + esc(f.ym) + '"></div>' +
+    '<div><label>Kategori</label><select id="w_k">' + optsHtml(S.opsi.kategori, f.kategori, 'Semua') + '</select></div>' +
+    '<div><label>Tempat Tugas</label><select id="w_t">' + optsHtml(ttList(S.opsi.tt), f.tt, 'Semua') + '</select></div>' +
+    '<div><label>Pengawas</label><select id="w_p"><option value="">Semua pengawas</option></select></div></div><div id="res"></div>';
+  $('#pwbk').onclick = function () { aGo('rekap'); };
+  function pilih() { var p = $('#w_p').value; PWR.pw = p; return groups.filter(function (g) { return !p || g.pengawas === p; }); }
+  function grid(g, nh, ym) {
+    var hd = '<tr><th rowspan="2">No</th><th rowspan="2" style="min-width:150px">Nama</th><th colspan="' + nh + '">Tanggal / Kehadiran</th><th colspan="3">Ket</th></tr><tr>';
+    for (var d = 1; d <= nh; d++) hd += '<th class="' + (pwMinggu(ym, d) ? 'pw-mg' : '') + '">' + d + '</th>';
+    hd += '<th>S</th><th>I</th><th>A</th></tr>';
+    var bd = g.anggota.map(function (t, i) {
+      var r = '<tr><td class="num">' + (i + 1) + '</td><td>' + esc(t.nama) + '</td>';
+      for (var d = 1; d <= nh; d++) r += '<td class="pw-c' + (pwMinggu(ym, d) ? ' pw-mg' : '') + '">' + esc(t.hari[d] || '') + '</td>';
+      return r + '<td class="pw-c">' + esc(t.S || '') + '</td><td class="pw-c">' + esc(t.I || '') + '</td><td class="pw-c">' + esc(t.A === 0 ? '' : t.A) + '</td></tr>';
+    }).join('');
+    return '<table class="pw-g"><thead>' + hd + '</thead><tbody>' + bd + '</tbody></table>';
+  }
+  function draw() {
+    var ym = data.ym, nh = new Date(+ym.substr(0, 4), +ym.substr(5, 2), 0).getDate(), gs = pilih();
+    $('#res').innerHTML = (data.potong ? '<div class="card mb" style="border-color:#e4b86a"><b>Perhatian:</b> sebagian data harian terpotong oleh batas server, sehingga beberapa sel mungkin kosong. Persempit dengan memilih Kategori atau Tempat Tugas.</div>' : '') +
+      (gs.length ? gs.map(function (g) {
+        return '<div class="card mb"><div class="row"><h3 style="margin:0">' + esc(g.pengawas) + '</h3><span class="spacer"></span><small class="muted">' + g.anggota.length + ' tenaga · ' + esc(pwPekerjaan(g)) + ' · ' + esc(pwKec(g).join(', ')) + '</small></div><div class="tablewrap mt">' + grid(g, nh, ym) + '</div></div>';
+      }).join('') : '<div class="empty">Belum ada presensi yang dicatat pengawas pada periode dan filter ini.</div>') +
+      (data.lepas ? '<small class="muted">' + data.lepas + ' tenaga lain memiliki presensi bulan ini tetapi tidak pernah dicatat pengawas, sehingga tidak masuk rekap ini.</small>' : '');
+  }
+  function load() {
+    var ym = $('#w_ym').value, kat = $('#w_k').value, tt = $('#w_t').value;
+    if (!ym) { toast('Pilih periode.', 'err'); return; }
+    f.ym = ym; f.kategori = kat; f.tt = tt;
+    $('#res').innerHTML = '<div class="empty">Mengumpulkan presensi sebulan…</div>';
+    Promise.all([pwPresBulan(ym, kat, tt), api('apiRekap', ym, '', kat, tt).catch(function () { return { rows: [] }; })]).then(function (x) {
+      groups = pwKelompok(x[0].rows, x[1].rows);
+      var masuk = 0; groups.forEach(function (g) { masuk += g.anggota.length; });
+      data = { ym: ym, potong: x[0].potong, lepas: pwUniq(x[0].rows.map(function (r) { return r.no_id || r.nama; })).length - masuk };
+      var sel = $('#w_p'), cur = PWR.pw;
+      sel.innerHTML = '<option value="">Semua pengawas (' + groups.length + ')</option>' + groups.map(function (g) { return '<option' + (g.pengawas === cur ? ' selected' : '') + '>' + esc(g.pengawas) + '</option>'; }).join('');
+      draw();
+    }).catch(onErr);
+  }
+  $('#w_ym').onchange = $('#w_k').onchange = $('#w_t').onchange = load;
+  $('#w_p').onchange = function () { if (data) draw(); };
+  $('#pwttd').onclick = pwTtdForm;
+  $('#exx').onclick = function () {
+    if (!data) return;
+    var nh = new Date(+data.ym.substr(0, 4), +data.ym.substr(5, 2), 0).getDate(), H = ['Pengawas', 'Tempat Tugas', 'No', 'No. ID', 'Nama', 'Kategori'];
+    for (var d = 1; d <= nh; d++) H.push(String(d));
+    H.push('S', 'I', 'A');
+    var rows = [];
+    pilih().forEach(function (g) { g.anggota.forEach(function (t, i) { var r = [g.pengawas, t.tt, i + 1, t.no_id, t.nama, t.kategori]; for (var d2 = 1; d2 <= nh; d2++) r.push(t.hari[d2] || ''); r.push(t.S, t.I, t.A); rows.push(r); }); });
+    downloadXlsx('absensi_pengawas_' + data.ym + '.xlsx', 'Absensi Pengawas', H, rows);
+  };
+  $('#prt').onclick = function () { if (data) pwCetak(pilih(), data.ym); };
+  load();
+}
+function pwMinggu(ym, d) { return new Date(+ym.substr(0, 4), +ym.substr(5, 2) - 1, d).getDay() === 0; }
+function pwTtdForm() {
+  var t = pwTtd(), fld = function (k, lb, ta) { return '<label>' + lb + '</label>' + (ta ? '<textarea name="' + k + '" rows="2">' + esc(t[k]) + '</textarea>' : '<input name="' + k + '" value="' + esc(t[k]) + '">'); };
+  var m = openModal('Penanda tangan blanko absensi',
+    '<form id="pwtf"><p class="sub">Disimpan di perangkat ini dan dipakai setiap mencetak absensi per pengawas.</p>' +
+    fld('admin', 'Nama admin (baris ADMIN)') + '<div class="dgrid"><div><b>Kiri</b>' + fld('kiri_pre', 'Kalimat pembuka') + fld('kiri_jab', 'Jabatan', 1) + fld('kiri_nama', 'Nama') + fld('kiri_nip', 'NIP') + '</div>' +
+    '<div><b>Kanan</b>' + fld('kota', 'Kota') + fld('kanan_jab', 'Jabatan', 1) + fld('kanan_nama', 'Nama') + fld('kanan_nip', 'NIP') + '</div></div>' +
+    '<div class="row mt"><button type="button" class="btn" id="pwtr">Kembalikan bawaan</button><span class="spacer"></span><button class="btn btn-primary">Simpan</button></div></form>');
+  $('#pwtr', m.el).onclick = function () { try { localStorage.removeItem('eo_ttd_pw'); } catch (e) { /* abaikan */ } m.close(); toast('Penanda tangan dikembalikan ke bawaan.', 'ok'); };
+  $('#pwtf', m.el).onsubmit = function (ev) {
+    ev.preventDefault(); var o = {};
+    $$('#pwtf [name]', m.el).forEach(function (el) { o[el.name] = el.value.trim(); });
+    try { localStorage.setItem('eo_ttd_pw', JSON.stringify(o)); } catch (e) { /* abaikan */ }
+    m.close(); toast('Penanda tangan disimpan.', 'ok');
+  };
+}
+function pwCetak(gs, ym) {
+  if (!gs.length) { toast('Tidak ada data untuk dicetak.', 'err'); return; }
+  var t = pwTtd(), nh = new Date(+ym.substr(0, 4), +ym.substr(5, 2), 0).getDate(), bln = blnId(ym).toUpperCase();
+  var instansi = 'PADA ' + String(S.cfg.nama_instansi || 'Dinas Lingkungan Hidup Kabupaten Bengkalis').toUpperCase();
+  var br = function (x) { return esc(x).replace(/\n/g, '<br>'); };
+  var pages = gs.map(function (g) {
+    var kat = pwUniq(g.anggota.map(function (x) { return x.kategori; })), kec = pwKec(g);
+    var judul = 'ABSENSI TENAGA ' + (kat.length === 1 ? kat[0].toUpperCase() + ' ' : '') + 'OUTSOURCING ( TKO )';
+    var kecTxt = kec.map(function (k) { return /^kab/i.test(k) ? k.toUpperCase() : 'KECAMATAN ' + k.toUpperCase(); }).join(', ');
+    var hd = '<tr><th rowspan="2" class="no">NO</th><th rowspan="2" class="nm">NAMA</th><th colspan="' + nh + '">TANGGAL/KEHADIRAN</th><th colspan="3" class="kt">Ket</th></tr><tr>';
+    for (var d = 1; d <= nh; d++) hd += '<th' + (pwMinggu(ym, d) ? ' class="mg"' : '') + '>' + d + '</th>';
+    hd += '<th class="kt">S</th><th>I</th><th>A</th></tr>';
+    var n = Math.max(g.anggota.length, 19), bd = '';
+    for (var i = 0; i < n; i++) {
+      var a = g.anggota[i];
+      bd += '<tr><td class="no">' + (i + 1) + '</td><td class="nm">' + (a ? esc(a.nama) : '') + '</td>';
+      for (var d2 = 1; d2 <= nh; d2++) bd += '<td' + (pwMinggu(ym, d2) ? ' class="mg"' : '') + '>' + (a ? esc(a.hari[d2] || '') : '') + '</td>';
+      bd += '<td class="kt">' + (a && a.S ? a.S : '') + '</td><td>' + (a && a.I ? a.I : '') + '</td><td>' + (a && a.A ? a.A : '') + '</td></tr>';
+    }
+    return '<section class="pwp"><div class="jd">' + esc(judul) + '<br>' + esc(instansi) + '<br>' + esc(kecTxt) + '<br>BULAN ' + esc(bln) + '</div>' +
+      '<table class="id"><tr><td>PENGAWAS</td><td>: ' + esc(g.pengawas) + '</td></tr><tr><td>ADMIN</td><td>: ' + esc(t.admin) + '</td></tr><tr><td>PEKERJAAN</td><td>: ' + esc(pwPekerjaan(g)) + '</td></tr></table>' +
+      '<table class="gr"><thead>' + hd + '</thead><tbody>' + bd + '</tbody></table>' +
+      '<div class="kd">Keterangan: H = Hadir · T = Terlambat · S = Sakit · I = Izin · C = Cuti · DL = Dinas Luar · A = Alpha (tanpa keterangan)</div>' +
+      '<div class="tt"><div>' + br(t.kiri_pre) + '<br>' + br(t.kiri_jab) + '<div class="sp"></div><div class="nm2"><b><u>' + esc(t.kiri_nama) + '</u></b><br>' + (t.kiri_nip ? 'NIP. ' + esc(t.kiri_nip) : '') + '</div></div>' +
+      '<div>' + esc(t.kota) + ', &nbsp; &nbsp; &nbsp; ' + esc(blnId(ym)) + '<br>' + br(t.kanan_jab) + '<div class="sp"></div><div class="nm2"><b><u>' + esc(t.kanan_nama) + '</u></b><br>' + (t.kanan_nip ? 'NIP. ' + esc(t.kanan_nip) : '') + '</div></div></div></section>';
+  });
+  var pa = $('#printArea');
+  pa.className = 'pwabs';
+  pa.innerHTML = pages.join('');
+  var done = function () { pa.className = ''; window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  setTimeout(function () { window.print(); }, 150);
 }
 
 /* ---------- log (SUPER) ---------- */
