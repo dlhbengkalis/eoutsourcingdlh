@@ -3421,7 +3421,7 @@ function tenagaPreview(t) {
   };
   $('#tp-d', m.el).onclick = function () {
     m.close();
-    ask('Hapus data ' + id + '? Riwayat presensi/laporan tetap tersimpan. Untuk tenaga yang berhenti, disarankan mengubah status menjadi Nonaktif.', 'Hapus', true).then(function (ok) {
+    ask('Hapus data ' + id + '? Riwayat presensi/laporan tetap tersimpan. Untuk tenaga yang berhenti, disarankan memakai menu Pergantian.', 'Hapus', true).then(function (ok) {
       if (ok) busy(function () { return api('apiTenagaHapus', id); }).then(aTenaga).catch(onErr);
     });
   };
@@ -3445,7 +3445,7 @@ function tenagaForm(t) {
     frow('Kecamatan', '<select name="kecamatan">' + optsHtml(master('kecamatan'), t.kecamatan, '—') + '</select>') +
     '<div class="full">' + frow('Alamat', '<textarea name="alamat" style="min-height:60px">' + esc(t.alamat) + '</textarea>') + '</div>' +
     frow('Lokasi kerja', '<select name="lokasi_kerja">' + lokOpts(t.lokasi_kerja) + '</select><small class="muted">Acuan lokasi presensi dan laporan. Kosong = ikut jadwal / semua lokasi.</small>') +
-    frow('Status', '<select name="status"><option' + (t.status === 'Aktif' ? ' selected' : '') + '>Aktif</option><option' + (t.status === 'Nonaktif' ? ' selected' : '') + '>Nonaktif</option></select>') +
+    frow('Status', !baru ? '<input value="' + esc(tStatus(t)) + '" readonly><input type="hidden" name="status" value="' + esc(t.status || 'Aktif') + '"><small class="muted">Terkunci, mengikuti status saat ini. Perubahan lewat otorisasi Kepala Dinas atau menu Pergantian.</small>' : '<select name="status"><option' + (t.status === 'Aktif' ? ' selected' : '') + '>Aktif</option><option' + (t.status === 'Nonaktif' ? ' selected' : '') + '>Nonaktif</option></select>') +
     '</div><button class="btn btn-primary btn-block mt">Simpan</button>' + (baru ? '<small class="muted">PIN awal acak dibuat otomatis dan ditampilkan satu kali setelah disimpan; tenaga wajib menggantinya saat login pertama.</small>' : '') + '</form>', { wide: true });
   $('#tf', m.el).onsubmit = function (e) {
     e.preventDefault();
