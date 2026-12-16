@@ -2929,7 +2929,7 @@ function tbl(headers, rowsHtml, empty, w) {
 }
 /* ---------- halaman (pagination); jumlah baris menyesuaikan tinggi layar di desktop ---------- */
 var PG = {}, PGLIVE = null;
-function ptbl(host, key, headers, rows, empty, bind) {
+function ptbl(host, key, headers, rows, empty, bind, fix) {
   var el = typeof host === 'string' ? $(host) : host; if (!el) return;
   var st = PG[key] || (PG[key] = { p: 1 });
   if (st.len !== rows.length) st.p = 1;
@@ -2958,13 +2958,14 @@ function ptbl(host, key, headers, rows, empty, bind) {
     if (bind) bind();
   }
   function fit() {
-    if (!desk()) { st.w = null; render(15); return; }
+    if (!desk()) { st.w = null; render(fix || 15); return; }
     if (!st.w || st.wl !== rows.length) {   // kunci lebar kolom: ukur sekali dari seluruh data, dipakai di semua halaman
       st.w = null; el.innerHTML = tbl(headers, rows, empty);
       var tt = el.querySelector('table');
       if (tt && rows.length) { var tw = tt.offsetWidth || 1; st.w = Array.prototype.map.call(tt.querySelectorAll('th'), function (th) { return +(th.offsetWidth * 100 / tw).toFixed(2); }); }
       st.wl = rows.length;
     }
+    if (fix) { render(fix); return; } // jumlah baris tetap (mis. Rekap: sisakan ruang untuk kartu di bawah tabel)
     render(5);
     var tb = el.querySelector('tbody');
     if (!tb || !tb.rows.length) return;
@@ -3629,11 +3630,13 @@ function aRekap() {
     $('#res').innerHTML = '<div class="empty">Menghitung…</div>';
     api('apiRekap', f.ym, f.bidang, f.kategori, f.tt).then(function (r) {
       res = r;
-      $('#res').innerHTML = tbl(H.map(function (h, i) { return i >= 5 ? '#' + h : h; }), rowsOf().map(function (r2) {
-        return '<tr>' + r2.map(function (c, i) { return '<td' + (i >= 5 ? ' class="num"' : '') + '>' + esc(c) + '</td>'; }).join('') + '</tr>';
-      }), 'Tidak ada tenaga aktif pada filter ini.') +
+      $('#res').innerHTML = '<div id="rkt"></div>' +
         '<div class="card mt"><div class="row"><h3 style="margin:0">Volume pekerjaan</h3><span class="spacer"></span><button class="btn btn-sm" id="exvx">' + ic('download') + ' XLSX</button><button class="btn btn-sm" id="prv">' + ic('printer') + ' Cetak</button></div><div id="vol"><div class="empty">Menghitung…</div></div></div>' +
         '<div class="card mt"><div class="row"><h3 style="margin:0">Ringkasan harian (otomatis)</h3><span class="spacer"></span><button class="btn btn-sm" id="exrx">⬇ XLSX</button></div><div id="rkh"><div class="empty">Memuat…</div></div></div>';
+      // tabel rekap dibatasi 6 baris per halaman agar kartu Volume pekerjaan dan Ringkasan harian terlihat di layar utama
+      ptbl('#rkt', 'rekap', H.map(function (h, i) { return i >= 5 ? '#' + h : h; }), rowsOf().map(function (r2) {
+        return '<tr>' + r2.map(function (c, i) { return '<td' + (i >= 5 ? ' class="num"' : '') + '>' + esc(c) + '</td>'; }).join('') + '</tr>';
+      }), 'Tidak ada tenaga aktif pada filter ini.', null, 6);
       api('apiRingkasan', r.periode).then(function (rr) {
         var RH = ['Tanggal', 'Aktif', 'Hadir', 'Terlambat', 'Izin', 'Sakit', 'Dinas', 'Alpha', 'Laporan', 'Nama alpha'];
         var rv = rr.rows.map(function (x) { return [x.tanggal, x.aktif, x.hadir, x.terlambat, x.izin, x.sakit, x.dinas || 0, x.alpha, x.laporan, x.nama_alpha]; });
