@@ -1276,6 +1276,28 @@ html:has(.login-card) body,.login{background:radial-gradient(60% 50% at 50% -10%
 #app.tenaga .pw-pad{padding-bottom:130px}
 .pw-nm{max-height:132px;overflow:auto;background:#f4f7fc;border-radius:14px;padding:10px 13px;font-size:13px;line-height:1.6;margin:10px 0}
 @media(max-width:359px){.pw-f{grid-template-columns:1fr}}
+/* dashboard laptop: tiga blok bawah mengisi ruangnya */
+.pm-lg small{display:none}
+.rb-bd{display:none}
+@media(min-width:900px){
+.rb-bd{display:flex;flex:1;flex-direction:column;justify-content:space-evenly;gap:6px;min-height:0;margin:10px 0;overflow:hidden}
+.rb-bd div{font-size:12px;color:#4a5164}.rb-bd span{display:flex;justify-content:space-between;margin-bottom:5px}.rb-bd b{color:#1d2130;font-weight:600}
+.rb-bd i{display:block;height:6px;border-radius:9px;background:#dfe5f2;overflow:hidden}.rb-bd u{display:block;height:100%;border-radius:9px;background:#6f86b8}
+.rb-pas .chip{margin-top:0;white-space:nowrap}
+}
+@media(min-width:1200px){
+.rb-g{grid-template-columns:repeat(12,minmax(0,1fr))}
+.rb-g>.rb-hi{grid-column:1/8}.rb-g>.rb-hero{grid-column:8/13}
+.rb-g>:nth-child(3){grid-column:1/6}.rb-g>:nth-child(4){grid-column:6/10}.rb-g>.rb-pas{grid-column:10/13}
+#dkec{margin-top:8px}
+.pm-dash .pm-lol{padding-bottom:34px}
+.pm-lol .pm-lc .lb{bottom:-34px;height:24px;line-height:12px;font-size:10px;letter-spacing:-.02em;color:#6b7390;left:-12%;right:-12%;overflow:visible}
+.pm-dash .pm-don{gap:18px}
+.pm-dash .pm-don svg{height:min(100%,270px);width:46%;max-width:270px;aspect-ratio:auto}
+.pm-dash .pm-lg{align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:clamp(0px,1.1vh,14px);font-size:12.5px}
+.pm-lg small{display:inline;width:34px;flex:none;text-align:right;font-size:11px;color:#7a8198}
+}
+@media(min-width:1600px){.pm-lol .pm-lc .lb{font-size:11.5px}.pm-dash .pm-lg{font-size:14px}.pm-lg small{width:42px;font-size:12.5px}.rb-bd div{font-size:13.5px}.rb-bd i{height:8px}}
 /* === tema "Workspace" untuk tampilan tenaga (Android): sama dengan laptop — mint lembut, kartu putih, aksen biru pastel, tombol gelap === */
 html:has(#app.tenaga){--p:#2b3040;--p2:#3a4156;--pl:#eceff6;--bd:#e4e7ef;--tx:#1d2130;--mu:#8a90a2;--navy:#1d2130;--t-ink:#1d2130;--t-mu:#7a8198;--t-bg:transparent;--t-line:#e4e7ef;--t-teal:#7fb28f;--t-green:#7fb28f;--t-amber:#e4b86a;--t-rose:#d99a9a;--t-blue:#5f77a8}
 html:has(#app.tenaga) body{background:radial-gradient(60% 40% at 50% -10%,rgba(255,255,255,.7),transparent 70%),linear-gradient(180deg,#d9eeea,#e6f4f1) fixed;color:#1d2130}
@@ -2642,7 +2664,7 @@ function renderAdmin() {
 
 function kecAbbr(k) {
   var n = String(k || '').split(' / ')[0].trim();
-  if (!kdHp()) return n.split(' ')[0];
+  if (!kdHp()) return n;
   var M = { 'bengkalis': 'BKS', 'bantan': 'BTN', 'mandau': 'MND', 'pinggir': 'PGR', 'bukit batu': 'BB', 'siak kecil': 'SK', 'kabupaten': 'Kab', 'rupat': 'RUP', 'bandar laksamana': 'BL' };
   return M[n.toLowerCase()] || n.split(' ')[0];
 }
@@ -2951,7 +2973,7 @@ function aDash() {
     var hero = '<div class="rb-hero"><div class="hh"><div><b class="ht">Status presensi hari ini</b><small>' + esc(hadirTot) + ' dari ' + esc(total) + ' tenaga sudah presensi</small></div><button type="button" data-go="pres" aria-label="Buka presensi"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></button></div>' +
       '<table class="pm-tb"><thead><tr><th>Status</th><th>Jumlah</th><th>Persen</th><th style="width:32%">Proporsi</th></tr></thead><tbody>' +
       ST.map(function (x, i) { return '<tr><td><span class="dt" style="background:' + DOT[i % DOT.length] + '"></span>' + esc(x[0]) + '</td><td><b>' + esc(x[1]) + '</b></td><td>' + pc(x[1]) + '%</td><td><div class="pm-bar"><i><u style="width:' + pc(x[1]) + '%;background:' + DOT[i % DOT.length] + '"></u></i></div></td></tr>'; }).join('') + '</tbody></table></div>';
-    var pas = '<div class="rb-pas"><small>Tenaga aktif</small><div class="v">' + esc(total) + '</div><div class="t">tenaga outsourcing</div><span class="chip">' + esc(kecG.length) + ' wilayah tugas · ' + esc(katG.length) + ' jenis tugas</span></div>';
+    var pas = '<div class="rb-pas"><small>Tenaga aktif</small><div class="v">' + esc(total) + '</div><div class="t">tenaga outsourcing</div><div class="rb-bd">' + bidG.slice(0, 5).map(function (x) { return '<div><span>' + esc(x.k) + '<b>' + esc(x.n) + '</b></span><i><u style="width:' + Math.round(x.n * 100 / (aktif.length || 1)) + '%"></u></i></div>'; }).join('') + '</div><span class="chip">' + esc(kecG.length) + ' wilayah tugas · ' + esc(katG.length) + ' jenis tugas</span></div>';
     var cardKec = '<div class="pm-card"><div class="pm-ct">Sebaran tenaga per kecamatan<span class="sp"></span>' + dots('ten') + '</div><small style="color:#9aa3c4;font-size:10.5px;display:block;margin-top:-6px">Jumlah tenaga aktif per wilayah tugas.</small><div id="dkec"></div></div>';
     var cardPie = '<div class="pm-card"><div class="pm-ct">Komposisi jenis tugas<span class="sp"></span><select class="pm-sel" id="dsel" aria-label="Komposisi berdasarkan"><option value="kategori">Jenis tugas</option><option value="bidang">Bidang</option></select></div><div id="dpie"></div></div>';
     $('#view').innerHTML = '<div class="pm-dash"><div class="rb-g">' + hi + hero + cardKec + cardPie + pas + '</div></div>';
@@ -2963,7 +2985,7 @@ function aDash() {
     function pie() {
       $('#dsel').value = DPIE;
       var g = dGroup(aktif, function (t) { return t[DPIE]; });
-      $('#dpie').innerHTML = !S.tenaga ? '<div class="empty">Data tenaga tidak dapat dimuat.</div>' : '<div class="pm-don">' + dDonut(g, aktif.length) + '<div class="pm-lg">' + g.map(function (x, i) { return '<div><i style="background:' + D_PAL[i % D_PAL.length] + '"></i><span>' + esc(x.k) + '</span><em>' + esc(x.n) + '</em></div>'; }).join('') + '</div></div>';
+      $('#dpie').innerHTML = !S.tenaga ? '<div class="empty">Data tenaga tidak dapat dimuat.</div>' : '<div class="pm-don">' + dDonut(g, aktif.length) + '<div class="pm-lg">' + g.map(function (x, i) { return '<div><i style="background:' + D_PAL[i % D_PAL.length] + '"></i><span>' + esc(x.k) + '</span><em>' + esc(x.n) + '</em><small>' + (x.n * 100 / aktif.length).toFixed(x.n * 100 < aktif.length * 10 ? 1 : 0).replace('.', ',') + '%</small></div>'; }).join('') + '</div></div>';
     }
     function cd() {
       var bids = bidG.map(function (x) { return x.k; }), mx = 1, cols = katG.map(function (k) {
