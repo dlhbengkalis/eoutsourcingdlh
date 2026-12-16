@@ -3575,7 +3575,7 @@ function ps4Html(d) {
   return [['', 'Rekam Presensi', rk, d ? dateLong() : 'Memuat…', nv('pres')],
     ['h', 'Hadir', hd, rk ? Math.round(hd * 100 / rk) + '% dari rekam hari ini' : 'Belum ada rekam hari ini', '<svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 21v-1c0-3.3 2.7-6 6-6h2c1.6 0 3 .6 4 1.6M16 11l2 2 4-4"/></svg>'],
     ['t', 'Terlambat', n('terlambat'), 'Melewati toleransi jam masuk', nv('pres')],
-    ['a', 'Alpa', d && d.alpa != null ? n('alpa') : '–', 'Belum ada keterangan hari ini', nv('eye')]].map(function (x) {
+    ['a', 'Tidak Presensi', d && d.alpa != null ? n('alpa') : '–', 'Belum ada keterangan hari ini', nv('eye')]].map(function (x) {
     return '<div class="' + x[0] + '"><p>' + x[1] + '<i>' + x[4] + '</i></p><b>' + (d ? (typeof x[2] === 'number' ? x[2].toLocaleString('id-ID') : x[2]) : '–') + '</b><small>' + esc(x[3]) + '</small></div>';
   }).join('');
 }
