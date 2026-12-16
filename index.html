@@ -3288,13 +3288,12 @@ function drawTenaga() {
   // urutan tetap; nilai lain yang ada di data ditambahkan di belakang
   function ordered(list, key, fixed) { var out = fixed.slice(), seen = {}; fixed.forEach(function (x) { seen[x] = true; }); var extra = {}; list.forEach(function (t) { var x = t[key]; if (x && !seen[x]) extra[x] = true; }); return out.concat(Object.keys(extra).sort()); }
   var KAT_ORD = ['Tenaga Administrasi', 'Tenaga Kebersihan', 'Tenaga Keamanan', 'Pengemudi', 'Operator Alat Berat'];
-  var TT_ORD = ['Kabupaten', 'Bengkalis', 'Bantan', 'Bandar Laksamana', 'Bukit Batu', 'Siak Kecil', 'Mandau / Bathin Solapan', 'Pinggir / Talang Muandau', 'Rupat / Rupat Utara'];
   v.innerHTML = '<div class="row mb"><h2 style="margin:0">' + (isKepala() ? 'Personil' : 'Data Tenaga Outsourcing') + '</h2><span class="spacer"></span>' +
     '<button class="btn btn-sm" id="exx">' + ic('download') + ' XLSX</button><button class="btn btn-sm" id="prt">' + ic('printer') + ' Cetak</button>' + (isKepala() ? '<button class="btn btn-primary btn-sm" id="otb"></button>' : '') + (isSuper() ? '<button class="btn btn-primary btn-sm" id="add">' + ic('plus') + ' Tambah</button>' : '') + '</div>' +
     '<div class="filters"><div><label>Cari</label><input id="fq" placeholder="Nama / NIK / No. ID / kategori"></div>' +
     '<div><label>Kategori</label><select id="fk">' + optsHtml(ordered(S.tenaga, 'kategori', KAT_ORD), '', 'Semua kategori') + '</select></div>' +
     '<div><label>Bidang</label><select id="fb">' + optsHtml(S.opsi.bidang, '', 'Semua bidang') + '</select></div>' +
-    '<div><label>Tempat Tugas</label><select id="fc">' + optsHtml(ordered(S.tenaga, 'Tempat Tugas', TT_ORD), '', 'Semua tempat tugas') + '</select></div></div><div id="tb"></div>';
+    '<div><label>Tempat Tugas</label><select id="fc">' + optsHtml(ordered(S.tenaga, 'Tempat Tugas', master('tempat_tugas')), '', 'Semua tempat tugas') + '</select></div></div><div id="tb"></div>';
   function filt() {
     var q = $('#fq').value.toLowerCase(), k = $('#fk').value, b = $('#fb').value, c = $('#fc').value;
     return S.tenaga.filter(function (t) {
@@ -3440,9 +3439,10 @@ function tenagaForm(t) {
     frow('Pendidikan', '<select name="pddk">' + optsHtml(S.opsi.pddk, t.pddk, '—') + '</select>') +
     frow('Kategori', '<input name="kategori" list="dlk" value="' + esc(t.kategori) + '"><datalist id="dlk">' + S.opsi.kategori.map(function (k) { return '<option value="' + esc(k) + '">'; }).join('') + '</datalist>') +
     frow('Bidang', '<select name="bidang">' + optsHtml(S.opsi.bidang, t.bidang, '—') + '</select>') +
+    frow('Tempat tugas', '<select name="Tempat Tugas">' + optsHtml(master('tempat_tugas'), t['Tempat Tugas'], '—') + '</select>') +
     frow('No. HP', '<input name="no_hp" type="tel" value="' + esc(t.no_hp) + '">') +
     frow('Kelurahan/Desa', '<input name="kelurahan_desa" value="' + esc(t.kelurahan_desa) + '">') +
-    frow('Kecamatan', '<input name="kecamatan" value="' + esc(t.kecamatan) + '">') +
+    frow('Kecamatan', '<select name="kecamatan">' + optsHtml(master('kecamatan'), t.kecamatan, '—') + '</select>') +
     '<div class="full">' + frow('Alamat', '<textarea name="alamat" style="min-height:60px">' + esc(t.alamat) + '</textarea>') + '</div>' +
     frow('Lokasi kerja', '<select name="lokasi_kerja">' + lokOpts(t.lokasi_kerja) + '</select><small class="muted">Acuan lokasi presensi dan laporan. Kosong = ikut jadwal / semua lokasi.</small>') +
     frow('Status', '<select name="status"><option' + (t.status === 'Aktif' ? ' selected' : '') + '>Aktif</option><option' + (t.status === 'Nonaktif' ? ' selected' : '') + '>Nonaktif</option></select>') +
@@ -3510,10 +3510,13 @@ function showPins(title, list) {
 }
 
 /* ---------- presensi (admin) ---------- */
-var TT_ORD = ['Kabupaten', 'Bengkalis', 'Bantan', 'Bandar Laksamana', 'Bukit Batu', 'Siak Kecil', 'Mandau / Bathin Solapan', 'Pinggir / Talang Muandau', 'Rupat / Rupat Utara'];
+/* daftar master dari Pengaturan > Daftar pilihan; bawaan dipakai bila server belum menyimpannya */
+var MASTER = { tempat_tugas: ['Kabupaten', 'Bengkalis', 'Bantan', 'Bandar Laksamana', 'Bukit Batu', 'Siak Kecil', 'Mandau / Bathin Solapan', 'Pinggir / Talang Muandau', 'Rupat / Rupat Utara'],
+  kecamatan: ['Bengkalis', 'Bantan', 'Bukit Batu', 'Bandar Laksamana', 'Siak Kecil', 'Mandau', 'Bathin Solapan', 'Pinggir', 'Talang Muandau', 'Rupat', 'Rupat Utara'] };
+function master(k) { var l = listOpt(S.cfg && S.cfg[k]); return l.length ? l : MASTER[k]; }
 function ttList(vals) {
   var seen = {}, out = [];
-  TT_ORD.forEach(function (x) { seen[x] = 1; out.push(x); });
+  master('tempat_tugas').forEach(function (x) { seen[x] = 1; out.push(x); });
   var extra = {};
   (vals || []).forEach(function (x) { if (x && !seen[x]) extra[x] = 1; });
   return out.concat(Object.keys(extra).sort());
@@ -4259,6 +4262,7 @@ function aSetting() {
       '<div class="scard"><h3>Bidang / penempatan</h3><p class="sub">Satu pilihan per baris</p><textarea name="bidang" style="min-height:170px">' + lines('bidang') + '</textarea></div>' +
       '<div class="scard"><h3>Pendidikan</h3><p class="sub">Satu pilihan per baris</p><textarea name="pddk" style="min-height:170px">' + lines('pddk') + '</textarea></div>' +
       '<div class="scard"><h3>Satuan volume pekerjaan</h3><p class="sub">Satu pilihan per baris</p><textarea name="satuan" style="min-height:170px">' + lines('satuan') + '</textarea></div>' +
+      [['tempat_tugas', 'Tempat tugas'], ['kecamatan', 'Kecamatan']].map(function (x) { return s[x[0]] === undefined ? '' : '<div class="scard"><h3>' + x[1] + '</h3><p class="sub">Satu pilihan per baris</p><textarea name="' + x[0] + '" style="min-height:170px">' + lines(x[0]) + '</textarea></div>'; }).join('') +
       '</div></div>' +
       '<div class="sbar"><span class="spacer"></span><span class="badge b-warn hidden" id="sdirty">Belum disimpan</span><button class="btn btn-primary">Simpan pengaturan</button></div>' +
       '</form>' +
@@ -4324,7 +4328,7 @@ function aSetting() {
       e.preventDefault();
       if (!libNorm(true)) { setTab('pres'); return; }
       var v = formVals($('#sf'));
-      ['kategori', 'bidang', 'pddk', 'satuan'].forEach(function (k) { v[k] = String(v[k] || '').split('\n').map(function (x) { return x.trim().replace(/;/g, ','); }).filter(String).join(';'); });
+      ['kategori', 'bidang', 'pddk', 'satuan', 'tempat_tugas', 'kecamatan'].forEach(function (k) { if (v[k] !== undefined) v[k] = String(v[k] || '').split('\n').map(function (x) { return x.trim().replace(/;/g, ','); }).filter(String).join(';'); });
       v.hari_kerja_kat = JSON.stringify(hkk);
       v.hari_libur = String(v.hari_libur || '').replace(/\s+/g, '');
       busy(function () { return api('apiPengaturanSimpan', v); }).then(function () { fdirty = false; $('#sdirty').classList.add('hidden'); toast('Pengaturan disimpan.', 'ok'); return api('apiBootstrap'); })
