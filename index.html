@@ -1334,6 +1334,54 @@ html:has(#app.tenaga) body{background:radial-gradient(60% 40% at 50% -10%,rgba(2
 .bottomnav.t2-nav .t2-fab.out .fi{background:linear-gradient(135deg,#d98f8f,#e4a77a);box-shadow:0 10px 20px rgba(200,120,110,.3)}
 .bottomnav.t2-nav .t2-fab.out em{color:#b94a4a}
 .bottomnav.t2-nav .t2-fab.off .fi{background:linear-gradient(135deg,#b4bccd,#cdd3df);box-shadow:0 6px 14px rgba(120,130,150,.25)}
+/* === presensi HP (tenaga & pengawas): kepala hijau gradien, foto di tengah, lembar putih, menu gelap === */
+html:has(#app.tenaga){--p:#0f6a4a;--p2:#178557;--pl:#e0f1e8;--t-blue:#0f6a4a;--t-ink:#14352a;--t-mu:#5f7a6f;--t-line:#dcebe3;--g3:linear-gradient(135deg,#073d2f 0%,#0f7350 55%,#1e9863 100%)}
+html:has(#app.tenaga) body{background:#f3f8f5}
+html:has(#app.tenaga) .modal .btn-primary,.tenaga .t2-btn.pri{background:var(--g3);border-color:transparent;color:#fff;box-shadow:0 8px 18px rgba(12,85,60,.24)}
+.tenaga .t2-head{background:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px) 0 0/34px 34px,var(--g3);color:#fff;border:0;box-shadow:none}
+.tenaga .t2-head:before{background:radial-gradient(circle,rgba(255,255,255,.16),rgba(255,255,255,0) 68%)}
+.tenaga .t2-who b,.tenaga .t2-ptitle h2,.tenaga .t2-head a{color:#fff!important}
+.tenaga .t2-who small,.tenaga .t2-ptitle small,.tenaga .t2-prof small{color:#d3ece0}
+.tenaga .t2-month{background:rgba(255,255,255,.16)}.tenaga .t2-month span,.tenaga .t2-month b{color:#d3ece0}.tenaga .t2-month input{color:#fff!important;color-scheme:dark}
+.tenaga .t2-seg{background:#e0f1e8}.tenaga .t2-seg button{color:#4d6f60}.tenaga .t2-seg button.on{color:#0f6a4a}
+.tenaga .t2-sec .t2-ic,.tenaga .t2-sec .t2-n,.tenaga .t2-info .t2-ic,.tenaga .t2-sh span,.tenaga .t2-r2 .ib,.tenaga .pw-stat button.on{background:#e0f1e8;color:#0f6a4a}
+.tenaga .pw-li input{accent-color:#0f6a4a}
+.bottomnav.t2-nav{background:#0f1f19;border:0;box-shadow:0 14px 30px rgba(7,40,29,.34);-webkit-backdrop-filter:none;backdrop-filter:none}
+.bottomnav.t2-nav button{color:#a9bdb4}
+.bottomnav.t2-nav button.on{color:#b9f26d;background:none}
+.bottomnav.t2-nav .t2-fab .fi,.bottomnav.t2-nav .t2-fab.in .fi{background:var(--g3);border-color:#f3f8f5}
+.t3-h{padding-bottom:88px!important;border-radius:0!important}
+.t3-h .t3-clk{flex:none;text-align:right;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.t3{position:relative;z-index:2;margin-top:-40px;padding:58px 16px 0;background:#f3f8f5;border-radius:34px 34px 0 0}
+.t3-av{position:absolute;left:50%;top:-48px;width:96px;height:96px;margin-left:-48px;box-sizing:border-box;border-radius:50%;border:4px solid #fff;background:#d8eee2;color:#0f6a4a;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;box-shadow:0 8px 20px rgba(7,61,47,.2)}
+.t3-av img{width:100%;height:100%;object-fit:cover;display:block}
+.t3-n{margin:0;text-align:center;font-size:19px;font-weight:700;line-height:1.25;color:var(--t-ink);overflow-wrap:anywhere}
+.t3-r{margin:3px 0 12px;text-align:center;font-size:13px;color:var(--t-mu)}
+.t3-p,#app.tenaga .t3-s,#app.tenaga .pw-stat{background:#fff;border-radius:18px;box-shadow:0 4px 16px rgba(12,85,60,.07);border:0}
+.t3-p{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;padding:11px 14px;margin-bottom:10px;font-size:12.5px;color:var(--t-mu)}
+.t3-p span{display:inline-flex;align-items:center;gap:6px}
+.t3 svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.t3-p svg{width:16px;height:16px;color:#0f7350;flex:none}
+.t3-s{display:grid;grid-template-columns:repeat(3,1fr);padding:14px 6px;margin-bottom:12px;text-align:center}
+.t3-s b{display:block;font-size:19px;color:#0f6a4a;font-variant-numeric:tabular-nums;line-height:1.3}
+.t3-s small{font-size:12.5px;color:var(--t-mu)}
+.t3-b{display:flex;gap:10px;margin-bottom:12px}
+.t3-b button{flex:1;min-height:48px;padding:0 8px;display:flex;align-items:center;justify-content:center;gap:7px;border:1.5px solid #0f7350;border-radius:14px;background:#fff;color:#0f6a4a;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
+.t3-b button.pri{background:var(--g3);border-color:transparent;color:#fff;box-shadow:0 8px 18px rgba(12,85,60,.24)}
+.t3-b button.sq{flex:0 0 48px;padding:0}
+.t3-b svg{width:18px;height:18px;flex:none}
+.t3-l{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;margin-bottom:10px;padding:8px 14px 8px 16px;border:0;border-radius:16px;background:#fff;box-shadow:0 4px 16px rgba(12,85,60,.07);font:inherit;text-align:left;color:var(--t-ink);cursor:pointer}
+.t3-l span{flex:1;min-width:0}.t3-l b{display:block;font-size:14.5px}.t3-l small{font-size:12px;color:var(--t-mu)}
+.t3-l>svg{width:18px;height:18px;flex:none}
+#app.pw .t3-h{padding-bottom:88px!important}
+#app.tenaga .t3 .pw-stat{padding:8px 6px}
+.t3 .pw-stat button b{color:#0f6a4a}
+#app.pw .t3 .pw-pad{padding-bottom:130px}
+.t3-l>svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#app.pw .pw-li.off{background:#fff}
+.pw-act .t2-btn:not(.pri),#app.pw .pw-act button:not(.pri){background:#e0f1e8;color:#0f6a4a}
+@media(max-width:374px){.t3-b{gap:8px}.t3-b button{padding:0 4px;font-size:13px}.t3-b button:not(.sq) svg{display:none}}
+html:has(#app.tenaga) .modal .slot{background:#eaf5ef;color:#14352a}
 </style>
 
   <title>e-Outsourcing DLH Kab. Bengkalis</title>
@@ -1858,6 +1906,17 @@ function t2Chip(s) {
   return '<span class="t2-chip ' + c + '">' + esc(s) + '</span>';
 }
 
+/* kerangka presensi HP: kepala gradien, foto di tengah, nama, info, lalu isi */
+function t3Page(o) {
+  return '<div class="t2-head t3-h"><div class="t2-top"><div class="t2-who t2-ptitle"><h2>' + esc(o.judul) + '</h2><small>' + esc(dateLong()) + '</small></div><span class="t3-clk" id="clock">' + esc(clockStr()) + '</span></div></div>' +
+    '<div class="t3"><span class="t3-av" id="t3av">' + o.av + '</span><h3 class="t3-n" id="t3n">' + esc(o.nama) + '</h3><p class="t3-r">' + esc(o.peran) + '</p>' +
+    '<div class="t3-p">' + o.info.map(function (x) { return '<span' + (x[2] ? ' id="' + x[2] + '"' : '') + '>' + nv(x[0]) + '<em style="font-style:normal">' + esc(x[1]) + '</em></span>'; }).join('') + '</div><div id="tb">' + (o.isi || '') + '</div></div>';
+}
+function t3Row(act, t, s) { return '<button type="button" class="t3-l" data-p3="' + act + '"><span><b>' + esc(t) + '</b><small>' + esc(s) + '</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>'; }
+function izinPilih() {
+  var m = openModal('Izin, sakit, cuti, dinas', [['IZIN', 'Izin', 'Keperluan pribadi'], ['SAKIT', 'Sakit', 'Tidak bisa bekerja karena sakit'], ['CUTI', 'Cuti', 'Cuti yang sudah disetujui'], ['DINAS', 'Dinas', 'Bertugas di luar lokasi kerja']].map(function (x) { return t3Row(x[0], x[1], x[2]); }).join(''));
+  $$('[data-p3]', m.el).forEach(function (b) { b.onclick = function () { m.close(); izinForm(b.getAttribute('data-p3')); }; });
+}
 function tHome() {
   var p = S.presensi;
   var state = t2State();
@@ -1871,31 +1930,26 @@ function tHome() {
     if (a != null && nw != null && z > a) pct = Math.max(4, Math.min(100, Math.round((nw - a) / (z - a) * 100)));
   } else if (p && p.jam_masuk) pct = 40;
 
-  var h = t2Head('<div class="t2-top"><span class="t2-av">' + fpAvatar(S.user.nama) + '</span><div class="t2-who"><small>' + esc(t2Greet()) + '</small><b>' + esc(S.user.nama) + '</b></div><span class="t2-logo">' + LOGO + '</span></div>');
-  h += '<div class="t2-body t2-pull">';
-  h += '<div class="t2-card t2-clock"><div class="t2-cdate">' + nv('cal') + esc(dateLong()) + '</div><div class="t2-clk" id="clock">' + esc(clockStr()) + '</div>' +
-    '<div style="margin-top:8px">' + (p ? t2Chip(p.status) : '<span class="t2-chip">Belum presensi</span>') + '</div>' +
-    '<div class="t2-steps"><div class="t2-step in"><span class="dot">' + nv('cam') + '</span><div><small>Masuk</small><b>' + esc(inT) + '</b></div></div>' +
-    '<div class="t2-track"><i style="width:' + pct + '%"></i></div>' +
-    '<div class="t2-step out"><span class="dot">' + nv('out') + '</span><div><small>Pulang</small><b>' + esc(outT) + '</b></div></div></div>' +
-    '<div class="t2-jam">' + nv('pres') + '<span>Jam kerja <b>' + esc(jm) + (jp ? ' – ' + esc(jp) : '') + '</b></span></div></div>';
+  var u = S.user, h = '<div class="t3-s"><div><b>' + esc(inT) + '</b><small>Masuk</small></div><div><b>' + esc(outT) + '</b><small>Pulang</small></div><div><b>' + esc(p ? p.status : 'Belum') + '</b><small>Status</small></div></div>';
   if (p && p.flag) h += '<div class="warnbox">⚠️ ' + esc(p.flag) + '</div>';
   var pend = qLoad().filter(function (x) { return x.fn === 'apiPresensi'; });
   if (pend.length) {
     h += '<div class="warnbox">⏳ Presensi <b>' + esc(pend[0].payload.aksi) + '</b> belum terkirim (tidak ada koneksi). Data tersimpan di perangkat dan dikirim otomatis saat sinyal kembali. Jangan hapus data browser atau menghapus aplikasi sebelum terkirim.</div>' +
       '<button class="t2-btn" id="qnow">Kirim sekarang</button>';
-  } else if (state === 'belum') {
-    h += '<div class="t2-pair"><button class="t2-soft iz" data-a="IZIN">' + nv('chk') + 'Izin</button><button class="t2-soft sk" data-a="SAKIT">' + nv('kit') + 'Sakit</button></div>' +
-      '<div class="t2-pair"><button class="t2-soft cu" data-a="CUTI">' + nv('cal') + 'Cuti</button><button class="t2-soft dn" data-a="DINAS">' + nv('pin') + 'Dinas</button></div>';
+  } else if (state === 'belum' || state === 'masuk') {
+    h += '<div class="t3-b"><button class="pri" data-a="' + (state === 'belum' ? 'MASUK">' + nv('cam') + 'Absen masuk' : 'PULANG">' + nv('cam') + 'Absen pulang') + '</button>' + (state === 'belum' ? '<button data-a="PILIH">Izin / sakit</button>' : '') + '<button class="sq" data-p3="riw" aria-label="Riwayat presensi">' + nv('cal') + '</button></div>';
   } else if (state === 'selesai') {
     h += '<div class="t2-card t2-done"><span class="gi">' + nv('chk') + '</span><div><b>Presensi hari ini lengkap</b><small>Terima kasih atas kerja Anda.</small></div></div>';
   } else if (state === 'izin') {
     h += '<div class="t2-card t2-done"><span class="gi">' + nv('chk') + '</span><div><b>Tercatat: ' + esc(p.status) + '</b><small>' + esc(p.ket) + '</small></div></div>';
   }
-  h += '</div>';
-  var v = $('#view'); v.innerHTML = h;
+  h += t3Row('riw', 'Riwayat presensi', 'Lihat dan cetak presensi Anda') + t3Row('lap', 'Laporan pekerjaan', (S.laporan || []).length ? S.laporan.length + ' laporan hari ini' : 'Belum ada laporan hari ini') +
+    '<div class="t2-card"><h3>Kehadiran hari ini</h3><div class="t2-steps"><div class="t2-step in"><span class="dot">' + nv('cam') + '</span><div><small>Masuk</small><b>' + esc(inT) + '</b></div></div><div class="t2-track"><i style="width:' + pct + '%"></i></div><div class="t2-step out"><span class="dot">' + nv('out') + '</span><div><small>Pulang</small><b>' + esc(outT) + '</b></div></div></div></div>';
+  var v = $('#view');
+  v.innerHTML = t3Page({ judul: 'Presensi', av: fpAvatar(u.nama), nama: 'Halo, ' + u.nama + '!', peran: [u.kategori, u.bidang].filter(Boolean).join(' · '), info: [['pin', u['Tempat Tugas'] || u.kecamatan || 'Tempat tugas belum diisi'], ['pres', jm + (jp ? ' – ' + jp : '')]], isi: h });
+  $$('[data-p3]', v).forEach(function (b) { b.onclick = function () { tGo(b.getAttribute('data-p3')); }; });
   $$('[data-a]', v).forEach(function (b) {
-    b.onclick = function () { var a = b.getAttribute('data-a'); if (/^(IZIN|SAKIT|CUTI|DINAS)$/.test(a)) izinForm(a); else absenForm(a); };
+    b.onclick = function () { var a = b.getAttribute('data-a'); if (/^(IZIN|SAKIT|CUTI|DINAS)$/.test(a)) izinForm(a); else if (a === 'PILIH') izinPilih(); else absenForm(a); };
   });
   if ($('#qnow', v)) $('#qnow', v).onclick = function () { toast('Mencoba mengirim…'); qFlush(); };
   t2Fab();
@@ -2452,6 +2506,7 @@ function renderPengawas() {
     [['regu', 'pres', 'Presensi'], ['atur', 'ten', 'Regu saya'], ['akun', 'user', 'Profil']].map(function (n) { return '<button data-p="' + n[0] + '">' + nv(n[1]) + '<span>' + n[2] + '</span></button>'; }).join('') + '</nav>';
   $$('.bottomnav button[data-p]').forEach(function (b) { b.onclick = function () { var p = b.getAttribute('data-p'); if (p === 'akun') profilModal(); else pwGo(p); }; });
   $('#qind').onclick = function () { toast('Mencoba mengirim…'); qFlush(); };
+  startClock();
   pwGo('regu');
   qStart();
 }
@@ -2479,7 +2534,7 @@ function pwGrup(r, tunda) {
 }
 function pwRegu() {
   var no = PW.no;
-  $('#view').innerHTML = t2Page('Presensi regu', dateLong()) ;
+  $('#view').innerHTML = t3Page({ judul: 'Presensi regu', av: hdrAv(), nama: 'Halo, ' + S.user.nama + '!', peran: (S.prof && S.prof.jabatan) || 'Pengawas Lapangan', info: [['ten', 'Regu Anda', 'pwi1'], ['chk', 'Menghitung…', 'pwi2']] });
   $('#tb').innerHTML = '<div class="empty">Memuat…</div>';
   api('apiReguList').then(function (d) {
     if (no !== PW.no) return;
@@ -2493,12 +2548,15 @@ function pwDraw() {
     $('#pwp').onclick = function () { pwGo('atur'); }; return;
   }
   PW.rows.forEach(function (r) { G[pwGrup(r, tunda)].push(r); });
-  tb.className = 't2-body pw-pad';
+  $('#pwi1 em').textContent = PW.rows.length + ' anggota'; $('#pwi2 em').textContent = (G.kerja.length + G.pulang.length) + ' sudah hadir';
+  tb.className = 'pw-pad';
   tb.innerHTML = '<div class="t2-card pw-stat">' + [['belum', 'Belum'], ['kerja', 'Masuk'], ['pulang', 'Pulang'], ['izin', 'Izin dll']].map(function (x) {
     return '<button type="button" data-s="' + x[0] + '"' + (PW.st === x[0] ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '><b>' + G[x[0]].length + '</b>' + x[1] + '</button>';
-  }).join('') + '</div>' + (G.tunda.length ? '<div class="warnbox">⏳ Presensi ' + G.tunda.length + ' anggota belum terkirim karena tidak ada koneksi. Data dikirim otomatis saat sinyal kembali. Jangan keluar atau menghapus data aplikasi sebelum terkirim.</div>' : '') +
+  }).join('') + '</div><div class="t3-b"><button type="button" data-k="belum"' + (PW.st === 'belum' ? ' class="pri"' : '') + '>' + nv('cam') + 'Absen masuk</button><button type="button" data-k="kerja"' + (PW.st === 'kerja' ? ' class="pri"' : '') + '>' + nv('out') + 'Absen pulang</button><button type="button" class="sq" id="pwr" aria-label="Atur regu saya">' + nv('ten') + '</button></div>' + (G.tunda.length ? '<div class="warnbox">⏳ Presensi ' + G.tunda.length + ' anggota belum terkirim karena tidak ada koneksi. Data dikirim otomatis saat sinyal kembali. Jangan keluar atau menghapus data aplikasi sebelum terkirim.</div>' : '') +
     (PW.rows.length > 8 ? '<input type="search" class="pw-q" id="pwq" placeholder="Cari nama" aria-label="Cari nama anggota">' : '') + '<div id="pwl"></div><div class="pw-act" id="pwa" hidden></div>';
   $$('.pw-stat [data-s]').forEach(function (b) { b.onclick = function () { PW.st = b.getAttribute('data-s'); PW.sel = {}; pwDraw(); }; });
+  $$('.t3-b [data-k]').forEach(function (b) { b.onclick = function () { PW.st = b.getAttribute('data-k'); PW.sel = {}; pwDraw(); $('.t3-b').scrollIntoView({ block: 'start' }); window.scrollBy(0, -12); }; });
+  $('#pwr').onclick = function () { pwGo('atur'); };
   var bisa = PW.st === 'belum' || PW.st === 'kerja';
   function list() {
     var q = $('#pwq') ? $('#pwq').value.trim().toLowerCase() : '', L = G[PW.st].filter(function (r) { return !q || r.nama.toLowerCase().indexOf(q) >= 0; });
@@ -4246,6 +4304,7 @@ function hdrRefresh() {
   var av = $('#hu .av'), nm = $('#hu b');
   if (av) av.innerHTML = hdrAv();
   if (nm) nm.textContent = S.user.nama;
+  if (isPengawas() && $('#t3av')) { $('#t3av').innerHTML = hdrAv(); $('#t3n').textContent = 'Halo, ' + S.user.nama + '!'; $('.t3-r').textContent = (S.prof && S.prof.jabatan) || 'Pengawas Lapangan'; }
 }
 function profSync() {
   api('apiProfilSaya').then(function (r) {
