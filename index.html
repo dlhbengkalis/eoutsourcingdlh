@@ -3630,31 +3630,10 @@ function aRekap() {
     $('#res').innerHTML = '<div class="empty">Menghitung…</div>';
     api('apiRekap', f.ym, f.bidang, f.kategori, f.tt).then(function (r) {
       res = r;
-      $('#res').innerHTML = '<div id="rkt"></div>' +
-        '<div class="card mt"><div class="row"><h3 style="margin:0">Volume pekerjaan</h3><span class="spacer"></span><button class="btn btn-sm" id="exvx">' + ic('download') + ' XLSX</button><button class="btn btn-sm" id="prv">' + ic('printer') + ' Cetak</button></div><div id="vol"><div class="empty">Menghitung…</div></div></div>' +
-        '<div class="card mt"><div class="row"><h3 style="margin:0">Ringkasan harian (otomatis)</h3><span class="spacer"></span><button class="btn btn-sm" id="exrx">⬇ XLSX</button></div><div id="rkh"><div class="empty">Memuat…</div></div></div>';
-      // tabel rekap dibatasi 6 baris per halaman agar kartu Volume pekerjaan dan Ringkasan harian terlihat di layar utama
+      $('#res').innerHTML = '<div id="rkt"></div>';
       ptbl('#rkt', 'rekap', H.map(function (h, i) { return i >= 5 ? '#' + h : h; }), rowsOf().map(function (r2) {
         return '<tr>' + r2.map(function (c, i) { return '<td' + (i >= 5 ? ' class="num"' : '') + '>' + esc(c) + '</td>'; }).join('') + '</tr>';
-      }), 'Tidak ada tenaga aktif pada filter ini.', null, 6);
-      api('apiRingkasan', r.periode).then(function (rr) {
-        var RH = ['Tanggal', 'Aktif', 'Hadir', 'Terlambat', 'Izin', 'Sakit', 'Dinas', 'Alpha', 'Laporan', 'Nama alpha'];
-        var rv = rr.rows.map(function (x) { return [x.tanggal, x.aktif, x.hadir, x.terlambat, x.izin, x.sakit, x.dinas || 0, x.alpha, x.laporan, x.nama_alpha]; });
-        $('#rkh').innerHTML = tbl(RH.map(function (h, i) { return i >= 1 && i <= 8 ? '#' + h : h; }), rv.map(function (r2) {
-          return '<tr>' + r2.map(function (c, i) { return '<td' + (i >= 1 && i <= 8 ? ' class="num"' : '') + '>' + esc(c) + '</td>'; }).join('') + '</tr>';
-        }), 'Belum ada ringkasan harian. Aktifkan trigger harian lewat menu e-Outsourcing di Google Sheets.');
-        $('#exrx').onclick = function () { downloadXlsx('ringkasan_harian_' + rr.periode + '.xlsx', 'Ringkasan', RH, rv); };
-      }).catch(function (e3) { $('#rkh').innerHTML = '<div class="empty">' + esc(e3.message) + '</div>'; });
-      api('apiRekapVolume', f.ym, f.bidang, f.kategori, f.tt).then(function (vv) {
-        var VH = ['No', 'Jenis pekerjaan', 'Satuan', 'Jumlah laporan', 'Total volume'];
-        var vr = vv.rows.map(function (x, i) { return [i + 1, x.jenis, x.satuan, x.laporan, x.total]; });
-        $('#vol').innerHTML = tbl(VH.map(function (h, i) { return i >= 3 ? '#' + h : h; }), vr.map(function (r2) {
-          return '<tr>' + r2.map(function (c, i) { return '<td' + (i >= 3 ? ' class="num"' : '') + '>' + esc(c) + '</td>'; }).join('') + '</tr>';
-        }), 'Belum ada laporan yang memuat volume pada periode ini.') +
-          '<small class="muted">' + vv.tanpa_volume + ' dari ' + vv.laporan_disetujui + ' laporan belum memuat volume.</small>';
-        $('#exvx').onclick = function () { downloadXlsx('volume_pekerjaan_' + vv.periode + '.xlsx', 'Volume', VH, vr); };
-        $('#prv').onclick = function () { printDoc('Rekapitulasi Volume Pekerjaan Tenaga Outsourcing', 'Periode ' + blnId(vv.periode) + filt(), VH, vr, vv.meta, true); };
-      }).catch(function (e2) { $('#vol').innerHTML = '<div class="empty">' + esc(e2.message) + '</div>'; });
+      }), 'Tidak ada tenaga aktif pada filter ini.');
     }).catch(onErr);
   }
   autoFilter(load);
