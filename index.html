@@ -2881,7 +2881,7 @@ function tenagaPreview(t) {
     '<span class="tp-pill"><i class="' + (tStatus(t) === 'Aktif' ? 'ok' : tStatus(t) === 'Tidak aktif' ? 'bad' : 'wt') + '"></i>' + esc(tStatus(t)) + '</span></div>' +
     '<div class="tp-l">' + kvr('Nama', t.nama) + kvr('NIK', t.no_nik) + kvr('Tempat, tanggal lahir', ttl) + kvr('Kategori', t.kategori) + kvr('Bidang', t.bidang) + kvr('Tempat tugas', t['Tempat Tugas']) + '</div></div>' +
     '<div class="tp-sec">Data lainnya</div>' +
-    '<div class="tp-g">' + kvr('Lokasi kerja', t.lokasi_kerja) + kvr('No. ID', t.no_id) + kvr('Jenis kelamin', jk) + kvr('Pendidikan', t.pddk) + kvr('No. HP', t.no_hp) + '</div>' +
+    '<div class="tp-g">' + kvr('No. ID', t.no_id) + kvr('Jenis kelamin', jk) + kvr('Pendidikan', t.pddk) + kvr('No. HP', t.no_hp) + '</div>' +
     '<div class="tp-g one">' + kvr('Alamat', alamat) + '</div>' +
     (isKepala() ? '<div class="row mt"><span class="spacer"></span><button class="btn btn-sm" id="tp-k">Kembali</button>' + (tStatus(t) === 'Menunggu otorisasi' && t.status !== 'Nonaktif' ? '<button class="btn btn-primary btn-sm" id="tp-o">Otorisasi tenaga ini</button>' : '') + '</div>' : '') +
     (isSuper() ? '<div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" id="tp-e">' + ic('edit') + ' Ubah</button><button class="btn btn-sm" id="tp-r">' + ic('key') + ' Reset PIN</button><span class="spacer"></span><button class="btn btn-sm btn-danger" id="tp-d">' + ic('trash') + ' Hapus</button></div>' : ''), { wide: true });
