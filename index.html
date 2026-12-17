@@ -130,7 +130,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 /* misc */
 #toasts{position:fixed;top:12px;left:0;right:0;z-index:100;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 12px}
 .toast{background:#0f1d44;color:#fff;padding:10px 16px;border-radius:10px;max-width:480px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
-.toast.err{background:var(--danger)}.toast.ok{background:var(--p)}
+.toast.err{background:var(--danger)}.toast.tunda{background:#8a5300}.toast.ok{background:var(--p)}
 #loading{position:fixed;inset:0;background:rgba(255,255,255,.75);z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-weight:600}
 .spin{width:38px;height:38px;border:4px solid #c9d8f6;border-top-color:var(--p);border-radius:50%;animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -593,6 +593,10 @@ body{background:#dfe7f5}
 .t2-btn.red{background:#fde8eb;color:#c22c43}
 .t2-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .t2-q{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:14px;z-index:25;border:0;border-radius:99px;background:#fff8e1;color:#7a4b00;font:inherit;font-size:11.5px;font-weight:700;padding:6px 11px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.t2-q.off{background:#e8eaed;color:#30363d}.t2-q.on{background:#e6f4ea;color:#14532d}.t2-q.bad{background:#b3261e;color:#fff}
+#app.admin>.t2-q{top:auto;bottom:calc(env(safe-area-inset-bottom) + 76px)}
+.qp-s{border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#e6f4ea;color:#14532d;font-size:13px}.qp-s b{display:block;font-size:14px}.qp-s.off{background:#fff1e0;color:#7a3d00}
+.qp-i{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:8px}.qp-i>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px}.qp-i p{margin:6px 0;font-size:13px;overflow-wrap:anywhere}.qp-i .qp-g{color:var(--danger)}
 .t2-seg{display:flex;background:#e6ecf8;border-radius:15px;padding:4px;margin-bottom:12px}
 .t2-seg button{flex:1;border:0;background:transparent;padding:9px;border-radius:12px;font:inherit;font-weight:700;font-size:13px;color:var(--t-mu);cursor:pointer}
 .t2-seg button.on{background:#fff;color:var(--t-blue);box-shadow:0 2px 8px rgba(12,31,77,.1)}
@@ -1485,7 +1489,9 @@ button.t3-av{padding:0;font-family:inherit;cursor:pointer}
   <div id="toasts"></div>
   <div id="loading" class="hidden"><div class="spin"></div><div id="loadingMsg">Memuat…</div></div>
 <script src="config.js"></script>
-<script src="supa.js"></script>
+<script src="lokal.js?v=101"></script>
+<script src="supa.js?v=101"></script>
+<script src="data.js?v=101"></script>
 <script>
 (function () {
 'use strict';
@@ -1531,7 +1537,8 @@ var RD = { apiAdminDashboard: 1, apiTenagaList: 1, apiPresensiList: 1, apiLapora
 var RW = /(Simpan|Hapus|Import|ResetPin|Verif|Koreksi|Kunci|Ganti|Login|Logout|Kosongkan|Otorisasi|Tinjau)/;
 var RC = {}, RFRESH = {};
 function apiRaw(fn, args, tried) {
-  return call.apply(null, [fn, S.token].concat(args)).catch(function (e) {
+  return call.apply(null, [fn, S.token].concat(args)).then(function (v) { K.setNet(true); return v; }, function (e) {
+    K.setNet(!e.net);
     if (e.code === 'AUTH') { logout(true, e.message); }
     // pembacaan data: coba ulang otomatis sekali bila koneksi ke server gagal sesaat
     if (e.net && RD[fn] && !tried && S.token) return new Promise(function (r) { setTimeout(r, 1200); }).then(function () { return apiRaw(fn, args, true); });
@@ -1576,7 +1583,7 @@ function rwGet(ym, cb) {
   if (c && Date.now() - c.t < 30000) return Promise.resolve();
   var p = RWP[ym]; // permintaan yang sedang berjalan dipakai bersama (prefetch + klik menu tidak menggandakan panggilan)
   if (!p) {
-    p = RWP[ym] = apiRaw('apiRiwayat', [ym]).then(function (d) {
+    p = RWP[ym] = K.denganSalinan('riw', ym, function () { return apiRaw('apiRiwayat', [ym]); }, { presensi: [], laporan: [] }).then(function (d) {
       RWC[ym] = { t: Date.now(), j: JSON.stringify(d) }; delete RWP[ym]; return d;
     }, function (e) { delete RWP[ym]; throw e; });
   }
@@ -1595,79 +1602,24 @@ function toast(msg, type) {
   t.className = 'toast ' + (type || '');
   t.textContent = msg;
   $('#toasts').appendChild(t);
-  setTimeout(function () { t.remove(); }, type === 'err' ? 6000 : 3200);
+  setTimeout(function () { t.remove(); }, type === 'err' || type === 'tunda' ? 6000 : 3200);
 }
-function onErr(e) { toast(e.message || String(e), 'err'); }
+function onErr(e) { if (e && e.simpan) { openModal('Data belum tersimpan', '<div class="warnbox">' + esc(e.message) + '</div>'); return; } toast(e.message || String(e), 'err'); }
 
 /* ============================================================
  * Antrean kirim ulang (offline / sinyal lemah) — khusus tenaga
  * ========================================================== */
-var Q = { busy: false, timer: null, mem: [], bound: false };
-var QMSG = 'Tidak ada koneksi. Data disimpan di perangkat dan akan dikirim otomatis saat sinyal kembali (presensi akan ditandai agar diperiksa admin).';
-function qKey() { return 'eo_q_' + ((S.user && (S.user.no_id || (isPengawas() ? 'pw_' + S.user.username : ''))) || ''); }
-function qLoad() { try { var r = localStorage.getItem(qKey()); return r ? JSON.parse(r) : []; } catch (e) { return Q.mem.slice(); } }
-function qSave(l) { Q.mem = l.slice(); try { localStorage.setItem(qKey(), JSON.stringify(l)); } catch (e) { /* tetap tersimpan di memori halaman */ } }
-function qInd() {
-  var b = $('#qind'); if (!b) return;
-  var n = qLoad().length;
-  b.classList.toggle('hidden', !n);
-  b.textContent = '⏳ ' + n + ' tertunda';
-}
-function qAdd(fn, payload) {
-  var l = qLoad();
-  if (l.length >= 10) throw new Error('Antrean penuh (10 data). Hubungkan ke internet, lalu kirim ulang.');
-  l.push({ fn: fn, payload: payload, at: Date.now() });
-  qSave(l);
-  qInd();
-}
-function qShift() { var l = qLoad(); l.shift(); qSave(l); }
-// kirim sekarang; bila gagal karena jaringan, simpan ke antrean
-function sendOrQueue(fn, payload) {
-  return api(fn, payload).then(function (r) { return { done: true, r: r }; }, function (e) {
-    if (!e.net) throw e;
-    payload.offline = true;
-    qAdd(fn, payload);
-    return { done: false };
-  });
-}
-function qFlush() {
-  if (Q.busy || !(S.role === 'tenaga' || isPengawas()) || !S.token || !qLoad().length) { qInd(); return Promise.resolve(); }
-  Q.busy = true;
-  var sent = 0, rejected = [];
-  function next() {
-    var l = qLoad();
-    if (!l.length) return Promise.resolve();
-    var it = l[0];
-    return api(it.fn, it.payload).then(function (r) { sent++; qShift(); if (it.fn === 'apiReguPresensi' && r.gagal.length) pwHasil(r); return next(); }, function (e) {
-      if (e.net || e.code === 'AUTH' || e.code === 'MUSTCHANGE') return null; // coba lagi nanti
-      rejected.push((it.fn !== 'apiLaporanSimpan' ? 'Presensi ' + (it.payload.aksi || '') : 'Laporan') + ': ' + e.message);
-      qShift();
-      return next();
-    });
-  }
-  return next().then(function () {
-    Q.busy = false; qInd();
-    if (sent) toast(sent + ' data tertunda berhasil dikirim.', 'ok');
-    rejected.forEach(function (m) { toast('Ditolak server — ' + m, 'err'); });
-    if (isPengawas()) { if ((sent || rejected.length) && S.token && PW.pg === 'regu' && !$('.modal-bg')) pwGo('regu'); return; }
-    if (sent && S.token) return refreshToday().then(function () { if (tPage === 'home') tHome(); else if (tPage === 'lap') tLaporan(); });
-  }).catch(function () { Q.busy = false; qInd(); });
-}
-function qStart() {
-  qInd();
-  if (!Q.bound) { Q.bound = true; window.addEventListener('online', function () { qFlush(); }); }
-  if (Q.timer) clearInterval(Q.timer);
-  Q.timer = setInterval(qFlush, 45000);
-  qFlush();
-}
+var K = window.EOK({ $: $, $$: $$, esc: esc, S: S, toast: toast, api: api, apiRaw: apiRaw, busy: busy, loading: loading, onErr: onErr, openModal: openModal, ask: ask, LOGO: LOGO, nv: nv, ic: ic, ptbl: ptbl, downloadXlsx: downloadXlsx, isPengawas: isPengawas, pwHasil: pwHasil, boot: boot, masuk: masuk, terapkan: terapkan, segarkan: segarkan, logout: logout });
+var QMSG = K.QMSG, qLoad = K.qLoad, qInd = K.qInd, qFlush = K.qFlush, qStart = K.qStart, sendOrQueue = K.sendOrQueue;
 
 /* ============================================================
  * Peran admin
  * ========================================================== */
-function peran() { return (S.user && S.user.peran) || 'SUPER'; }
+// tolak bawaan: peran kosong / tidak dikenal tidak mendapat hak apa pun (server juga menolaknya)
+function peran() { var p = S.user && S.user.peran; return ['SUPER', 'VERIFIKATOR', 'VIEWER', 'KEPALA', 'PENGAWAS'].indexOf(p) >= 0 ? p : ''; }
 function isSuper() { return peran() === 'SUPER'; }
 function isKepala() { return peran() === 'KEPALA'; }
-function canVerif() { return peran() !== 'VIEWER' && peran() !== 'KEPALA' && peran() !== 'PENGAWAS'; }
+function canVerif() { return peran() === 'SUPER' || peran() === 'VERIFIKATOR'; }
 
 /* ============================================================
  * Modal
@@ -1852,28 +1804,62 @@ function renderLogin(msg) {
 
 function stopAll() { if (clockTimer) clearInterval(clockTimer); clockTimer = null; $$('.modal-bg').forEach(function (m) { m.remove(); }); }
 
-function logout(silent, msg) {
-  var t = S.token;
-  if (t && !silent) call('apiLogout', t);
-  if (Q.timer) { clearInterval(Q.timer); Q.timer = null; }
+function logout(silent, msg, ya) {
+  var t = S.token, n = qLoad().length;
+  if (!silent && !ya && n) { ask(n + ' data belum terkirim. Data tetap tersimpan di perangkat ini dan baru dikirim setelah Anda login lagi dengan akun yang sama. Tetap keluar?', 'Keluar', true).then(function (y) { if (y) logout(silent, msg, true); }); return; }
+  if (silent && n) msg = (msg || '') + ' ' + n + ' data yang belum terkirim tetap tersimpan dan dikirim setelah login.';
+  if (t && !silent) call('apiLogout', t); else if (window.EO_LUPA) window.EO_LUPA();
+  K.qStop(); K.hapusSnap(); FP = '';
   S.token = null; S.user = null; S.tenaga = null; FC = {}; RWC = {}; RC = {}; FPOK = false;
   store('eo2_token', null);
   renderLogin(msg);
 }
 
-function boot(pre) {
-  var first = pre ? Promise.resolve(pre) : busy(function () { return api('apiBootstrap'); });
-  return first.then(function (d) {
-    S.role = d.role; S.user = d.user; S.cfg = d.cfg; S.off = d.serverMs - Date.now(); S.tanggal = d.tanggal;
-    S.presensi = d.presensi || null; S.laporan = d.laporan || []; S.opsi = d.opsi || {};
-    if (d.dash) RC['apiAdminDashboard|[]'] = { t: Date.now(), j: JSON.stringify(d.dash), pg: 'dash' }; // dashboard langsung tampil, tanpa panggilan tambahan
-    if (S.user.wajib_ganti) { forceChange(); return; } // wajib ganti PIN/password dulu, baru tampilan dimuat
-    if (isPengawas()) { renderPengawas(); profSync(); } else if (S.role === 'admin') { renderAdmin(); profSync(); } else {
+function terapkan(d) {
+  S.role = d.role; S.user = d.user; S.cfg = d.cfg; S.off = d.serverMs - Date.now(); S.tanggal = d.tanggal;
+  S.presensi = d.presensi || null; S.laporan = d.laporan || []; S.opsi = d.opsi || {};
+}
+// tampilkan aplikasi untuk akun ini; offline = memakai profil, hak akses, dan jadwal terakhir dari perangkat
+function masuk(d, offline) {
+  terapkan(d); K.Q.snap = !!offline;
+  if (d.role !== 'tenaga' && !(d.role === 'admin' && peran())) { logout(true, 'Akun ini belum memiliki peran yang sah. Hubungi admin utama.'); return Promise.resolve(); }
+  if (offline) {
+    S.tanggal = dateIso();
+    var lintas = t2Min(S.cfg.jam_pulang) < t2Min(S.cfg.jam_masuk), p = S.presensi;
+    if (p && p.tanggal !== S.tanggal && !(lintas && !p.jam_pulang)) S.presensi = null;
+    S.laporan = [];
+  }
+  if (d.dash) RC['apiAdminDashboard|[]'] = { t: Date.now(), j: JSON.stringify(d.dash), pg: 'dash' }; // dashboard langsung tampil, tanpa panggilan tambahan
+  if (S.user.wajib_ganti) { forceChange(); return Promise.resolve(); } // wajib ganti PIN/password dulu, baru tampilan dimuat
+  return Promise.all([K.qMuat(), fpMuat()]).then(function () {
+    if (isPengawas()) { renderPengawas(); if (!offline) profSync(); } else if (S.role === 'admin') { renderAdmin(); profSync(); qStart(); } else {
       renderTenaga();
       // isi cache riwayat bulan ini di latar belakang (jeda acak singkat agar tidak menumpuk saat banyak yang login bersamaan)
-      setTimeout(function () { if (S.token) rwGet(dateIso().substr(0, 7), function () {}).catch(function () {}); }, 300 + Math.random() * 1200);
+      if (!offline) setTimeout(function () { if (S.token) rwGet(dateIso().substr(0, 7), function () {}).catch(function () {}); }, 300 + Math.random() * 1200);
     }
-  }).catch(function (e) { if (e.code !== 'AUTH') { onErr(e); renderLogin(); } });
+    if (window.EO_SESI_SEMENTARA) toast('Penyimpanan perangkat tidak dapat dipakai. Anda perlu login lagi setelah aplikasi ditutup.', 'err');
+  });
+}
+// gambar ulang halaman yang sedang dibuka setelah antrean terkirim
+function segarkan() {
+  if (isPengawas()) { if (PW.pg === 'regu' && !$('.modal-bg')) pwGo('regu'); return; }
+  if (S.role === 'tenaga') return refreshToday().then(function () { RWC = {}; if ($('.modal-bg')) return; if (tPage === 'home') tHome(); else if (tPage === 'lap') tLaporan(); });
+}
+function boot(pre) {
+  if (pre) { K.simpanSnap(pre); return masuk(pre).catch(onErr); }
+  return K.bacaSnap().then(function (snap) {
+    var pakai = snap && (snap.role === 'tenaga' || snap.user.peran === 'PENGAWAS'), tm;
+    // sinyal sangat lemah: bila 8 detik tanpa jawaban, buka dulu dari data di perangkat
+    var lambat = new Promise(function (_, no) { if (pakai) tm = setTimeout(function () { var e = new Error('Koneksi ke server gagal.'); e.net = true; no(e); }, 8000); });
+    return busy(function () { return Promise.race([api('apiBootstrap'), lambat]); }).then(function (d) { clearTimeout(tm); K.simpanSnap(d); return masuk(d); }, function (e) {
+      clearTimeout(tm);
+      if (e.code === 'AUTH') return;
+      if (!e.net) { onErr(e); renderLogin(); return; }
+      K.Q.off = true;
+      if (pakai) return masuk(snap, true).then(function () { toast('Tidak ada koneksi. Aplikasi dibuka dengan data terakhir di perangkat.'); });
+      K.layarTunggu(snap);
+    });
+  }).catch(onErr);
 }
 
 function forceChange() {
@@ -1906,10 +1892,16 @@ function t2Hour() {
   catch (e) { return srvDate().getHours(); }
 }
 function t2Greet() { var h = t2Hour(); return h < 11 ? 'Selamat pagi' : (h < 15 ? 'Selamat siang' : (h < 18 ? 'Selamat sore' : 'Selamat malam')); }
-/* foto profil: disimpan di perangkat ini (localStorage), dipotong persegi (isi penuh kotak) dan dikecilkan 256px */
+/* foto profil: salinan terenkripsi di perangkat ini, dipotong persegi (isi penuh kotak) dan dikecilkan 256px */
 function fpKey() { return 'eo_fp_' + ((S.user && (S.user.no_id || S.user.nama)) || ''); }
-function fpGet() { try { return localStorage.getItem(fpKey()) || ''; } catch (e) { return ''; } }
-function fpSet(v) { try { localStorage.setItem(fpKey(), v); return true; } catch (e) { return false; } }
+var FP = '';
+function fpGet() { return FP; }
+function fpSet(v) { FP = v; EOL.simpan('foto', { k: fpKey(), v: v }).catch(function () {}); }
+function fpMuat() {
+  FP = ''; if (S.role !== 'tenaga') return Promise.resolve();
+  var lama = store(fpKey()); if (lama) { fpSet(lama); store(fpKey(), null); return Promise.resolve(); }
+  return EOL.ambil('foto').then(function (x) { if (x && x.k === fpKey()) FP = x.v; });
+}
 var FPOK = false;
 /* foto profil disimpan di data pribadi tenaga (server); salinan lokal hanya cache. Foto lama yang baru ada di perangkat diunggah sekali. */
 function fpSync() {
@@ -1941,8 +1933,20 @@ function fpResize(file, cb) {
 function jn(v) { v = String(v == null ? '' : v).trim(); return v === '-' ? '' : v; }
 function t2Ini(n) { return esc(String(n || '?').trim().charAt(0).toUpperCase() || '?'); }
 function t2Min(s) { var a = String(s || '').split(':'); return a.length > 1 && !isNaN(+a[0]) ? (+a[0]) * 60 + (+a[1]) : null; }
+function pView() {
+  var p = S.presensi, h = dateIso();
+  qLoad().forEach(function (x) {
+    var q = x.payload; if (x.fn !== 'apiPresensi') return;
+    var t = new Date(q.tsKlien), tg = new Intl.DateTimeFormat('en-CA', tzOpt({ year: 'numeric', month: '2-digit', day: '2-digit' })).format(t), jam = new Intl.DateTimeFormat('en-GB', tzOpt({ hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })).format(t);
+    if (tg !== h && !(q.aksi === 'MASUK' && t2Min(S.cfg.jam_pulang) < t2Min(S.cfg.jam_masuk) && srvDate() - t < 57600000)) return;
+    if (q.aksi === 'MASUK') p = { tanggal: tg, jenis: 'HADIR', jam_masuk: jam, jam_pulang: '', status: 'Tertunda', flag: '' };
+    else if (q.aksi === 'PULANG') p = Object.assign({ jenis: 'HADIR', jam_masuk: '', status: 'Tertunda' }, p || {}, { jam_pulang: jam });
+    else p = { tanggal: tg, jenis: q.aksi, status: 'Tertunda', ket: q.ket };
+  });
+  return p;
+}
 function t2State() {
-  var p = S.presensi;
+  var p = pView();
   return !p ? 'belum' : (p.jenis !== 'HADIR' ? 'izin' : (p.jam_pulang ? 'selesai' : 'masuk'));
 }
 function t2Head(inner) { return '<div class="t2-head">' + inner + '</div>'; }
@@ -1959,8 +1963,6 @@ function t2Fab() {
 }
 function t2FabGo() {
   var st = t2State();
-  var pend = qLoad().filter(function (x) { return x.fn === 'apiPresensi'; });
-  if (pend.length) { toast('Presensi ' + pend[0].payload.aksi + ' masih menunggu terkirim.'); return; }
   if (st === 'belum') absenForm('MASUK');
   else if (st === 'masuk') absenForm('PULANG');
   else toast(st === 'selesai' ? 'Presensi hari ini sudah lengkap.' : 'Presensi hari ini sudah tercatat.');
@@ -1983,7 +1985,7 @@ function renderTenaga() {
   startClock();
   tGo('home');
   fpSync();
-  $('#qind').onclick = function () { toast('Mencoba mengirim…'); qFlush(); };
+  $('#qind').onclick = K.qPanel;
   qStart();
 }
 
@@ -2016,7 +2018,7 @@ function izinPilih() {
   $$('[data-p3]', m.el).forEach(function (b) { b.onclick = function () { m.close(); izinForm(b.getAttribute('data-p3')); }; });
 }
 function tHome() {
-  var p = S.presensi;
+  var p = pView();
   var state = t2State();
   var jm = S.cfg.jam_masuk || '', jp = S.cfg.jam_pulang || '';
   var inT = p && p.jam_masuk ? p.jam_masuk.substr(0, 5) : '--:--';
@@ -2032,9 +2034,10 @@ function tHome() {
   if (p && p.flag) h += '<div class="warnbox">⚠️ ' + esc(p.flag) + '</div>';
   var pend = qLoad().filter(function (x) { return x.fn === 'apiPresensi'; });
   if (pend.length) {
-    h += '<div class="warnbox">⏳ Presensi <b>' + esc(pend[0].payload.aksi) + '</b> belum terkirim (tidak ada koneksi). Data tersimpan di perangkat dan dikirim otomatis saat sinyal kembali. Jangan hapus data browser atau menghapus aplikasi sebelum terkirim.</div>' +
+    h += '<div class="warnbox">⏳ Presensi <b>' + esc(pend.map(function (x) { return x.payload.aksi; }).join(' dan ')) + '</b> tersimpan di perangkat tetapi belum terkirim. Dikirim otomatis saat sinyal kembali. Jangan hapus data browser atau aplikasi sebelum terkirim.</div>' +
       '<button class="t2-btn" id="qnow">Kirim sekarang</button>';
-  } else if (state === 'belum' || state === 'masuk') {
+  }
+  if (state === 'belum' || state === 'masuk') {
     h += '<div class="t3-b"><button class="pri" data-a="' + (state === 'belum' ? 'MASUK">' + nv('cam') + 'Absen masuk' : 'PULANG">' + nv('cam') + 'Absen pulang') + '</button>' + (state === 'belum' ? '<button data-a="PILIH">Izin / sakit</button>' : '') + '</div>';
   } else if (state === 'selesai') {
     h += '<div class="t2-card t2-done"><span class="gi">' + nv('chk') + '</span><div><b>Presensi hari ini lengkap</b><small>Terima kasih atas kerja Anda.</small></div></div>';
@@ -2047,13 +2050,13 @@ function tHome() {
   $$('[data-a]', v).forEach(function (b) {
     b.onclick = function () { var a = b.getAttribute('data-a'); if (/^(IZIN|SAKIT|CUTI|DINAS)$/.test(a)) izinForm(a); else if (a === 'PILIH') izinPilih(); else absenForm(a); };
   });
-  if ($('#qnow', v)) $('#qnow', v).onclick = function () { toast('Mencoba mengirim…'); qFlush(); };
+  if ($('#qnow', v)) $('#qnow', v).onclick = function () { toast('Mencoba mengirim…'); qFlush(true); };
   lencanaIsi();
   t2Fab();
 }
 
 function refreshToday() {
-  return api('apiBootstrap').then(function (d) { S.presensi = d.presensi || null; S.laporan = d.laporan || []; S.off = d.serverMs - Date.now(); });
+  return api('apiBootstrap').then(function (d) { K.simpanSnap(d); S.presensi = d.presensi || null; S.laporan = d.laporan || []; S.off = d.serverMs - Date.now(); });
 }
 
 function izinForm(aksi) {
@@ -2063,7 +2066,7 @@ function izinForm(aksi) {
   $('#iz', m.el).onsubmit = function (e) {
     e.preventDefault();
     busy(function () { return sendOrQueue('apiPresensi', { aksi: aksi, ket: formVals(m.el).ket, tsKlien: srvDate().getTime() }); }, 'Mengirim…')
-      .then(function (x) { m.close(); if (x.done) { S.presensi = x.r.presensi; toast('Tercatat.', 'ok'); } else toast(QMSG, 'ok'); tHome(); })
+      .then(function (x) { m.close(); if (x.done) { S.presensi = x.r.presensi; toast('Tercatat.', 'ok'); } else toast(QMSG, 'tunda'); tHome(); })
       .catch(onErr);
   };
 }
@@ -2236,7 +2239,7 @@ function absenForm(aksi) {
       return sendOrQueue('apiPresensi', { aksi: aksi, lat: g.lat, lng: g.lng, akurasi: g.accuracy, foto: data, foto_ts: st.ts, tsKlien: srvDate().getTime() });
     }, 'Mengirim presensi…').then(function (x) {
       gps.stop(); m.close();
-      if (x.done) { S.presensi = x.r.presensi; S.off = x.r.serverMs - Date.now(); toast('Presensi berhasil dicatat.', 'ok'); } else toast(QMSG, 'ok');
+      if (x.done) { S.presensi = x.r.presensi; S.off = x.r.serverMs - Date.now(); toast('Presensi berhasil dicatat.', 'ok'); } else toast(QMSG, 'tunda');
       tHome();
     }).catch(onErr);
   };
@@ -2258,7 +2261,9 @@ function tLaporan() {
     if (!ll || tPage !== 'lap') return;
     var hari = d.laporan.filter(function (l) { return l.tanggal === today; });
     var lain = d.laporan.filter(function (l) { return l.tanggal !== today; });
+    var tunggu = qLoad().filter(function (x) { return x.fn === 'apiLaporanSimpan'; });
     ll.innerHTML = '<button class="t2-btn pri" id="nw" style="margin:0 0 4px">' + nv('lap') + 'Buat laporan</button>' +
+      (tunggu.length ? '<div class="t2-sh">Belum terkirim<span>' + tunggu.length + '</span></div>' + tunggu.map(function (x) { return '<div class="t2-card t2-mini">⏳ ' + esc(x.payload.uraian) + '</div>'; }).join('') : '') +
       '<div class="t2-sh">Laporan hari ini<span>' + hari.length + '</span></div>' +
       (hari.length ? hari.map(function (l) { return lapRow(l, 'lap'); }).join('') : '<div class="t2-card t2-mini">Belum ada laporan hari ini.</div>') +
       (lain.length ? '<div class="t2-sh">Laporan bulan ini sebelumnya<span>' + lain.length + '</span></div>' + lain.map(function (l) { return lapRow(l, 'lap'); }).join('') : '');
@@ -2340,9 +2345,9 @@ function laporanForm(ex) {
       if (pos) lines.push(pos.lat.toFixed(6) + ', ' + pos.lng.toFixed(6));
       return stamp(c, lines);
     });
-    var payload = { uid: Date.now().toString(36) + Math.random().toString(36).substr(2, 8), tsKlien: srvDate().getTime(), id: ex ? ex.id : '', jenis_pekerjaan: ex ? (ex.jenis_pekerjaan || '-') : '-', uraian: v.uraian, volume: v.volume, satuan: v.satuan, fotos: fotos, lat: pos ? pos.lat : '', lng: pos ? pos.lng : '' };
+    var payload = { uid: Date.now().toString(36) + Math.random().toString(36).substr(2, 8), tsKlien: srvDate().getTime(), id: ex ? ex.id : '', dasar: ex ? ex.diubah || '' : '', jenis_pekerjaan: ex ? (ex.jenis_pekerjaan || '-') : '-', uraian: v.uraian, volume: v.volume, satuan: v.satuan, fotos: fotos, lat: pos ? pos.lat : '', lng: pos ? pos.lng : '' };
     busy(function () { return sendOrQueue('apiLaporanSimpan', payload); }, 'Mengirim laporan…')
-      .then(function (x) { gps.stop(); m.close(); toast(x.done ? 'Laporan tersimpan.' : 'Tidak ada koneksi. Laporan disimpan di perangkat dan dikirim otomatis saat sinyal kembali.', 'ok'); return x.done ? refreshToday() : null; })
+      .then(function (x) { gps.stop(); m.close(); toast(x.done ? 'Laporan tersimpan.' : QMSG, x.done ? 'ok' : 'tunda'); return x.done ? refreshToday() : null; })
       .then(function () { if (tPage === 'lap') tLaporan(); else tHome(); })
       .catch(onErr);
   };
@@ -2602,7 +2607,7 @@ function renderPengawas() {
   $('#app').innerHTML = '<button class="t2-q hidden" id="qind" title="Ketuk untuk mencoba kirim sekarang"></button><div class="container" id="view"></div><nav class="bottomnav t2-nav">' +
     [['regu', 'pres', 'Presensi'], ['atur', 'ten', 'Regu saya'], ['akun', 'user', 'Profil']].map(function (n) { return '<button data-p="' + n[0] + '">' + nv(n[1]) + '<span>' + n[2] + '</span></button>'; }).join('') + '</nav>';
   $$('.bottomnav button[data-p]').forEach(function (b) { b.onclick = function () { var p = b.getAttribute('data-p'); if (p === 'akun') profilModal(); else pwGo(p); }; });
-  $('#qind').onclick = function () { toast('Mencoba mengirim…'); qFlush(); };
+  $('#qind').onclick = K.qPanel;
   startClock();
   pwGo('regu');
   qStart();
@@ -2621,21 +2626,22 @@ function pwErr(no, e, ulang) {
 /* aksi yang masih menunggu sinyal, agar anggota yang sama tidak dikirim dua kali */
 function pwTunda() {
   var o = {};
-  qLoad().forEach(function (x) { if (x.fn === 'apiReguPresensi') x.payload.ids.forEach(function (i) { o[i] = x.payload.aksi; }); });
+  qLoad().forEach(function (x) { if (x.fn === 'apiReguPresensi') x.payload.ids.forEach(function (i) { (o[i] = o[i] || {})[x.payload.aksi] = new Intl.DateTimeFormat('en-GB', tzOpt({ hour: '2-digit', minute: '2-digit', hour12: false })).format(new Date(x.payload.tsKlien)); }); });
   return o;
 }
-function pwGrup(r, tunda) {
+function pwGrup(r) {
   var p = r.presensi;
-  if (tunda[r.no_id]) return 'tunda';
   return !p ? 'belum' : p.jenis !== 'HADIR' ? 'izin' : p.jam_pulang ? 'pulang' : 'kerja';
 }
 function pwRegu() {
   var no = PW.no;
   $('#view').innerHTML = t3Page({ judul: 'Presensi regu', av: hdrAv(), nama: 'Halo, ' + S.user.nama + '!', peran: (S.prof && S.prof.jabatan) || 'Pengawas Lapangan', info: [['ten', 'Regu Anda', 'pwi1'], ['chk', 'Menghitung…', 'pwi2']] });
   $('#tb').innerHTML = '<div class="empty">Memuat…</div>';
-  api('apiReguList').then(function (d) {
+  var dariServer = false;
+  K.denganSalinan('regu', null, function () { return api('apiReguList').then(function (d) { dariServer = true; return d; }); }).then(function (d) {
     if (no !== PW.no) return;
-    S.off = d.serverMs - Date.now(); S.tanggal = d.tanggal; PW.rows = d.rows; pwDraw();
+    if (dariServer) { S.off = d.serverMs - Date.now(); S.tanggal = d.tanggal; } else { S.tanggal = dateIso(); d.rows.forEach(function (r) { if (r.presensi && r.presensi.tanggal !== S.tanggal) r.presensi = null; }); }
+    PW.rows = d.rows; pwDraw();
   }).catch(function (e) { pwErr(no, e, function () { pwGo('regu'); }); });
 }
 function pwDraw() {
@@ -2644,12 +2650,19 @@ function pwDraw() {
     tb.innerHTML = t2Empty('ten', 'Regu Anda masih kosong. Pilih dulu petugas yang Anda awasi.') + '<button class="t2-btn pri" id="pwp">Pilih anggota regu</button>';
     $('#pwp').onclick = function () { pwGo('atur'); }; return;
   }
-  PW.rows.forEach(function (r) { G[pwGrup(r, tunda)].push(r); });
+  // yang masih menunggu terkirim ditampilkan pada keadaan barunya, dengan tanda Tertunda
+  var baris = PW.rows.map(function (r) {
+    var a = tunda[r.no_id]; if (!a) return r;
+    var x = Object.assign({}, r), p = r.presensi || { jam_masuk: '', jam_pulang: '' };
+    x.presensi = a.PULANG ? Object.assign({}, p, { jenis: 'HADIR', jam_masuk: a.MASUK || p.jam_masuk, jam_pulang: a.PULANG, status: 'Tertunda' }) : a.MASUK ? { jenis: 'HADIR', jam_masuk: a.MASUK, jam_pulang: '', status: 'Tertunda' } : { jenis: Object.keys(a)[0], status: 'Tertunda', ket: '' };
+    G.tunda.push(r); return x;
+  });
+  baris.forEach(function (r) { G[pwGrup(r)].push(r); });
   $('#pwi1 em').textContent = PW.rows.length + ' anggota'; $('#pwi2 em').textContent = (G.kerja.length + G.pulang.length) + ' sudah hadir';
   tb.className = 'pw-pad';
   tb.innerHTML = '<div class="t2-card pw-stat">' + [['belum', 'Belum'], ['kerja', 'Masuk'], ['pulang', 'Pulang'], ['izin', 'Izin dll']].map(function (x) {
     return '<button type="button" data-s="' + x[0] + '"' + (PW.st === x[0] ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '><b>' + G[x[0]].length + '</b>' + x[1] + '</button>';
-  }).join('') + '</div><div class="t3-b"><button type="button" data-k="belum"' + (PW.st === 'belum' ? ' class="pri"' : '') + '>' + nv('cam') + 'Absen masuk</button><button type="button" data-k="kerja"' + (PW.st === 'kerja' ? ' class="pri"' : '') + '>' + nv('out') + 'Absen pulang</button><button type="button" class="sq" id="pwr" aria-label="Atur regu saya">' + nv('ten') + '</button></div>' + (G.tunda.length ? '<div class="warnbox">⏳ Presensi ' + G.tunda.length + ' anggota belum terkirim karena tidak ada koneksi. Data dikirim otomatis saat sinyal kembali. Jangan keluar atau menghapus data aplikasi sebelum terkirim.</div>' : '') +
+  }).join('') + '</div><div class="t3-b"><button type="button" data-k="belum"' + (PW.st === 'belum' ? ' class="pri"' : '') + '>' + nv('cam') + 'Absen masuk</button><button type="button" data-k="kerja"' + (PW.st === 'kerja' ? ' class="pri"' : '') + '>' + nv('out') + 'Absen pulang</button><button type="button" class="sq" id="pwr" aria-label="Atur regu saya">' + nv('ten') + '</button></div>' + (G.tunda.length ? '<div class="warnbox">⏳ Presensi ' + G.tunda.length + ' anggota tersimpan di perangkat tetapi belum terkirim. Dikirim otomatis saat sinyal kembali. Jangan menghapus data aplikasi sebelum terkirim.</div>' : '') +
     (PW.rows.length > 8 ? '<input type="search" class="pw-q" id="pwq" placeholder="Cari nama" aria-label="Cari nama anggota">' : '') + '<div id="pwl"></div><div id="pwx"></div><div class="pw-act" id="pwa" hidden></div>';
   var kj = akPres(PW.rows.filter(function (r) { return r.presensi; }).map(function (r) { var p = r.presensi; return { nama: r.nama, status: p.status, jam_masuk: p.jam_masuk, jam_pulang: p.jam_pulang, tt: r.tt }; })), sdh = PW.rows.length - G.belum.length;
   $('.pw-stat').insertAdjacentHTML('beforebegin', '<div class="t2-card"><div class="kph"><h3>Kemajuan hari ini</h3><small>' + sdh + ' dari ' + PW.rows.length + ' tercatat</small></div><div class="kl-b" style="margin:0"><i style="width:' + Math.round(sdh * 100 / PW.rows.length) + '%"></i></div></div>');
@@ -2692,7 +2705,7 @@ function pwKirim(m, payload) {
   payload.tsKlien = srvDate().getTime();
   return busy(function () { return sendOrQueue('apiReguPresensi', payload); }, 'Mengirim presensi…').then(function (x) {
     m.close(); PW.sel = {};
-    if (!x.done) { toast(QMSG, 'ok'); qInd(); pwDraw(); return; }
+    if (!x.done) { toast(QMSG, 'tunda'); qInd(); pwDraw(); return; }
     pwHasil(x.r); pwGo('regu');
   });
 }
@@ -3339,8 +3352,9 @@ function drawTenaga() {
   if ($('#add')) $('#add').onclick = function () { tenagaForm(null); };
   if (S.openAdd) { S.openAdd = false; if (isSuper()) tenagaForm(null); }
   var H = ['no_id', 'nama', 'no_nik', 'pddk', 'tpt_lhr', 'tgl_lhr', 'Tanggal Lahir', 'kategori', 'alamat', 'kelurahan_desa', 'kecamatan', 'bidang', 'Tempat Tugas', 'lokasi_kerja', 'jns_kelamin', 'no_hp', 'status'];
-  $('#exx').onclick = function () { downloadXlsx('data_tenaga_outsourcing.xlsx', 'Tenaga', H, filt().map(function (t) { return H.map(function (h) { return t[h]; }); })); };
+  $('#exx').onclick = function () { K.catatEkspor('Data Tenaga', 'EKSPOR', filt().length); downloadXlsx('data_tenaga_outsourcing.xlsx', 'Tenaga', H, filt().map(function (t) { return H.map(function (h) { return t[h]; }); })); };
   $('#prt').onclick = function () {
+    K.catatEkspor('Data Tenaga', 'CETAK', filt().length);
     printDoc('Data Tenaga Outsourcing', 'Dicetak ' + tglId(S.tanggal), ['No', 'No. ID', 'Nama', 'NIK', 'L/P', 'Pendidikan', 'TTL', 'Kategori', 'Bidang', 'Tempat Tugas', 'No. HP'],
       filt().map(function (t, i) { return [i + 1, t.no_id, t.nama, t.no_nik, t.jns_kelamin, t.pddk, t.tpt_lhr + ', ' + (lahirISO(t) ? tglId(lahirISO(t)) : lahirTxt(t)), t.kategori, t.bidang, t['Tempat Tugas'], t.no_hp]; }), {}, false);
   };
@@ -3597,7 +3611,7 @@ function aPresensi() {
     api('apiPresensiList', f).then(function (r) { data = r.rows; draw(r.total); }).catch(onErr);
   }
   function draw(total) {
-    var h = '<div class="row mb"><small class="muted">' + total + ' data' + (total > data.length ? ' (ditampilkan ' + data.length + ' terbaru, persempit filter)' : '') + '</small></div>';
+    var h = '<div class="row mb"><small class="muted">' + total + ' data' + (total > data.length ? ' (ditampilkan ' + data.length + ' terbaru; XLSX dan Cetak memuat semuanya)' : '') + '</small></div>';
     var rowsP = data.map(function (r, i) {
       return '<tr><td>' + esc(tglId(r.tanggal)) + '</td><td><a href="#" data-i="' + i + '" style="color:inherit;text-decoration:none"><b>' + esc(r.nama) + '</b></a></td><td>' + esc(r.bidang) + '</td>' +
         '<td>' + esc(r.jam_masuk ? r.jam_masuk.substr(0, 5) : '-') + '</td><td>' + esc(r.jam_pulang ? r.jam_pulang.substr(0, 5) : '-') + '</td>' +
@@ -3617,11 +3631,12 @@ function aPresensi() {
   if ($('#pm')) $('#pm').onclick = function () { presKoreksi(null, load); };
   var HD = ['tanggal', 'no_id', 'nama', 'kategori', 'bidang', 'tt', 'status', 'jam_masuk', 'lat_masuk', 'lng_masuk', 'akurasi_masuk', 'jarak_masuk', 'jam_pulang', 'lat_pulang', 'lng_pulang', 'akurasi_pulang', 'jarak_pulang', 'flag', 'ket', 'dicatat_oleh'];
   var HN = ['Tanggal', 'No. ID', 'Nama', 'Kategori', 'Bidang', 'Tempat Tugas', 'Status', 'Jam masuk', 'Lat masuk', 'Lng masuk', 'Akurasi masuk', 'Jarak masuk', 'Jam pulang', 'Lat pulang', 'Lng pulang', 'Akurasi pulang', 'Jarak pulang', 'Catatan sistem', 'Keterangan', 'Dicatat pengawas'];
-  $('#exx').onclick = function () { downloadXlsx('presensi_' + f.dari + '_' + f.sampai + '.xlsx', 'Presensi', HN, data.map(function (r) { return HD.map(function (h) { return r[h]; }); })); };
-  // Cetak = hanya data yang sedang tampil sesuai pilihan filter
+  $('#exx').onclick = function () { readFilter(f, 'pres'); K.ekspor({ jenis: 'pres', filter: f, judul: 'Presensi', bentuk: 'EKSPOR', ket: filtTxt(f, 'pres'), urut: uP, baris: function (r) { return HD.map(function (h) { return r[h]; }); }, jadi: function (b) { downloadXlsx('presensi_' + f.dari + '_' + f.sampai + '.xlsx', 'Presensi', HN, b); } }); };
+  // XLSX dan Cetak memuat SELURUH data sesuai filter, bukan hanya yang tampil di halaman
+  function uP(a, b) { var x = a.tanggal + (a.jam_masuk || ''), y = b.tanggal + (b.jam_masuk || ''); return x < y ? 1 : x > y ? -1 : a.nama < b.nama ? -1 : 1; }
   $('#prt').onclick = function () {
-    printDoc('Daftar Presensi Tenaga Outsourcing', filtTxt(f, 'pres'), ['No', 'Tanggal', 'Nama', 'Kategori', 'Bidang', 'Tempat Tugas', 'Masuk', 'Pulang', 'Status'],
-      data.map(function (r, i) { return [i + 1, tglId(r.tanggal), r.nama, r.kategori, r.bidang, r.tt, r.jam_masuk ? r.jam_masuk.substr(0, 5) : '', r.jam_pulang ? r.jam_pulang.substr(0, 5) : '', r.status]; }), {}, false);
+    readFilter(f, 'pres'); K.ekspor({ jenis: 'pres', filter: f, judul: 'Presensi', bentuk: 'CETAK', ket: filtTxt(f, 'pres'), urut: uP, baris: function (r, i) { return [i + 1, tglId(r.tanggal), r.nama, r.kategori, r.bidang, r.tt, r.jam_masuk ? r.jam_masuk.substr(0, 5) : '', r.jam_pulang ? r.jam_pulang.substr(0, 5) : '', r.status]; },
+      jadi: function (b) { printDoc('Daftar Presensi Tenaga Outsourcing', filtTxt(f, 'pres'), ['No', 'Tanggal', 'Nama', 'Kategori', 'Bidang', 'Tempat Tugas', 'Masuk', 'Pulang', 'Status'], b, {}, false); } });
   };
   load();
 }
@@ -3702,7 +3717,7 @@ function aLaporan() {
   function draw(total) {
     var rows = data.slice().sort(function (x, y) { return (x.tanggal + x.waktu) < (y.tanggal + y.waktu) ? 1 : -1; });
     groups = rows;
-    var h = '<div class="row mb"><small class="muted">' + total + ' laporan' + (total > data.length ? ' (ditampilkan ' + data.length + ' terbaru, persempit filter)' : '') + '</small></div>';
+    var h = '<div class="row mb"><small class="muted">' + total + ' laporan' + (total > data.length ? ' (ditampilkan ' + data.length + ' terbaru; XLSX dan Cetak memuat semuanya)' : '') + '</small></div>';
     var rowsL = rows.map(function (r, i) {
       var u = String(r.uraian || ''); if (u.length > 70) u = u.substr(0, 70) + '…';
       return '<tr><td style="white-space:nowrap">' + esc(tglId(r.tanggal)) + '<br><small class="muted">' + esc(String(r.waktu || '').substr(0, 5)) + '</small></td>' +
@@ -3729,12 +3744,12 @@ function aLaporan() {
   autoFilter(load);
   var HD = ['tanggal', 'waktu', 'no_id', 'nama', 'kategori', 'bidang', 'tt', 'uraian', 'volume', 'satuan', 'lat', 'lng', 'flag'];
   var HN = ['Tanggal', 'Jam', 'No. ID', 'Nama', 'Kategori', 'Bidang', 'Tempat Tugas', 'Uraian', 'Volume', 'Satuan', 'Lat', 'Lng', 'Catatan lokasi'];
-  $('#exx').onclick = function () { downloadXlsx('laporan_' + f.dari + '_' + f.sampai + '.xlsx', 'Laporan', HN, data.map(function (r) { return HD.map(function (h) { return r[h]; }); })); };
-  // Cetak = hanya data yang sedang tampil sesuai pilihan filter
+  $('#exx').onclick = function () { readFilter(f, 'lap'); K.ekspor({ jenis: 'lap', filter: f, judul: 'Laporan', bentuk: 'EKSPOR', ket: filtTxt(f, 'lap'), urut: function (a, b) { return a.tanggal + a.waktu < b.tanggal + b.waktu ? 1 : -1; }, baris: function (r) { return HD.map(function (h) { return r[h]; }); }, jadi: function (b) { downloadXlsx('laporan_' + f.dari + '_' + f.sampai + '.xlsx', 'Laporan', HN, b); } }); };
+  // XLSX dan Cetak memuat SELURUH data sesuai filter, bukan hanya yang tampil di halaman
   $('#prt').onclick = function () {
-    printDoc('Daftar Laporan Pekerjaan Tenaga Outsourcing', filtTxt(f, 'lap'), ['No', 'Tanggal', 'Nama', 'Kategori', 'Bidang', 'Tempat Tugas', 'Uraian', 'Volume'],
-      data.slice().sort(function (a, b) { return a.nama < b.nama ? -1 : a.nama > b.nama ? 1 : ((a.tanggal + a.waktu) < (b.tanggal + b.waktu) ? -1 : 1); })
-        .map(function (r, i) { return [i + 1, tglId(r.tanggal) + ' ' + String(r.waktu || '').substr(0, 5), r.nama, r.kategori, r.bidang, r.tt, r.uraian, r.volume ? r.volume + ' ' + r.satuan : '']; }), {}, false);
+    readFilter(f, 'lap'); K.ekspor({ jenis: 'lap', filter: f, judul: 'Laporan', bentuk: 'CETAK', ket: filtTxt(f, 'lap'), urut: function (a, b) { return a.nama < b.nama ? -1 : a.nama > b.nama ? 1 : a.tanggal + a.waktu < b.tanggal + b.waktu ? -1 : 1; },
+      baris: function (r, i) { return [i + 1, tglId(r.tanggal) + ' ' + String(r.waktu || '').substr(0, 5), r.nama, r.kategori, r.bidang, r.tt, r.uraian, r.volume ? r.volume + ' ' + r.satuan : '']; },
+      jadi: function (b) { printDoc('Daftar Laporan Pekerjaan Tenaga Outsourcing', filtTxt(f, 'lap'), ['No', 'Tanggal', 'Nama', 'Kategori', 'Bidang', 'Tempat Tugas', 'Uraian', 'Volume'], b, {}, false); } });
   };
   load();
 }
@@ -3833,10 +3848,11 @@ function aRekap() {
   }
   autoFilter(load);
   $('#rpw').onclick = function () { f.ym = $('#r_ym').value || f.ym; aRekapPw(); };
-  $('#exx').onclick = function () { if (res) downloadXlsx('rekap_' + res.periode + '.xlsx', 'Rekap', H, rowsOf()); };
+  $('#exx').onclick = function () { if (!res) return; K.catatEkspor('Rekap ' + res.periode, 'EKSPOR', res.rows.length); downloadXlsx('rekap_' + res.periode + '.xlsx', 'Rekap', H, rowsOf()); };
   // Cetak = hanya data sesuai pilihan filter yang sedang tampil
   $('#prt').onclick = function () {
     if (!res) return;
+    K.catatEkspor('Rekap ' + res.periode, 'CETAK', res.rows.length);
     printDoc('Rekapitulasi Presensi Tenaga Outsourcing', 'Periode ' + blnId(res.periode) + filt() + ' · Hari kerja berjalan: ' + res.hari_kerja, H, rowsOf(), res.meta, true);
   };
   load();
@@ -3848,29 +3864,11 @@ function aRekap() {
  * Kolom S / I / A diambil dari apiRekap agar sama dengan Rekap Bulanan (alpha dihitung server sesuai hari kerja). */
 var PWR = { pw: '' };
 var PW_KODE = { Hadir: 'H', Terlambat: 'T', Izin: 'I', Sakit: 'S', Cuti: 'C', Dinas: 'DL' };
-var PW_TTD0 = { kiri_pre: 'Mengetahui,', kiri_jab: 'KEPALA BIDANG PENGELOLAAN SAMPAH\nDAN LIMBAH B3', kiri_nama: 'ZULFANDI, SP', kiri_nip: '19811227 200701 1 003',
-  kanan_jab: 'PEJABAT PELAKSANA TEKNIS KEGIATAN', kanan_nama: 'ROLISTUWATI MANURUNG, SP., MP.', kanan_nip: '19740928 199803 2 002', kota: 'Bengkalis', admin: '' };
-function pwTtd() { var o = {}, k; for (k in PW_TTD0) o[k] = PW_TTD0[k]; try { var x = JSON.parse(localStorage.getItem('eo_ttd_pw') || '{}'); for (k in x) if (k in o) o[k] = x[k]; } catch (e) { /* abaikan */ } return o; }
-function pwPool(jobs, n) {
-  var i = 0, out = new Array(jobs.length);
-  function run() { if (i >= jobs.length) return Promise.resolve(); var k = i++; return jobs[k]().then(function (v) { out[k] = v; return run(); }); }
-  var w = []; for (var j = 0; j < Math.min(n, jobs.length); j++) w.push(run());
-  return Promise.all(w).then(function () { return out; });
-}
-// ambil semua presensi sebulan; bila server memotong hasil, ulangi per tanggal
+// penanda tangan diambil dari Pengaturan (satu sumber untuk semua dokumen)
+function pwTtd(m) { m = m || {}; function g(k) { return m['ttd_' + k] || ''; } return { kiri_pre: g('kiri_pre'), kiri_jab: g('kiri_jab'), kiri_nama: g('kiri_nama'), kiri_nip: g('kiri_nip'), kanan_jab: g('kanan_jab'), kanan_nama: g('kanan_nama'), kanan_nip: g('kanan_nip'), kota: m.kota || '', admin: g('admin') }; }
 function pwPresBulan(ym, kat, tt) {
-  var p = ym.split('-'), nh = new Date(+p[0], +p[1], 0).getDate(), last = ym + '-' + ('0' + nh).slice(-2);
-  var base = { dari: ym + '-01', sampai: last, bidang: '', kategori: kat, tt: tt, status: '', q: '' };
-  return api('apiPresensiList', base).then(function (r) {
-    if (r.total <= r.rows.length) return { rows: r.rows, potong: false };
-    var jobs = [];
-    for (var d = 1; d <= nh; d++) (function (tg) { jobs.push(function () { var q = {}; for (var k in base) q[k] = base[k]; q.dari = q.sampai = tg; return api('apiPresensiList', q); }); })(ym + '-' + ('0' + d).slice(-2));
-    return pwPool(jobs, 4).then(function (rs) {
-      var rows = [], potong = false;
-      rs.forEach(function (x) { rows = rows.concat(x.rows); if (x.total > x.rows.length) potong = true; });
-      return { rows: rows, potong: potong };
-    });
-  });
+  var p = ym.split('-'), nh = new Date(+p[0], +p[1], 0).getDate();
+  return K.ambilSemua('pres', { dari: ym + '-01', sampai: ym + '-' + ('0' + nh).slice(-2), bidang: '', kategori: kat, tt: tt, status: '', q: '' }).then(function (r) { return { rows: r.rows, potong: r.rows.length !== r.total }; });
 }
 function pwKelompok(rows, rekap) {
   var T = {}, rk = {};
@@ -3900,7 +3898,7 @@ function pwPekerjaan(g) { return pwUniq(g.anggota.map(function (t) { return t.ka
 function aRekapPw() {
   var f = AF.rekap, v = $('#view'), data = null, groups = [];
   v.innerHTML = '<div class="row mb"><button class="btn btn-sm" id="pwbk">' + nv('back') + ' Rekap Bulanan</button><h2 style="margin:0 0 0 6px">Absensi per Pengawas</h2><span class="spacer"></span>' +
-    '<button class="btn btn-sm" id="pwttd">' + ic('edit') + ' Penanda tangan</button><button class="btn btn-sm" id="exx">' + ic('download') + ' XLSX</button><button class="btn btn-sm btn-primary" id="prt">' + ic('printer') + ' Cetak</button></div>' +
+    (isSuper() ? '<button class="btn btn-sm" id="pwttd">' + ic('edit') + ' Penanda tangan</button>' : '') + '<button class="btn btn-sm" id="exx">' + ic('download') + ' XLSX</button><button class="btn btn-sm btn-primary" id="prt">' + ic('printer') + ' Cetak</button></div>' +
     '<p class="sub">Tenaga dikelompokkan menurut pengawas yang mencatat presensinya. Kode: H hadir · T terlambat · S sakit · I izin · C cuti · DL dinas luar · kosong = tidak ada presensi. Kolom A (alpha) sama dengan Rekap Bulanan.</p>' +
     '<div class="filters"><div><label>Periode</label><input type="month" id="w_ym" value="' + esc(f.ym) + '"></div>' +
     '<div><label>Kategori</label><select id="w_k">' + optsHtml(S.opsi.kategori, f.kategori, 'Semua') + '</select></div>' +
@@ -3921,7 +3919,7 @@ function aRekapPw() {
   }
   function draw() {
     var ym = data.ym, nh = new Date(+ym.substr(0, 4), +ym.substr(5, 2), 0).getDate(), gs = pilih();
-    $('#res').innerHTML = (data.potong ? '<div class="card mb" style="border-color:#e4b86a"><b>Perhatian:</b> sebagian data harian terpotong oleh batas server, sehingga beberapa sel mungkin kosong. Persempit dengan memilih Kategori atau Tempat Tugas.</div>' : '') +
+    $('#res').innerHTML = (data.potong ? '<div class="card mb" style="border-color:#e4b86a"><b>Perhatian:</b> sebagian data gagal diambil, sehingga beberapa sel mungkin kosong. Muat ulang halaman ini sebelum mencetak.</div>' : '') +
       (gs.length ? gs.map(function (g) {
         return '<div class="card mb"><div class="row"><h3 style="margin:0">' + esc(g.pengawas) + '</h3><span class="spacer"></span><small class="muted">' + g.anggota.length + ' tenaga · ' + esc(pwPekerjaan(g)) + ' · ' + esc(pwKec(g).join(', ')) + '</small></div><div class="tablewrap mt">' + grid(g, nh, ym) + '</div></div>';
       }).join('') : '<div class="empty">Belum ada presensi yang dicatat pengawas pada periode dan filter ini.</div>') +
@@ -3932,10 +3930,10 @@ function aRekapPw() {
     if (!ym) { toast('Pilih periode.', 'err'); return; }
     f.ym = ym; f.kategori = kat; f.tt = tt;
     $('#res').innerHTML = '<div class="empty">Mengumpulkan presensi sebulan…</div>';
-    Promise.all([pwPresBulan(ym, kat, tt), api('apiRekap', ym, '', kat, tt).catch(function () { return { rows: [] }; })]).then(function (x) {
+    Promise.all([pwPresBulan(ym, kat, tt), api('apiRekap', ym, '', kat, tt).catch(function () { return { rows: [] }; }), K.pejabat()]).then(function (x) {
       groups = pwKelompok(x[0].rows, x[1].rows);
       var masuk = 0; groups.forEach(function (g) { masuk += g.anggota.length; });
-      data = { ym: ym, potong: x[0].potong, lepas: pwUniq(x[0].rows.map(function (r) { return r.no_id || r.nama; })).length - masuk };
+      data = { ym: ym, ttd: pwTtd(x[2]), potong: x[0].potong, lepas: pwUniq(x[0].rows.map(function (r) { return r.no_id || r.nama; })).length - masuk };
       var sel = $('#w_p'), cur = PWR.pw;
       sel.innerHTML = '<option value="">Semua pengawas (' + groups.length + ')</option>' + groups.map(function (g) { return '<option' + (g.pengawas === cur ? ' selected' : '') + '>' + esc(g.pengawas) + '</option>'; }).join('');
       draw();
@@ -3943,7 +3941,7 @@ function aRekapPw() {
   }
   $('#w_ym').onchange = $('#w_k').onchange = $('#w_t').onchange = load;
   $('#w_p').onchange = function () { if (data) draw(); };
-  $('#pwttd').onclick = pwTtdForm;
+  if ($('#pwttd')) $('#pwttd').onclick = function () { SETTAB = 'pej'; aGo('set'); };
   $('#exx').onclick = function () {
     if (!data) return;
     var nh = new Date(+data.ym.substr(0, 4), +data.ym.substr(5, 2), 0).getDate(), H = ['Pengawas', 'Tempat Tugas', 'No', 'No. ID', 'Nama', 'Kategori'];
@@ -3951,30 +3949,16 @@ function aRekapPw() {
     H.push('S', 'I', 'A');
     var rows = [];
     pilih().forEach(function (g) { g.anggota.forEach(function (t, i) { var r = [g.pengawas, t.tt, i + 1, t.no_id, t.nama, t.kategori]; for (var d2 = 1; d2 <= nh; d2++) r.push(t.hari[d2] || ''); r.push(t.S, t.I, t.A); rows.push(r); }); });
+    K.catatEkspor('Absensi pengawas ' + data.ym, 'EKSPOR', rows.length);
     downloadXlsx('absensi_pengawas_' + data.ym + '.xlsx', 'Absensi Pengawas', H, rows);
   };
-  $('#prt').onclick = function () { if (data) pwCetak(pilih(), data.ym); };
+  $('#prt').onclick = function () { if (data) { K.catatEkspor('Absensi pengawas ' + data.ym, 'CETAK', pilih().length); pwCetak(pilih(), data.ym, data.ttd); } };
   load();
 }
 function pwMinggu(ym, d) { return new Date(+ym.substr(0, 4), +ym.substr(5, 2) - 1, d).getDay() === 0; }
-function pwTtdForm() {
-  var t = pwTtd(), fld = function (k, lb, ta) { return '<label>' + lb + '</label>' + (ta ? '<textarea name="' + k + '" rows="2">' + esc(t[k]) + '</textarea>' : '<input name="' + k + '" value="' + esc(t[k]) + '">'); };
-  var m = openModal('Penanda tangan blanko absensi',
-    '<form id="pwtf"><p class="sub">Disimpan di perangkat ini dan dipakai setiap mencetak absensi per pengawas.</p>' +
-    fld('admin', 'Nama admin (baris ADMIN)') + '<div class="dgrid"><div><b>Kiri</b>' + fld('kiri_pre', 'Kalimat pembuka') + fld('kiri_jab', 'Jabatan', 1) + fld('kiri_nama', 'Nama') + fld('kiri_nip', 'NIP') + '</div>' +
-    '<div><b>Kanan</b>' + fld('kota', 'Kota') + fld('kanan_jab', 'Jabatan', 1) + fld('kanan_nama', 'Nama') + fld('kanan_nip', 'NIP') + '</div></div>' +
-    '<div class="row mt"><button type="button" class="btn" id="pwtr">Kembalikan bawaan</button><span class="spacer"></span><button class="btn btn-primary">Simpan</button></div></form>');
-  $('#pwtr', m.el).onclick = function () { try { localStorage.removeItem('eo_ttd_pw'); } catch (e) { /* abaikan */ } m.close(); toast('Penanda tangan dikembalikan ke bawaan.', 'ok'); };
-  $('#pwtf', m.el).onsubmit = function (ev) {
-    ev.preventDefault(); var o = {};
-    $$('#pwtf [name]', m.el).forEach(function (el) { o[el.name] = el.value.trim(); });
-    try { localStorage.setItem('eo_ttd_pw', JSON.stringify(o)); } catch (e) { /* abaikan */ }
-    m.close(); toast('Penanda tangan disimpan.', 'ok');
-  };
-}
-function pwCetak(gs, ym) {
+function pwCetak(gs, ym, t) {
   if (!gs.length) { toast('Tidak ada data untuk dicetak.', 'err'); return; }
-  var t = pwTtd(), nh = new Date(+ym.substr(0, 4), +ym.substr(5, 2), 0).getDate(), bln = blnId(ym).toUpperCase();
+  var nh = new Date(+ym.substr(0, 4), +ym.substr(5, 2), 0).getDate(), bln = blnId(ym).toUpperCase();
   var instansi = 'PADA ' + String(S.cfg.nama_instansi || 'Dinas Lingkungan Hidup Kabupaten Bengkalis').toUpperCase();
   var br = function (x) { return esc(x).replace(/\n/g, '<br>'); };
   var pages = gs.map(function (g) {
@@ -4073,8 +4057,7 @@ function gDetail(r) {
 
 function gCetak(r) {
   var base = { kepala_nama: '', kepala_nip: '', kepala_jabatan: 'Kepala Dinas' };
-  var pre = isKepala() ? Promise.resolve({ kepala_nama: S.user.nama }) :
-    (isSuper() ? api('apiPengaturanGet').then(function (d) { var x = d.setting || {}; return { kepala_nama: x.kepala_nama, kepala_nip: x.kepala_nip, kepala_jabatan: x.kepala_jabatan }; }).catch(function () { return {}; }) : Promise.resolve({}));
+  var pre = K.pejabat().catch(function () { return {}; });
   pre.then(function (k) {
     var m = {}; Object.keys(base).forEach(function (x) { m[x] = (k && k[x]) || base[x]; });
     var jenis = r.jenis === 'GANTI' ? 'PERGANTIAN' : 'PEMBERHENTIAN';
@@ -4144,42 +4127,7 @@ function gForm() {
   };
 }
 
-function aAudit() {
-  var v = $('#view'), data = [];
-  var f = { dari: S.tanggal.substr(0, 8) + '01', sampai: S.tanggal };
-  var HD = ['Waktu', 'Pengguna', 'Peran', 'Aksi', 'Objek', 'Keterangan'];
-  v.innerHTML = '<div class="row mb"><h2 style="margin:0">Log</h2><span class="spacer"></span><button class="btn btn-sm" id="exx">' + ic('download') + ' XLSX</button><button class="btn btn-sm btn-danger" id="kos">' + ic('trash') + ' Kosongkan Log</button></div>' +
-    '<div class="filters"><div><label>Dari</label><input type="date" id="a_d" value="' + esc(f.dari) + '"></div><div><label>Sampai</label><input type="date" id="a_s" value="' + esc(f.sampai) + '"></div>' +
-    '<div><label>Pengguna</label><input id="a_u" autocomplete="off"></div><div><label>Aksi</label><input id="a_a" autocomplete="off" placeholder="mis. LOGIN"></div></div><div id="res"></div>' +
-    '<small class="muted">Mencatat login admin, perubahan data tenaga, koreksi presensi, pengaturan, akun admin.</small>';
-  // pengetikan pada Pengguna / Aksi langsung memfilter data yang sudah dimuat
-  function shown() {
-    var u = $('#a_u').value.trim().toLowerCase(), a = $('#a_a').value.trim().toLowerCase();
-    return data.filter(function (r) { return (!u || String(r.aktor).toLowerCase().indexOf(u) >= 0) && (!a || String(r.aksi).toLowerCase().indexOf(a) >= 0); });
-  }
-  function rowsOf() { return shown().map(function (r) { return [r.waktu, r.aktor, r.peran, r.aksi, r.target, r.detail]; }); }
-  function draw(total) {
-    var rr = rowsOf();
-    $('#res').innerHTML = '<small class="muted">' + rr.length + ' catatan' + (total > data.length ? ' (dimuat ' + data.length + ' terbaru dari ' + total + ')' : '') + '</small><div id="resh"></div>';
-    ptbl('#resh', 'audit', HD, rr.map(function (x) { return '<tr>' + x.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }), 'Tidak ada catatan pada filter ini.');
-  }
-  var total = 0, tmr = null;
-  function load() {
-    f.dari = $('#a_d').value; f.sampai = $('#a_s').value;
-    $('#res').innerHTML = '<div class="empty">Memuat…</div>';
-    api('apiAuditList', f).then(function (r) { data = r.rows; total = r.total; draw(total); })
-      .catch(function (e) { $('#res').innerHTML = '<div class="empty">' + esc(e.message) + ' <button class="btn btn-sm" id="rt">Coba lagi</button></div>'; if ($('#rt')) $('#rt').onclick = load; if (e.code === 'AUTH') onErr(e); });
-  }
-  ['a_u', 'a_a'].forEach(function (id) { $('#' + id).oninput = function () { draw(total); }; });
-  ['a_d', 'a_s'].forEach(function (id) { $('#' + id).onchange = function () { clearTimeout(tmr); tmr = setTimeout(load, 200); }; });
-  $('#exx').onclick = function () { downloadXlsx('log_' + f.dari + '_' + f.sampai + '.xlsx', 'Log', HD, rowsOf()); };
-  $('#kos').onclick = function () {
-    ask('Kosongkan SELURUH log? Semua catatan log dihapus dan tidak dapat dikembalikan. Unduh XLSX dahulu bila perlu arsip.', 'Kosongkan', true).then(function (ok) {
-      if (ok) busy(function () { return api('apiAuditKosongkan'); }).then(function (n) { toast('Log dikosongkan (' + n + ' catatan).', 'ok'); load(); }).catch(onErr);
-    });
-  };
-  load();
-}
+function aAudit() { K.aAudit(); }
 
 /* ---------- pengaturan ---------- */
 // ambil koordinat dari tautan Google Maps / teks "lat, lng"
@@ -4219,7 +4167,7 @@ function aSetting() {
   api('apiPengaturanGet').then(function (d) {
     var s = d.setting;
     var days = [['1', 'Sen'], ['2', 'Sel'], ['3', 'Rab'], ['4', 'Kam'], ['5', 'Jum'], ['6', 'Sab'], ['7', 'Min']];
-    var TABS = [['pres', 'Presensi'], ['lok', 'Lokasi kerja'], ['jad', 'Jadwal khusus'], ['pil', 'Daftar pilihan'], ['akun', 'Akun & keamanan']];
+    var TABS = [['pres', 'Presensi'], ['lok', 'Lokasi kerja'], ['jad', 'Jadwal khusus'], ['pil', 'Daftar pilihan'], ['pej', 'Pejabat & log'], ['akun', 'Akun & keamanan']];
     if (!TABS.some(function (t) { return t[0] === SETTAB; })) SETTAB = 'pres';
     var wz = (S.cfg && S.cfg.label_zona) || 'WIB';
     var lines = function (k) { return esc(listOpt(s[k]).join('\n')); };
@@ -4265,6 +4213,7 @@ function aSetting() {
       '<div class="scard"><h3>Satuan volume pekerjaan</h3><p class="sub">Satu pilihan per baris</p><textarea name="satuan" style="min-height:170px">' + lines('satuan') + '</textarea></div>' +
       [['tempat_tugas', 'Tempat tugas'], ['kecamatan', 'Kecamatan']].map(function (x) { return s[x[0]] === undefined ? '' : '<div class="scard"><h3>' + x[1] + '</h3><p class="sub">Satu pilihan per baris</p><textarea name="' + x[0] + '" style="min-height:170px">' + lines(x[0]) + '</textarea></div>'; }).join('') +
       '</div></div>' +
+      '<div class="spane" data-p="pej"><div class="sgrid2">' + K.pejabatHtml(s) + '</div></div>' +
       '<div class="sbar"><span class="spacer"></span><span class="badge b-warn hidden" id="sdirty">Belum disimpan</span><button class="btn btn-primary">Simpan pengaturan</button></div>' +
       '</form>' +
 
@@ -4277,7 +4226,7 @@ function aSetting() {
     function setTab(t) {
       SETTAB = t;
       $$('.stabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); b.setAttribute('aria-selected', b.getAttribute('data-t') === t ? 'true' : 'false'); });
-      $('#sf').classList.toggle('hidden', t !== 'pres' && t !== 'pil');
+      $('#sf').classList.toggle('hidden', t !== 'pres' && t !== 'pil' && t !== 'pej');
       $$('#sf .spane').forEach(function (p) { p.classList.toggle('hidden', p.getAttribute('data-p') !== t); });
       ['lok', 'jad', 'akun'].forEach(function (k) { $('#p' + k).classList.toggle('hidden', k !== t); });
       if (t === 'jad') drawJad();
@@ -4594,10 +4543,9 @@ function fitW() {
 }
 fitW(); addEventListener('resize', fitW); addEventListener('orientationchange', function () { setTimeout(fitW, 350); });
 
-// Simpan aplikasi di perangkat (hanya di GitHub Pages): pembukaan berikutnya instan, versi baru dimuat di latar belakang
-try { if ('serviceWorker' in navigator && /\.github\.io$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) { /* abaikan */ }
-var saved = store('eo2_token');
-if (saved && window.EO_HAS_SESSION()) { S.token = saved; boot(); } else renderLogin();
+// Simpan aplikasi di perangkat agar dapat dibuka tanpa internet; selama tersambung, versi terbaru selalu diambil lebih dulu
+try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {}); } catch (e) { /* abaikan */ }
+window.EO_SESI.then(function (ada) { if (ada) { S.token = 'sb'; boot(); } else renderLogin(); });
 
 })();
 </script>
