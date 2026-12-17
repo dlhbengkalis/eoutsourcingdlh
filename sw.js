@@ -3,7 +3,7 @@
  * Panggilan API dan foto (host lain) tidak disentuh dan tidak disimpan di sini.
  * Naikkan angka V dan ?v= di index.html setiap berkas di bawah diganti. */
 var V = 'eo-shell-102', Q = '?v=102';
-var CORE = ['./', 'config.js', 'lokal.js' + Q, 'supa.js' + Q, 'data.js' + Q, 'regu.js' + Q, 'harian.js' + Q, 'manifest.webmanifest', 'icons/logo.svg', 'fonts/Inter-latin.woff'];
+var CORE = ['./', 'config.js', 'lokal.js' + Q, 'supa.js' + Q, 'data.js' + Q, 'regu.js' + Q, 'masuk.js' + Q, 'harian.js' + Q, 'manifest.webmanifest', 'icons/logo.svg', 'fonts/Inter-latin.woff'];
 self.addEventListener('install', function (e) {
   // pra-simpan berkas inti; kegagalan satu berkas tidak membatalkan pemasangan
   e.waitUntil(caches.open(V).then(function (c) {

@@ -64,7 +64,7 @@ window.EOK = function (C) {
   }
 
   function jeda(n) { return Math.min(900000, 30000 * Math.pow(2, Math.max(0, n - 1))) * (0.8 + Math.random() * 0.4); }  // 30 dtk, 1, 2, 4, 8, lalu 15 menit
-  function nama(it) { return (it.fn === 'apiLaporanSimpan' ? (it.payload.id ? 'Perubahan laporan' : 'Laporan') : 'Presensi ' + String(it.payload.aksi || '').toLowerCase() + (it.payload.ids ? ' regu (' + it.payload.ids.length + ' orang)' : '')); }
+  function nama(it) { return (it.fn === 'apiPengajuanBuat' ? 'Pengajuan ' + String(it.payload.jenis || '').toLowerCase() : it.fn === 'apiLapReguSimpan' ? 'Laporan regu' : it.fn === 'apiLaporanSimpan' ? (it.payload.id ? 'Perubahan laporan' : 'Laporan') : 'Presensi ' + String(it.payload.aksi || '').toLowerCase() + (it.payload.ids ? ' regu (' + it.payload.ids.length + ' orang)' : '')); }
   function qFlush(paksa) {
     if (Q.sibuk) return Q.sibuk;
     if (!(S.role === 'tenaga' || C.isPengawas()) || !S.token || !qLoad().length) { qInd(); return Promise.resolve(); }
@@ -127,7 +127,7 @@ window.EOK = function (C) {
         (Q.snap && Q.terakhir ? '<br>Data yang tampil: ' + esc(waktu(Q.terakhir)) : '') + '</span></div>' +
         Q.l.map(function (x, i) {
           return '<div class="qp-i"><div><b>' + esc(nama(x)) + '</b><span class="t2-chip ' + ST[x.status][1] + '">' + ST[x.status][0] + '</span></div><small>Dibuat ' + esc(waktu(x.at)) + (x.coba ? ' · dicoba ' + x.coba + ' kali' : '') + '</small>' +
-            (x.payload.uraian || x.payload.ket ? '<p>' + esc(x.payload.uraian || x.payload.ket) + '</p>' : '') + (x.galat ? '<p class="qp-g">' + esc(x.galat) + '</p>' : '') +
+            (x.payload.uraian || x.payload.ket || x.payload.alasan ? '<p>' + esc(x.payload.uraian || x.payload.ket || x.payload.alasan) + '</p>' : '') + (x.galat ? '<p class="qp-g">' + esc(x.galat) + '</p>' : '') +
             (aktif(x) ? '' : '<div class="row"><button type="button" class="btn btn-sm" data-u="' + i + '">Kirim ulang</button><button type="button" class="btn btn-sm btn-dl" data-h="' + i + '">Hapus</button></div>') + '</div>';
         }).join('') + (qLoad().length || Q.off ? '<button type="button" class="btn btn-primary btn-block mt" id="qp-k">' + (qLoad().length ? 'Kirim sekarang' : 'Periksa sambungan') + '</button>' : '');
       if ($('#qp-k', el)) $('#qp-k', el).onclick = function () { this.disabled = true; this.textContent = 'Mencoba…'; (Q.off ? pulih() : qFlush(true)).then(function () { if (Q.off) toast('Masih belum tersambung.', 'err'); gambar(); }); };
@@ -310,7 +310,7 @@ window.EOK = function (C) {
       return '<div class="scard"><h3>' + g[0] + '</h3>' + (g[2] ? '<p class="sub">' + g[2] + '</p>' : '') + g[1].map(function (x) {
         return '<label>' + x[1] + '</label>' + (x[2] ? '<textarea name="' + x[0] + '" rows="2" maxlength="160">' + esc(s[x[0]]) + '</textarea>' : '<input name="' + x[0] + '" maxlength="120" value="' + esc(s[x[0]]) + '">');
       }).join('') + '</div>';
-    }).join('') + '<div class="scard"><h3>Penyimpanan log</h3><p class="sub">Catatan log yang lebih lama dipindah ke arsip. Arsip tetap dapat dibuka di menu Log.</p><label>Pindahkan ke arsip setelah</label><select name="audit_simpan_bulan">' +
+    }).join('') + C.setelanHtml(s) + '<div class="scard"><h3>Penyimpanan log</h3><p class="sub">Catatan log yang lebih lama dipindah ke arsip. Arsip tetap dapat dibuka di menu Log.</p><label>Pindahkan ke arsip setelah</label><select name="audit_simpan_bulan">' +
       ['6', '12', '24', '36', '60'].concat(['6', '12', '24', '36', '60'].indexOf(bl) < 0 ? [bl] : []).map(function (x) { return '<option value="' + x + '"' + (x === bl ? ' selected' : '') + '>' + x + ' bulan</option>'; }).join('') + '</select></div>';
   }
   function pejabat() { return api('apiPejabat').catch(function (e) { if (/tidak dikenal/i.test(e.message)) return {}; throw e; }); }
