@@ -365,6 +365,6 @@ window.EOH = function (C) {
   function regDetail(id, s) { return R.regDetail(id, s); }
   var R, H = { bel: bel, mulai: mulai, tanda: tanda, cek: cek, panel: panel, buka: buka, ajukan: ajukan, kartuSaya: kartuSaya, aPengajuan: aPengajuan, aPeriksa: aPeriksa, periksaDetail: periksaDetail, pwTinjau: pwTinjau, absen: absen, perangkat: perangkat, sidik: sidik, segarFoto: segarFoto };
   R = window.EOR(C, { sempit: sempit, baca: baca, tulis: tulis, tenaga: tenaga, chip: chip, muatGagal: muatGagal, wkt: wkt, riwayatHtml: riwayatHtml, baris: baris, st: st, tabSt: tabSt, alasan: alasan, awalBulan: awalBulan, ikatFilter: ikatFilter, fil: fil, inp: inp, sel: sel, AF: AF });
-  H.aLapRegu = R.aLapRegu; H.pwLaporan = R.pwLaporan; H.login = R.login; H.setelanHtml = R.setelanHtml;
+  H.aLapRegu = R.aLapRegu; H.pwLaporan = R.pwLaporan; H.login = window.EOM(C, baris); H.setelanHtml = R.setelanHtml;
   return H;
 };
