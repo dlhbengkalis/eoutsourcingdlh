@@ -103,10 +103,10 @@
   function upload(dataUrl) {
     return token().then(function () {
       var d = new Date(), ym = d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2);
-      var name = uid() + '/' + ym + '/' + Date.now().toString(36) + Math.random().toString(36).substr(2, 8) + '.jpg';
+      var name = uid() + '/' + ym + '/' + Date.now().toString(36) + Math.random().toString(36).substr(2, 8) + (/^data:application\/pdf/.test(dataUrl) ? '.pdf' : '.jpg');
       var blob = dataToBlob(dataUrl);
       return authed(base + '/storage/v1/object/' + C.BUCKET + '/' + name, function (t) {
-        return { method: 'POST', headers: hdr(t, { 'Content-Type': 'image/jpeg', 'x-upsert': 'false' }), body: blob };
+        return { method: 'POST', headers: hdr(t, { 'Content-Type': blob.type, 'x-upsert': 'false' }), body: blob };
       }).then(function (r) {
         if (r.status === 401 || r.status === 403) throw mkErr('Sesi berakhir. Silakan login kembali.', 'AUTH');
         if (r.status === 429 || r.status >= 500) throw mkErr('Server sedang sibuk. Coba lagi.', '', true);
@@ -127,17 +127,16 @@
       return new Promise(function (res) { var fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.readAsDataURL(b); });
     });
   }
-  function isData(s) { return typeof s === 'string' && s.indexOf('data:image') === 0; }
-  // ganti foto base64 di payload (foto / fotos) dengan jalur Storage sebelum dikirim
+  function isData(s) { return typeof s === 'string' && /^data:(image\/|application\/pdf)/.test(s); }
+  // ganti setiap berkas base64 di payload (foto, foto2, fotos, lampiran, ...) dengan jalur Storage sebelum dikirim
   function prepPayload(p) {
     if (!p || typeof p !== 'object') return Promise.resolve(p);
-    var q = {}; for (var k in p) q[k] = p[k];
-    var jobs = [];
-    if (isData(q.foto)) jobs.push(upload(q.foto).then(function (n) { q.foto = n; }));
-    if (Array.isArray(q.fotos)) {
-      q.fotos = q.fotos.slice();
-      q.fotos.forEach(function (f, i) { if (isData(f)) jobs.push(upload(f).then(function (n) { q.fotos[i] = n; })); });
-    }
+    var q = {}, jobs = [];
+    Object.keys(p).forEach(function (k) {
+      q[k] = p[k];
+      if (isData(q[k])) jobs.push(upload(q[k]).then(function (n) { q[k] = n; }));
+      else if (Array.isArray(q[k])) { q[k] = q[k].slice(); q[k].forEach(function (f, i) { if (isData(f)) jobs.push(upload(f).then(function (n) { q[k][i] = n; })); }); }
+    });
     return Promise.all(jobs).then(function () { return q; });
   }
 
@@ -192,11 +191,13 @@
     var args = a.slice(1);                       // buang argumen pertama (token lama)
     if (fn === 'apiFoto') return fotoSrc(args[0]);
     if (fn === 'apiTenagaSimpan' || fn === 'apiTenagaResetPin' || fn === 'apiTenagaHapus' || fn === 'apiAdminSimpan') return akun(fn, args);
-    if (fn === 'apiPresensi' || fn === 'apiReguPresensi' || fn === 'apiLaporanSimpan' || fn === 'apiLaporanAdminSimpan') {
+    if (fn === 'apiPresensi' || fn === 'apiReguPresensi' || fn === 'apiLaporanSimpan' || fn === 'apiLaporanAdminSimpan' || fn === 'apiPengajuanBuat' || fn === 'apiLapReguSimpan') {
       return prepPayload(args[0]).then(function (p) { return rpc(fn, [p]); });
     }
     return rpc(fn, args);
   };
+  // kontak bantuan di halaman masuk: satu-satunya data yang dibaca tanpa login
+  window.EO_BANTUAN = function () { return fx(base + '/rest/v1/rpc/eo_bantuan', { method: 'POST', headers: hdr(null, { 'Content-Type': 'application/json' }), body: '{}' }).then(function (r) { if (!r.ok) throw mkErr('Kontak tidak dapat dimuat.', '', true); return isi(r); }); };
   window.EO_SESI = siapS;                       // true bila ada sesi tersimpan
   window.EO_SUB = uid;                          // identitas akun pada sesi ini
   window.EO_LUPA = function () { return save(null); };
