@@ -1484,20 +1484,27 @@ button.t3-av{padding:0;font-family:inherit;cursor:pointer}
 .dv-l,.dv-r,.dv-sb{display:none}
 @media (min-width:1100px) and (min-height:680px){
   html:has(#app.tenaga .dv-dev) body{background:radial-gradient(70% 60% at 50% 40%,#ffffff 0%,#eef5f1 60%,#e6efea 100%) fixed;overflow:hidden}
-  #app.tenaga{max-width:none!important;width:100%;height:100vh;min-height:0;margin:0;display:grid;grid-template-columns:minmax(260px,330px) auto minmax(260px,330px);justify-content:space-between;align-items:center;gap:28px;padding:24px clamp(24px,3vw,48px);box-sizing:border-box;overflow:hidden}
-  .dv-dev{position:relative;transform:translateZ(0);width:390px;height:min(844px,calc(100vh - 48px));border:12px solid #15191d;border-radius:58px;background:#15191d;box-shadow:0 0 0 2px #3a4046,0 30px 70px rgba(15,60,40,.28),0 8px 20px rgba(0,0,0,.12)}
-  .dv-dev:before{content:'';position:absolute;top:10px;left:50%;transform:translateX(-50%);width:108px;height:30px;border-radius:20px;background:#15191d;z-index:60;pointer-events:none}
-  .dv-ph{width:100%;height:100%;border-radius:46px;overflow-y:auto;overflow-x:hidden;background:#f3f8f5;scrollbar-width:none;overscroll-behavior:contain}
+  #app.tenaga{max-width:none!important;width:100%;height:100vh;min-height:0;margin:0;display:grid;grid-template-columns:minmax(260px,340px) auto minmax(260px,340px);justify-content:space-evenly;align-items:center;gap:28px;padding:24px clamp(24px,3vw,48px);box-sizing:border-box;overflow:hidden}
+  .dv-dev{position:relative;transform:translateZ(0);zoom:var(--phz,.8);width:414px;height:896px;flex:none;border:16px solid #0b0d0f;border-radius:64px;background:#0b0d0f;box-shadow:0 0 0 3px #3d4248,0 0 0 4px #1d2024,0 40px 80px rgba(15,60,40,.30),0 10px 24px rgba(0,0,0,.14)}
+  .dv-dev:before{content:'';position:absolute;left:-23px;top:96px;width:4px;height:30px;border-radius:3px 0 0 3px;background:#33383d;box-shadow:0 70px 0 #33383d,0 70px 0 0 #33383d,0 140px 0 #33383d;height:30px}
+  .dv-dev:after{content:'';position:absolute;right:-23px;top:170px;width:4px;height:96px;border-radius:0 3px 3px 0;background:#33383d}
+  .dv-notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:210px;height:30px;background:#0b0d0f;border-radius:0 0 22px 22px;z-index:60;pointer-events:none}
+  .dv-notch:before,.dv-notch:after{content:'';position:absolute;top:0;width:12px;height:12px;background:radial-gradient(circle at 0 100%,transparent 11.5px,#0b0d0f 12px)}
+  .dv-notch:before{left:-12px;transform:scaleX(-1)}
+  .dv-notch:after{right:-12px}
+  .dv-notch i{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:52px;height:6px;border-radius:4px;background:#24282c}
+  .dv-notch b{position:absolute;top:7px;left:142px;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#3b4a66 0,#151a22 60%)}
+  .dv-ph{width:100%;height:100%;border-radius:48px;overflow-y:auto;overflow-x:hidden;background:#f3f8f5;scrollbar-width:none;overscroll-behavior:contain}
   .dv-ph::-webkit-scrollbar{display:none}
   .dv-ph .container{padding-bottom:110px!important}
-  .dv-sb{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;height:46px;padding:0 30px 0 34px;background:var(--g3,#0f7350);color:#fff;font-size:15px}
+  .dv-sb{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;height:44px;padding:0 26px 0 34px;background:var(--g3,#0f7350);color:#fff;font-size:15px}
   .dv-sb b{font-weight:700;letter-spacing:.3px}
   .dv-ic{display:flex;align-items:flex-end;gap:2px;height:12px}
   .dv-ic i{display:block;width:3px;background:#fff;border-radius:1px}
   .dv-ic i:nth-child(1){height:4px}.dv-ic i:nth-child(2){height:6px}.dv-ic i:nth-child(3){height:9px}.dv-ic i:nth-child(4){height:12px}
   .dv-ic em{display:block;width:22px;height:11px;border:1.5px solid #fff;border-radius:3px;margin-left:8px;box-sizing:border-box;background:linear-gradient(90deg,#fff 70%,transparent 70%) content-box;padding:1px}
-  .dv-dev .t2-q{top:58px}
-  .dv-l,.dv-r{display:flex;flex-direction:column;align-self:stretch;max-height:calc(100vh - 48px);box-sizing:border-box;background:rgba(255,255,255,.92);border:1px solid #e3ece7;border-radius:28px;box-shadow:0 10px 30px rgba(15,60,40,.06);overflow:auto;color:#14352a}
+  .dv-dev .t2-q{top:54px}
+  .dv-l,.dv-r{zoom:.9;display:flex;flex-direction:column;align-self:center;max-height:calc((100vh - 48px) / .9);box-sizing:border-box;background:rgba(255,255,255,.92);border:1px solid #e3ece7;border-radius:28px;box-shadow:0 10px 30px rgba(15,60,40,.06);overflow:auto;color:#14352a}
   .dv-l{padding:22px 18px}
   .dv-br{display:flex;align-items:center;gap:12px;padding:0 4px 16px}
   .dv-lg{width:50px;height:50px;border-radius:15px;background:#e0f1e8;display:flex;align-items:center;justify-content:center;flex:none}
@@ -1541,8 +1548,8 @@ button.t3-av{padding:0;font-family:inherit;cursor:pointer}
   .dv-nt{background:#fff8e6!important;border-color:#f3e3bb!important}
   .dv-nt h6{color:#9a7420}
   .dv-nt p{color:#6b5a2e}
-  html.dv .modal-bg,html.dv .lc{left:var(--phx)!important;top:var(--phy)!important;width:var(--phw)!important;height:var(--phh)!important;right:auto!important;bottom:auto!important;border-radius:46px;overflow:hidden}
-  html.dv .modal-bg .modal{max-height:calc(var(--phh) - 60px)}
+  html.dv .modal-bg,html.dv .lc{zoom:var(--phz,.8);left:var(--mx)!important;top:var(--my)!important;width:var(--mw)!important;height:var(--mh)!important;right:auto!important;bottom:auto!important;border-radius:48px;overflow:hidden}
+  html.dv .modal-bg .modal{max-height:calc(var(--mh) - 60px)}
   html.dv #toasts{left:var(--phx);right:auto;width:var(--phw);top:calc(var(--phy) + 56px)}
 }
 </style>
@@ -2037,7 +2044,7 @@ function t2FabGo() {
 
 function renderTenaga() {
   $('#app').className = 'tenaga';
-  $('#app').innerHTML = dvLeft() + '<div class="dv-dev"><div class="dv-ph" id="dvph"><div class="dv-sb"><b id="dvclk">' + esc(clockStr().substr(0, 5)) + '</b><span class="dv-ic"><i></i><i></i><i></i><i></i><em></em></span></div>' +
+  $('#app').innerHTML = dvLeft() + '<div class="dv-dev"><span class="dv-notch"><i></i><b></b></span><div class="dv-ph" id="dvph"><div class="dv-sb"><b id="dvclk">' + esc(clockStr().substr(0, 5)) + '</b><span class="dv-ic"><i></i><i></i><i></i><i></i><em></em></span></div>' +
     '<button class="t2-q hidden" id="qind" title="Ketuk untuk mencoba kirim sekarang"></button>' +
     '<div class="container" id="view"></div>' +
     '<nav class="bottomnav t2-nav">' +
@@ -2103,9 +2110,15 @@ function dvSync() {
   var de = document.documentElement, ph = $('#dvph'), on = !!(ph && DVQ && DVQ.matches);
   de.classList.toggle('dv', on);
   if (!on) return;
+  // skala bingkai iPhone XR (928 px tinggi asli) agar muat ~85% tinggi jendela, maksimal 80%
+  var z = Math.max(0.5, Math.min(0.8, (innerHeight - 70) / 936));
+  de.style.setProperty('--phz', z.toFixed(3));
   var r = ph.getBoundingClientRect();
   de.style.setProperty('--phx', r.left + 'px'); de.style.setProperty('--phy', r.top + 'px');
   de.style.setProperty('--phw', r.width + 'px'); de.style.setProperty('--phh', r.height + 'px');
+  // modal & kamera ikut diperkecil: ukurannya ditulis dalam satuan sebelum zoom
+  de.style.setProperty('--mx', (r.left / z) + 'px'); de.style.setProperty('--my', (r.top / z) + 'px');
+  de.style.setProperty('--mw', (r.width / z) + 'px'); de.style.setProperty('--mh', (r.height / z) + 'px');
 }
 function dvInfo() {
   var el = $('#dvr'); if (!el || !S.user) return;

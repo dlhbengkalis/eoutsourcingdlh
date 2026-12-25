@@ -2,7 +2,7 @@
  * Selama tersambung versi terbaru selalu diambil lebih dulu; salinan dipakai bila jaringan gagal atau lebih dari 4 detik.
  * Panggilan API dan foto (host lain) tidak disentuh dan tidak disimpan di sini.
  * Naikkan angka V dan ?v= di index.html setiap berkas di bawah diganti. */
-var V = 'eo-shell-102', Q = '?v=101';
+var V = 'eo-shell-103', Q = '?v=101';
 var CORE = ['./', 'config.js', 'lokal.js' + Q, 'supa.js' + Q, 'data.js' + Q, 'manifest.webmanifest', 'icons/logo.svg', 'fonts/Inter-latin.woff'];
 self.addEventListener('install', function (e) {
   // pra-simpan berkas inti; kegagalan satu berkas tidak membatalkan pemasangan
