@@ -1480,75 +1480,63 @@ button.t3-av{padding:0;font-family:inherit;cursor:pointer}
 .ps4 small{display:block;font-size:12px;line-height:1.35;color:#6b7390}
 @media(max-width:899px){.ps4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ps4>.a{grid-column:1/-1}.ps4>div{padding:12px 12px 11px 15px}.ps4 b{font-size:24px}}
 
-/* ===== Tampilan desktop akun tenaga: bingkai HP + panel kiri/kanan ===== */
+/* ===== Tampilan desktop akun tenaga: bingkai HP + panel kiri/kanan =====
+ * Ukuran ditulis dalam px rancangan acuan (tinggi 1421) lalu diskalakan --sz; HP diskalakan --phz. */
 .dv-l,.dv-r,.dv-sb{display:none}
-@media (min-width:1100px) and (min-height:680px){
-  html:has(#app.tenaga .dv-dev) body{background:radial-gradient(70% 60% at 50% 40%,#ffffff 0%,#eef5f1 60%,#e6efea 100%) fixed;overflow:hidden}
-  #app.tenaga{max-width:none!important;width:100%;height:100vh;min-height:0;margin:0;display:grid;grid-template-columns:minmax(250px,330px) auto minmax(250px,330px);justify-content:space-between;align-items:center;gap:20px;padding:16px 16px;box-sizing:border-box;overflow:hidden}
-  .dv-dev{position:relative;transform:translateZ(0);zoom:var(--phz,1);width:360px;height:780px;flex:none;border:14px solid #0b0d0f;border-radius:56px;background:#0b0d0f;box-shadow:0 0 0 3px #3d4248,0 0 0 4px #1d2024,0 40px 80px rgba(15,60,40,.30),0 10px 24px rgba(0,0,0,.14)}
-  .dv-dev:before{content:'';position:absolute;left:-21px;top:84px;width:4px;height:30px;border-radius:3px 0 0 3px;background:#33383d;box-shadow:0 60px 0 #33383d,0 120px 0 #33383d;height:28px}
-  .dv-dev:after{content:'';position:absolute;right:-21px;top:150px;width:4px;height:84px;border-radius:0 3px 3px 0;background:#33383d}
-  .dv-notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:182px;height:27px;background:#0b0d0f;border-radius:0 0 19px 19px;z-index:60;pointer-events:none}
-  .dv-notch:before,.dv-notch:after{content:'';position:absolute;top:0;width:12px;height:12px;background:radial-gradient(circle at 0 100%,transparent 11.5px,#0b0d0f 12px)}
-  .dv-notch:before{left:-12px;transform:scaleX(-1)}
-  .dv-notch:after{right:-12px}
-  .dv-notch i{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:46px;height:5px;border-radius:4px;background:#24282c}
-  .dv-notch b{position:absolute;top:6px;left:124px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#3b4a66 0,#151a22 60%)}
-  .dv-ph{width:100%;height:100%;border-radius:43px;overflow-y:auto;overflow-x:hidden;background:#f3f8f5;scrollbar-width:none;overscroll-behavior:contain}
+@media (min-width:1100px) and (min-height:600px){
+  html:has(#app.tenaga .dv-dev) body{background:#f4f4f2;overflow:hidden}
+  #app.tenaga{max-width:none!important;width:100%;height:100vh;min-height:0;margin:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box}
+  .dv-dev{position:relative;transform:translateZ(0);zoom:var(--phz,1);width:360px;height:772px;flex:none;border:6px solid #1c1c1e;border-radius:58px;background:#1c1c1e;box-shadow:0 0 0 1px #3a3a3c,0 24px 60px rgba(0,0,0,.14),0 6px 16px rgba(0,0,0,.08)}
+  .dv-ph{width:100%;height:100%;border-radius:52px;overflow-y:auto;overflow-x:hidden;background:#f3f8f5;scrollbar-width:none;overscroll-behavior:contain}
   .dv-ph::-webkit-scrollbar{display:none}
   .dv-ph .container{padding-bottom:110px!important}
-  .dv-sb{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;height:40px;padding:0 20px 0 24px;font-size:14px;background:var(--g3,#0f7350);color:#fff;font-size:15px}
-  .dv-sb b{font-weight:700;letter-spacing:.3px}
-  .dv-ic{display:flex;align-items:flex-end;gap:2px;height:12px}
-  .dv-ic i{display:block;width:3px;background:#fff;border-radius:1px}
-  .dv-ic i:nth-child(1){height:4px}.dv-ic i:nth-child(2){height:6px}.dv-ic i:nth-child(3){height:9px}.dv-ic i:nth-child(4){height:12px}
-  .dv-ic em{display:block;width:22px;height:11px;border:1.5px solid #fff;border-radius:3px;margin-left:8px;box-sizing:border-box;background:linear-gradient(90deg,#fff 70%,transparent 70%) content-box;padding:1px}
-  .dv-dev .t2-q{top:50px}
-  .dv-l,.dv-r{zoom:.9;display:flex;flex-direction:column;align-self:stretch;height:calc((100vh - 32px) / .9);max-height:none;box-sizing:border-box;background:rgba(255,255,255,.92);border:1px solid #e3ece7;border-radius:28px;box-shadow:0 10px 30px rgba(15,60,40,.06);overflow:auto;color:#14352a}
-  .dv-l{padding:22px 18px}
-  .dv-br{display:flex;align-items:center;gap:12px;padding:0 4px 16px}
-  .dv-lg{width:50px;height:50px;border-radius:15px;background:#e0f1e8;display:flex;align-items:center;justify-content:center;flex:none}
-  .dv-lg img{width:36px;height:36px}
-  .dv-br b{display:block;font-size:20px;font-weight:800;color:#14352a}
-  .dv-br small{display:block;font-size:12.5px;color:#5f7a6f;margin-top:2px}
-  .dv-sum{display:flex;gap:10px;align-items:flex-start;background:#e0f1e8;border-radius:16px;padding:12px 14px;margin-bottom:16px}
-  .dv-sum i{width:9px;height:9px;border-radius:50%;background:#0f7350;margin-top:6px;flex:none}
-  .dv-sum b{display:block;color:#0f6a4a;font-size:15px}
-  .dv-sum small{display:block;color:#3f5e52;font-size:12.5px;margin-top:2px}
-  .dv-nav{display:flex;flex-direction:column;gap:3px;flex:1}
-  .dv-nav h6{margin:16px 12px 6px;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#8aa197;font-weight:700}
-  .dv-nav button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;border-radius:14px;padding:11px 12px;font:inherit;font-size:15px;font-weight:600;color:#2a4a3e;cursor:pointer;text-align:left}
-  .dv-nav button:hover{background:#f0f7f3}
-  .dv-nav button em{display:none;margin-left:auto;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.8px;opacity:.85}
-  .dv-nav button.on{background:linear-gradient(135deg,#0f6a4a,#1b8a5e);color:#fff;box-shadow:0 8px 18px rgba(12,85,60,.22)}
+  .dv-sb{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;height:44px;padding:4px 28px 0 30px;box-sizing:border-box;background:var(--g3,#0f7350);color:#fff}
+  .dv-sb b{font-size:15px;font-weight:700;letter-spacing:.2px}
+  .dv-ic{display:flex;align-items:center;gap:5px}
+  .dv-ic svg{display:block;fill:currentColor}
+  .dv-dev .t2-q{top:52px}
+  .dv-l,.dv-r{display:flex;flex-direction:column;position:absolute;top:68px;zoom:var(--sz,.5);height:1347px;box-sizing:border-box;background:#fbfbfa;border:2px solid #ececea;border-radius:44px;color:#1d1d1f;font-family:"Inter",system-ui,sans-serif}
+  .dv-l{left:44px;width:432px;padding:28px 22px 22px}
+  .dv-r{right:44px;width:412px;padding:24px;gap:22px}
+  .dv-br{display:flex;align-items:center;gap:18px;padding:0 0 22px}
+  .dv-lg{width:62px;height:62px;border-radius:16px;background:#0f6a4a;display:flex;align-items:center;justify-content:center;flex:none}
+  .dv-lg img{width:44px;height:44px;filter:brightness(0) invert(1)}
+  .dv-br b{display:block;font-size:27px;font-weight:600;color:#1d1d1f;letter-spacing:-.2px}
+  .dv-br small{display:block;font-size:17px;color:#6b6f76;margin-top:2px}
+  .dv-sum{display:flex;gap:12px;align-items:flex-start;background:#eaf2ee;border-radius:18px;padding:18px 20px;margin:0 2px 14px}
+  .dv-sum i{width:10px;height:10px;border-radius:50%;background:#0f6a4a;margin-top:9px;flex:none}
+  .dv-sum b{display:block;color:#0f6a4a;font-size:20px;font-weight:600}
+  .dv-sum small{display:block;color:#3b3f45;font-size:16.5px;margin-top:3px}
+  .dv-nav{display:flex;flex-direction:column;flex:1;overflow:auto;padding-right:6px;scrollbar-width:thin}
+  .dv-nav h6{margin:22px 14px 10px;font-size:15px;letter-spacing:1.6px;text-transform:uppercase;color:#8b8f97;font-weight:700}
+  .dv-nav h6:first-child{margin-top:12px}
+  .dv-nav button{display:flex;align-items:center;width:100%;border:0;background:transparent;border-radius:10px;padding:11px 14px;margin:1px 0;font:inherit;font-size:17.5px;font-weight:500;color:#2a2c30;cursor:pointer;text-align:left}
+  .dv-nav button:hover{background:#f0f1ef}
+  .dv-nav button em{display:none;margin-left:auto;font-style:normal;font-size:12.5px;font-weight:700;letter-spacing:.8px}
+  .dv-nav button.on{background:#0f6a4a;color:#fff;font-weight:600}
   .dv-nav button.on em{display:inline}
-  .dv-i{display:flex;width:22px;height:22px;flex:none}
-  .dv-i svg,.dv-dl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-  .dv-ft{display:flex;flex-direction:column;gap:6px;padding-top:14px}
-  .dv-dl{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:13px;background:linear-gradient(135deg,#0f6a4a,#1b8a5e);color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 8px 18px rgba(12,85,60,.22)}
-  .dv-rl{border:0;background:transparent;color:#5f7a6f;font:inherit;font-size:13.5px;padding:8px;cursor:pointer}
-  .dv-r{padding:0;gap:12px;background:transparent;border:0;box-shadow:none}
-  .dv-r section{background:rgba(255,255,255,.92);border:1px solid #e3ece7;border-radius:22px;padding:18px 20px;box-shadow:0 10px 30px rgba(15,60,40,.06)}
-  .dv-r h6{margin:0 0 8px;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#6f8a7f;font-weight:700}
-  .dv-r h3{margin:0 0 8px;font-size:24px;font-weight:800;color:#14352a}
-  .dv-r p{margin:0;font-size:14px;line-height:1.55;color:#4c6a5e}
-  .dv-r .dv-dt{font-weight:600;color:#14352a;margin-bottom:10px}
-  .dv-st{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .dv-st div{background:#f0f7f3;border-radius:14px;padding:10px 12px}
-  .dv-st b{display:block;font-size:24px;font-weight:800;color:#0f6a4a;letter-spacing:1px}
-  .dv-st small{color:#5f7a6f;font-size:12.5px}
-  .dv-r .dv-ss{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:700;color:#14352a}
-  .dv-ss span{width:9px;height:9px;border-radius:50%;background:#e4b86a}
-  .dv-ss span.ok{background:#1b8a5e}
-  .dv-r .dv-mu{font-size:12.5px;color:#6f8a7f;margin-top:6px}
-  .dv-ac{display:flex;align-items:center;gap:12px}
-  .dv-ac span{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#0f6a4a,#1b8a5e);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
-  .dv-ac b{display:block;font-size:15px;color:#14352a}
-  .dv-ac small{display:block;font-size:12.5px;color:#5f7a6f;margin-top:2px}
-  .dv-nt{background:#fff8e6!important;border-color:#f3e3bb!important}
-  .dv-nt h6{color:#9a7420}
-  .dv-nt p{color:#6b5a2e}
-  html.dv .modal-bg,html.dv .lc{zoom:var(--phz,.8);left:var(--mx)!important;top:var(--my)!important;width:var(--mw)!important;height:var(--mh)!important;right:auto!important;bottom:auto!important;border-radius:43px;overflow:hidden}
+  .dv-ft{display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:16px;border-top:2px solid #efefed}
+  .dv-dl{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;border:0;border-radius:12px;padding:16px;background:#0f6a4a;color:#fff;font:inherit;font-size:18.5px;font-weight:600;cursor:pointer}
+  .dv-dl svg{width:22px;height:22px;fill:currentColor}
+  .dv-rl{display:flex;align-items:center;gap:8px;border:0;background:transparent;color:#7a7e86;font:inherit;font-size:16.5px;padding:6px;cursor:pointer}
+  .dv-rl svg{width:18px;height:18px}
+  .dv-r section{background:#fff;border:2px solid #efefed;border-radius:30px;padding:30px 24px 30px 24px}
+  .dv-r h6{margin:0 0 14px;font-size:14.5px;letter-spacing:2px;text-transform:uppercase;color:#5f636b;font-weight:600}
+  .dv-r h3{margin:0 0 18px;font-size:31px;font-weight:600;color:#1d1d1f;letter-spacing:-.3px}
+  .dv-r p{margin:0;font-size:16.5px;line-height:1.62;color:#5a5e66}
+  .dv-a{display:inline-flex;align-items:center;gap:8px;margin-top:20px;border:0;background:transparent;padding:0;font:inherit;font-size:17px;font-weight:600;color:#0f6a4a;cursor:pointer}
+  .dv-a svg{width:19px;height:19px}
+  .dv-sw{display:grid;grid-template-columns:1fr 1fr;gap:16px 10px;padding-bottom:22px;border-bottom:2px solid #f0f0ee;margin-bottom:18px}
+  .dv-sw span{display:flex;align-items:center;gap:12px;font-size:15.5px;color:#5a5e66}
+  .dv-sw i{width:26px;height:26px;border-radius:50%;border:1px solid rgba(0,0,0,.08);flex:none}
+  .dv-ty{display:flex;align-items:center;gap:16px}
+  .dv-ty b{font-size:48px;font-weight:600;color:#1d1d1f;letter-spacing:-1px}
+  .dv-ty strong{display:block;font-size:17px;font-weight:600;color:#1d1d1f}
+  .dv-ty small{display:block;font-size:14px;color:#6b6f76}
+  .dv-big{display:flex;align-items:baseline;gap:12px;margin:-2px 0 18px}
+  .dv-big b{font-size:52px;font-weight:600;color:#1d1d1f;letter-spacing:-1px;line-height:1}
+  .dv-big small{font-size:16px;color:#6b6f76}
+  html.dv .modal-bg,html.dv .lc{zoom:var(--phz,1);left:var(--mx)!important;top:var(--my)!important;width:var(--mw)!important;height:var(--mh)!important;right:auto!important;bottom:auto!important;border-radius:52px;overflow:hidden}
   html.dv .modal-bg .modal{max-height:calc(var(--mh) - 60px)}
   html.dv #toasts{left:var(--phx);right:auto;width:var(--phw);top:calc(var(--phy) + 56px)}
 }
@@ -2044,7 +2032,7 @@ function t2FabGo() {
 
 function renderTenaga() {
   $('#app').className = 'tenaga';
-  $('#app').innerHTML = dvLeft() + '<div class="dv-dev"><span class="dv-notch"><i></i><b></b></span><div class="dv-ph" id="dvph"><div class="dv-sb"><b id="dvclk">' + esc(clockStr().substr(0, 5)) + '</b><span class="dv-ic"><i></i><i></i><i></i><i></i><em></em></span></div>' +
+  $('#app').innerHTML = dvLeft() + '<div class="dv-dev"><div class="dv-ph" id="dvph"><div class="dv-sb"><b id="dvclk">' + esc(clockStr().substr(0, 5)) + '</b><span class="dv-ic">' + DVSB + '</span></div>' +
     '<button class="t2-q hidden" id="qind" title="Ketuk untuk mencoba kirim sekarang"></button>' +
     '<div class="container" id="view"></div>' +
     '<nav class="bottomnav t2-nav">' +
@@ -2077,26 +2065,33 @@ function tGo(p) {
 
 /* ---------- Tampilan desktop akun tenaga: aplikasi di dalam bingkai HP, panel menu (kiri) dan info (kanan) ----------
  * Di HP panel disembunyikan dan bingkai tidak bergaya, jadi tampilan tetap seperti biasa. */
-var DVQ = window.matchMedia ? window.matchMedia('(min-width:1100px) and (min-height:680px)') : null;
+var DVQ = window.matchMedia ? window.matchMedia('(min-width:1100px) and (min-height:600px)') : null;
 var DVINFO = {
   home: ['Home', 'Ringkasan hari ini: jam presensi masuk dan pulang, status kehadiran, serta pintasan izin, sakit, cuti, dan dinas.'],
   lap: ['Laporan', 'Buat dan pantau laporan pekerjaan harian beserta foto kegiatan. Laporan yang belum terkirim tersimpan di antrean.'],
   riw: ['Riwayat', 'Riwayat presensi per bulan, lengkap dengan jam masuk, jam pulang, dan status kehadiran.'],
   akun: ['Profil', 'Data diri, foto profil, dan penggantian PIN. Data pribadi dikelola admin.']
 };
+var DVSB = '<svg viewBox="0 0 18 12" width="17" height="11"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8" opacity=".35"/></svg>' +
+  '<svg viewBox="0 0 16 12" width="16" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1 4.2a10 10 0 0 1 14 0M3.5 6.9a6.4 6.4 0 0 1 9 0M6 9.5a2.8 2.8 0 0 1 4 0"/></svg>' +
+  '<svg viewBox="0 0 27 13" width="26" height="13"><rect x=".7" y=".7" width="22.6" height="11.6" rx="3.3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".5"/><rect x="2.5" y="2.5" width="16" height="8" rx="1.8"/><path d="M25 4.5v4a2 2 0 0 0 0-4z" opacity=".5"/></svg>';
+var DVMENU = [['Menu utama', [['home', 'Home'], ['pres', 'Presensi'], ['lap', 'Laporan'], ['riw', 'Riwayat'], ['akun', 'Profil']]],
+  ['Pengajuan', [['IZIN', 'Izin'], ['SAKIT', 'Sakit'], ['CUTI', 'Cuti'], ['DINAS', 'Dinas luar']]]];
 function dvLeft() {
-  var it = function (k, ic, t) { return '<button type="button" data-dv="' + k + '"><span class="dv-i">' + nv(ic) + '</span><span>' + t + '</span><em>AKTIF</em></button>'; };
-  return '<aside class="dv-l"><div class="dv-br"><span class="dv-lg">' + LOGO + '</span><div><b>e-Outsourcing</b><small>Aplikasi tenaga · DLH Kab. Bengkalis</small></div></div>' +
-    '<div class="dv-sum"><i></i><div><b>Tampilan HP</b><small>Semua menu tenaga dapat dibuka dari sini</small></div></div>' +
-    '<nav class="dv-nav">' + it('home', 'dash', 'Home') + '<button type="button" data-dvx="pres"><span class="dv-i">' + nv('cam') + '</span><span>Presensi</span></button>' + it('lap', 'lap', 'Laporan') + it('riw', 'cal', 'Riwayat') + it('akun', 'user', 'Profil') +
-    '<h6>Pengajuan</h6><button type="button" data-dvx="izin"><span class="dv-i">' + nv('help') + '</span><span>Izin, sakit, cuti, dinas</span></button></nav>' +
-    '<div class="dv-ft"><button type="button" class="dv-dl" data-dvx="dl">' + nv('phone') + 'Unduh aplikasi Android</button><button type="button" class="dv-rl" data-dvx="rl">Muat ulang</button></div></aside>';
+  var n = 0; DVMENU.forEach(function (g) { n += g[1].length; });
+  return '<aside class="dv-l"><div class="dv-br"><span class="dv-lg">' + LOGO + '</span><div><b>e-Outsourcing</b><small>Aplikasi tenaga</small></div></div>' +
+    '<div class="dv-sum"><i></i><div><b>' + n + ' halaman</b><small>Semua halaman tenaga e-Outsourcing</small></div></div>' +
+    '<nav class="dv-nav">' + DVMENU.map(function (g) {
+      return '<h6>' + esc(g[0]) + '</h6>' + g[1].map(function (x) { return '<button type="button" data-dv="' + x[0] + '"><span>' + esc(x[1]) + '</span><em>AKTIF</em></button>'; }).join('');
+    }).join('') + '</nav>' +
+    '<div class="dv-ft"><button type="button" class="dv-dl" data-dvx="dl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>Unduh aplikasi</button>' +
+    '<button type="button" class="dv-rl" data-dvx="rl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Muat ulang</button></div></aside>';
 }
 function dvBind() {
-  $$('.dv-l [data-dv]').forEach(function (b) { b.onclick = function () { tGo(b.getAttribute('data-dv')); }; });
-  $$('.dv-l [data-dvx]').forEach(function (b) {
-    b.onclick = function () { var x = b.getAttribute('data-dvx'); if (x === 'pres') t2FabGo(); else if (x === 'izin') izinPilih(); else if (x === 'dl') unduhApp(); else location.reload(); };
+  $$('.dv-l [data-dv]').forEach(function (b) {
+    b.onclick = function () { var k = b.getAttribute('data-dv'); if (DVINFO[k]) tGo(k); else if (k === 'pres') t2FabGo(); else izinForm(k); };
   });
+  $$('.dv-l [data-dvx]').forEach(function (b) { b.onclick = function () { if (b.getAttribute('data-dvx') === 'dl') unduhApp(); else location.reload(); }; });
   if (!window.DVON) {
     window.DVON = 1;
     addEventListener('resize', dvSync);
@@ -2110,9 +2105,9 @@ function dvSync() {
   var de = document.documentElement, ph = $('#dvph'), on = !!(ph && DVQ && DVQ.matches);
   de.classList.toggle('dv', on);
   if (!on) return;
-  // layar logis 360x780 (rasio iPhone XR) lalu diperbesar sampai hampir setinggi jendela, agar isi aplikasi tampil besar
-  var z = Math.max(0.6, Math.min(1.2, (innerHeight - 32) / 820));
-  de.style.setProperty('--phz', z.toFixed(3));
+  // tata letak mengikuti rancangan acuan setinggi 1421 px: panel diskalakan --sz, HP (layar logis 360x780 + bezel 6) diskalakan --phz
+  var sz = innerHeight / 1421, z = sz * Math.min(656 / 372, 1382 / 784);
+  de.style.setProperty('--sz', sz.toFixed(4)); de.style.setProperty('--phz', z.toFixed(4));
   var r = ph.getBoundingClientRect();
   de.style.setProperty('--phx', r.left + 'px'); de.style.setProperty('--phy', r.top + 'px');
   de.style.setProperty('--phw', r.width + 'px'); de.style.setProperty('--phh', r.height + 'px');
@@ -2122,14 +2117,17 @@ function dvSync() {
 }
 function dvInfo() {
   var el = $('#dvr'); if (!el || !S.user) return;
-  var u = S.user, p = pView(), inf = DVINFO[tPage] || DVINFO.home;
+  var p = pView(), inf = DVINFO[tPage] || DVINFO.home;
   var st = p ? (p.jenis !== 'HADIR' ? (p.jenis.charAt(0) + p.jenis.slice(1).toLowerCase()) : (p.status || 'Hadir')) : 'Belum presensi';
-  el.innerHTML = '<section><h6>Sedang dilihat</h6><h3>' + esc(inf[0]) + '</h3><p>' + esc(inf[1]) + '</p></section>' +
-    '<section><h6>Hari ini</h6><p class="dv-dt">' + esc(dateLong()) + '</p><div class="dv-st"><div><b>' + esc(p && p.jam_masuk ? p.jam_masuk.substr(0, 5) : '--:--') + '</b><small>Masuk</small></div><div><b>' + esc(p && p.jam_pulang ? p.jam_pulang.substr(0, 5) : '--:--') + '</b><small>Pulang</small></div></div>' +
-    '<p class="dv-ss"><span class="' + (p ? 'ok' : '') + '"></span>' + esc(st) + '</p>' + (S.cfg.jam_masuk ? '<p class="dv-mu">Jam kerja ' + esc(S.cfg.jam_masuk) + '–' + esc(S.cfg.jam_pulang || '') + '</p>' : '') + '</section>' +
-    '<section><h6>Akun</h6><div class="dv-ac"><span>' + esc(inisial(u.nama)) + '</span><div><b>' + esc(u.nama) + '</b><small>' + esc([u.no_id, u.bidang].filter(Boolean).join(' · ')) + '</small></div></div>' +
-    '<p class="dv-mu">' + esc([u.kategori, u.kecamatan].filter(Boolean).join(' · ')) + '</p></section>' +
-    '<section class="dv-nt"><h6>Catatan</h6><p>Presensi memerlukan kamera dan lokasi (GPS). Lokasi dari laptop sering kurang akurat, jadi presensi harian sebaiknya tetap dari HP.</p></section>';
+  var jm = p && p.jam_masuk ? p.jam_masuk.substr(0, 5) : '--:--', jp = p && p.jam_pulang ? p.jam_pulang.substr(0, 5) : '--:--';
+  var arr = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>';
+  el.innerHTML = '<section><h6>Sedang dilihat</h6><h3>' + esc(inf[0]) + '</h3><p>' + esc(inf[1]) + '</p><button type="button" class="dv-a" data-dva="riw">Riwayat presensi ' + arr + '</button></section>' +
+    '<section><h6>Bahasa desain</h6><div class="dv-sw"><span><i style="background:#0f6a4a"></i>#0f6a4a</span><span><i style="background:#14352a"></i>#14352a</span><span><i style="background:#e4b86a"></i>#e4b86a</span><span><i style="background:#f3f8f5"></i>#f3f8f5</span></div>' +
+    '<div class="dv-ty"><b>Aa</b><div><strong>Inter</strong><small>Regular · Medium · SemiBold</small></div></div></section>' +
+    '<section><h6>Hari ini</h6><div class="dv-big"><b>' + esc(jm) + '</b><small>masuk · pulang ' + esc(jp) + '</small></div>' +
+    '<p>' + esc(st) + ' · ' + esc(dateLong()) + (S.cfg.jam_masuk ? '. Jam kerja ' + esc(S.cfg.jam_masuk) + '–' + esc(S.cfg.jam_pulang || '') + '.' : '.') + ' Presensi memerlukan kamera dan lokasi (GPS); lokasi dari laptop sering kurang akurat.</p>' +
+    '<button type="button" class="dv-a" data-dva="pres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>Buka presensi</button></section>';
+  $$('[data-dva]', el).forEach(function (b) { b.onclick = function () { if (b.getAttribute('data-dva') === 'pres') t2FabGo(); else tGo('riw'); }; });
 }
 
 function stBadge(s) {
