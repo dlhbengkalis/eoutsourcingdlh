@@ -1484,7 +1484,7 @@ button.t3-av{padding:0;font-family:inherit;cursor:pointer}
 .dv-l,.dv-r,.dv-sb{display:none}
 @media (min-width:1100px) and (min-height:680px){
   html:has(#app.tenaga .dv-dev) body{background:radial-gradient(70% 60% at 50% 40%,#ffffff 0%,#eef5f1 60%,#e6efea 100%) fixed;overflow:hidden}
-  #app.tenaga{max-width:none!important;width:100%;height:100vh;min-height:0;margin:0;display:grid;grid-template-columns:minmax(260px,340px) auto minmax(260px,340px);justify-content:space-evenly;align-items:center;gap:28px;padding:24px clamp(24px,3vw,48px);box-sizing:border-box;overflow:hidden}
+  #app.tenaga{max-width:none!important;width:100%;height:100vh;min-height:0;margin:0;display:grid;grid-template-columns:minmax(250px,330px) auto minmax(250px,330px);justify-content:space-between;align-items:center;gap:20px;padding:16px 16px;box-sizing:border-box;overflow:hidden}
   .dv-dev{position:relative;transform:translateZ(0);zoom:var(--phz,.8);width:414px;height:896px;flex:none;border:16px solid #0b0d0f;border-radius:64px;background:#0b0d0f;box-shadow:0 0 0 3px #3d4248,0 0 0 4px #1d2024,0 40px 80px rgba(15,60,40,.30),0 10px 24px rgba(0,0,0,.14)}
   .dv-dev:before{content:'';position:absolute;left:-23px;top:96px;width:4px;height:30px;border-radius:3px 0 0 3px;background:#33383d;box-shadow:0 70px 0 #33383d,0 70px 0 0 #33383d,0 140px 0 #33383d;height:30px}
   .dv-dev:after{content:'';position:absolute;right:-23px;top:170px;width:4px;height:96px;border-radius:0 3px 3px 0;background:#33383d}
@@ -1527,7 +1527,7 @@ button.t3-av{padding:0;font-family:inherit;cursor:pointer}
   .dv-ft{display:flex;flex-direction:column;gap:6px;padding-top:14px}
   .dv-dl{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:13px;background:linear-gradient(135deg,#0f6a4a,#1b8a5e);color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 8px 18px rgba(12,85,60,.22)}
   .dv-rl{border:0;background:transparent;color:#5f7a6f;font:inherit;font-size:13.5px;padding:8px;cursor:pointer}
-  .dv-r{padding:18px;gap:12px;background:transparent;border:0;box-shadow:none}
+  .dv-r{padding:0;gap:12px;background:transparent;border:0;box-shadow:none}
   .dv-r section{background:rgba(255,255,255,.92);border:1px solid #e3ece7;border-radius:22px;padding:18px 20px;box-shadow:0 10px 30px rgba(15,60,40,.06)}
   .dv-r h6{margin:0 0 8px;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#6f8a7f;font-weight:700}
   .dv-r h3{margin:0 0 8px;font-size:24px;font-weight:800;color:#14352a}
@@ -2110,8 +2110,8 @@ function dvSync() {
   var de = document.documentElement, ph = $('#dvph'), on = !!(ph && DVQ && DVQ.matches);
   de.classList.toggle('dv', on);
   if (!on) return;
-  // skala bingkai iPhone XR (928 px tinggi asli) agar muat ~85% tinggi jendela, maksimal 80%
-  var z = Math.max(0.5, Math.min(0.8, (innerHeight - 70) / 936));
+  // skala bingkai iPhone XR (928 px tinggi asli) agar mengisi hampir setinggi jendela, maksimal 100%
+  var z = Math.max(0.5, Math.min(1, (innerHeight - 32) / 936));
   de.style.setProperty('--phz', z.toFixed(3));
   var r = ph.getBoundingClientRect();
   de.style.setProperty('--phx', r.left + 'px'); de.style.setProperty('--phy', r.top + 'px');
